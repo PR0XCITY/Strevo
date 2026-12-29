@@ -1,8 +1,12 @@
+mod actions;
 mod clock;
+mod export;
 mod migrate;
 mod rows;
 
+pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
 pub use clock::new_id;
+pub use export::{read_export, Export, MAX_EXPORT_BYTES};
 pub use rows::*;
 
 use crate::planner::{Cancel, CustomTask, Deadline, HabitState, Input, Log, Override, Setup};
@@ -126,6 +130,7 @@ impl Store {
             imported_at: today,
         };
         write(&t, &self.device, &r, false)?;
+        actions::seed_from_profile(&t, &self.device, &p, today)?;
         for h in &p.habits {
             let Habit::Series {
                 id,
@@ -329,6 +334,14 @@ fn from_cell(v: ValueRef) -> Value {
 }
 
 fn read_rows<R: Record>(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<R>> {
+    let mut r = Vec::new();
+    for f in read_cells(c, q, p)? {
+        r.push(serde_json::from_value(Value::Object(f))?);
+    }
+    Ok(r)
+}
+
+fn read_cells(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<Fields>> {
     let mut s = c.prepare(q)?;
     let mut n = Vec::new();
     for x in s.column_names() {
@@ -341,7 +354,7 @@ fn read_rows<R: Record>(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<R>> {
         for (k, s) in n.iter().enumerate() {
             f.insert(s.clone(), from_cell(x.get_ref(k)?));
         }
-        r.push(serde_json::from_value(Value::Object(f))?);
+        r.push(f);
     }
     Ok(r)
 }

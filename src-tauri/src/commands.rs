@@ -1,0 +1,210 @@
+use crate::state::{today, Desk, Problem, Reply};
+use serde::Deserialize;
+use strevo_core::planner::{CustomTask, Pour, When};
+use strevo_core::store::{
+    new_id, GoalRow, Idea, RewardRow, Tier, WorkoutPlan, AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
+};
+use strevo_core::view::View;
+use strevo_core::{Clock, Day, Weekday};
+use tauri::State;
+
+const TASK_MINUTES: u32 = 30;
+const TASK_SIZES: [u32; 3] = [10, 20, 30];
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RewardNames {
+    day: String,
+    day_home: String,
+    week: String,
+    month: String,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Added {
+    Task,
+    Goal,
+}
+
+#[tauri::command]
+pub fn load_view(k: State<Desk>, date: Option<Day>) -> Reply<View> {
+    let mut o = k.open()?;
+    k.view(o.store()?, date)
+}
+
+#[tauri::command]
+pub fn pour_task(k: State<Desk>, date: Day, task: String, value: Pour) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.pour(today(), date, &task, value))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn toggle_holiday(k: State<Desk>, date: Day) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.toggle_holiday(today(), date))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn run_day_as(k: State<Desk>, date: Day, weekday: Option<Weekday>) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.run_day_as(today(), date, weekday))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn toggle_class(k: State<Desk>, date: Day, start: Clock, course: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.toggle_class(today(), date, start, &course))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn toggle_paper(k: State<Desk>, date: Day) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.toggle_paper(today(), date))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn add_task(k: State<Desk>, date: Day, name: String, when: When, ml: u32) -> Reply<View> {
+    if !TASK_SIZES.contains(&ml) {
+        return Err(Problem("Pick one of the sizes.".into()));
+    }
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save(&CustomTask {
+        id: new_id(),
+        name: name.trim().into(),
+        ml,
+        minutes: TASK_MINUTES,
+        when,
+        date: (when == When::JustThisDay).then_some(date),
+    }))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn add_goal(k: State<Desk>, date: Day, name: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save(&GoalRow {
+        id: new_id(),
+        name: name.trim().into(),
+        value: None,
+        track: None,
+        due: None,
+    }))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn remove_added(k: State<Desk>, date: Day, kind: Added, id: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    match kind {
+        Added::Task => {
+            if let Some(r) = k.check(s.find::<CustomTask>(&[&id]))? {
+                k.check(s.remove(&r))?;
+            }
+        }
+        Added::Goal => {
+            if let Some(r) = k.check(s.find::<GoalRow>(&[&id]))? {
+                k.check(s.remove(&r))?;
+            }
+        }
+    }
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn add_idea(k: State<Desk>, date: Day, name: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    let d = today();
+    k.check(s.save(&Idea {
+        id: new_id(),
+        name: name.trim().into(),
+        detail: format!("Parked {}", d.short_label()),
+        parked_at: d,
+    }))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn drop_idea(k: State<Desk>, date: Day, id: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    if let Some(r) = k.check(s.find::<Idea>(&[&id]))? {
+        k.check(s.remove(&r))?;
+    }
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_enjoy(k: State<Desk>, date: Day, items: Vec<String>) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_enjoyed(&items))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_rewards(k: State<Desk>, date: Day, rewards: RewardNames) -> Reply<View> {
+    let mut l = Vec::new();
+    for (tier, name) in [
+        (Tier::Day, rewards.day),
+        (Tier::DayHome, rewards.day_home),
+        (Tier::Week, rewards.week),
+        (Tier::Month, rewards.month),
+    ] {
+        l.push(RewardRow {
+            tier,
+            name,
+            timer_minutes: None,
+        });
+    }
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_rewards(&l))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_at_home(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_flag(AT_HOME, on, true))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_weights_open(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_flag(WEIGHTS_OPEN, on, false))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_workout_week(k: State<Desk>, date: Day, week: Vec<WorkoutPlan>) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_workout_week(&week))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn finish_setup(k: State<Desk>) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_flag(SETUP_DONE, true, false))?;
+    k.view(s, None)
+}

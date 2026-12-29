@@ -1,5 +1,5 @@
 use super::words::{count_of, lower_first};
-use super::{custom_task, DayPlan, Input, Override, Task, When};
+use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Task, When};
 use crate::profile::{Class, Exam, Habit, LabExam, OffKind, Paper, Profile, ShortVersion};
 use crate::{Day, Weekday};
 
@@ -49,20 +49,61 @@ pub fn plan(i: &Input, p: &Profile, d: Day) -> DayPlan {
             t.push(custom_task(c, CUSTOM_ORDER));
         }
     }
-    let mut c = Vec::new();
-    for x in &s.live {
-        c.push((*x).clone());
-    }
     DayPlan {
         date: d,
         note: note_for(p, &s, d),
         free: free_text(&s),
         headline: headline_for(&s, w, r),
-        classes: c,
+        classes: class_slots(p, &s),
+        usual: s.auto,
+        runs_as: s.runs,
+        exam: exam_slot(&s),
+        lab: lab_exam_between(p, d, d).map(lab_course),
+        reminder: reminder_for(p, d),
         tasks: t,
         capacity: capacity_of(p, &s),
         spare: 0,
     }
+}
+
+fn class_slots(p: &Profile, s: &Shape) -> Vec<ClassSlot> {
+    let mut r = Vec::new();
+    let Some(w) = s.runs.or(s.auto) else {
+        return r;
+    };
+    for c in p.timetable.get(&w).into_iter().flatten() {
+        r.push(ClassSlot {
+            start: c.start,
+            end: c.end,
+            course: c.course.clone(),
+            room: c.room.clone(),
+            is_off: !s.live.contains(&c),
+        });
+    }
+    r
+}
+
+fn exam_slot(s: &Shape) -> Option<ExamSlot> {
+    let (x, q, h) = s.exam?;
+    Some(ExamSlot {
+        exam: x.name.clone(),
+        slot: q.slot.clone(),
+        name: paper_name(q),
+        has_paper: h,
+    })
+}
+
+fn lab_course(l: &LabExam) -> String {
+    l.course.clone()
+}
+
+fn reminder_for(p: &Profile, d: Day) -> Option<String> {
+    for n in &p.calendar.notes {
+        if n.date == d {
+            return Some(n.text.clone());
+        }
+    }
+    None
 }
 
 fn shape_of<'a>(i: &Input, p: &'a Profile, d: Day) -> Shape<'a> {

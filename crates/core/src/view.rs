@@ -1,0 +1,854 @@
+use crate::planner::{
+    count_streak, day_fill, full_days_in_month, full_days_in_week, plan_days, ClassSlot, DayPlan,
+    ExamSlot, Fill, Input, Pour, Setup,
+};
+use crate::profile::{Habit, Profile, Target};
+use crate::store::{GoalRow, Idea, RewardRow, Store, Tier, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
+use crate::{Day, Result, Weekday};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+const WEEK_GOAL: u32 = 5;
+const MONTH_GOAL: u32 = 20;
+const FALLBACK_REWARD: &str = "Something you enjoy";
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct View {
+    pub today: Day,
+    pub is_ready: bool,
+    pub has_profile: bool,
+    pub semester: String,
+    pub day: DayView,
+    pub week_title: String,
+    pub previous_week: Day,
+    pub next_week: Day,
+    pub week: Vec<WeekDay>,
+    pub months: Vec<MonthView>,
+    pub lab_label: String,
+    pub year: YearView,
+    pub goals: Vec<GoalView>,
+    pub streak: u32,
+    pub workout: Option<WorkoutView>,
+    pub shelf: Vec<BottleView>,
+    pub rewards: BTreeMap<String, String>,
+    pub at_home: bool,
+    pub enjoy: Vec<String>,
+    pub ideas: Vec<Idea>,
+    pub ideas_line: String,
+    pub added: Vec<AddedItem>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DayView {
+    pub date: Day,
+    pub label: String,
+    pub weekday: String,
+    pub previous: Day,
+    pub next: Day,
+    pub is_open: bool,
+    pub note: String,
+    pub reminder: Option<String>,
+    pub free: String,
+    pub headline: String,
+    pub is_off: bool,
+    pub can_clear: bool,
+    pub runs_as: Option<Weekday>,
+    pub exam: Option<ExamSlot>,
+    pub classes: Vec<ClassSlot>,
+    pub tasks: Vec<TaskView>,
+    pub poured: u32,
+    pub total: u32,
+    pub percent: u32,
+    pub is_full: bool,
+    pub new_line: Option<String>,
+    pub cost: String,
+    pub next_task: Option<NextTask>,
+    pub reward_line: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TaskView {
+    pub id: String,
+    pub name: String,
+    pub detail: String,
+    pub cost: String,
+    pub ml: u32,
+    pub value: Pour,
+    pub status: String,
+    pub is_new: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct NextTask {
+    pub id: String,
+    pub label: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WeekDay {
+    pub date: Day,
+    pub name: String,
+    pub short: String,
+    pub is_picked: bool,
+    pub note: String,
+    pub is_off: bool,
+    pub can_clear: bool,
+    pub exam: Option<ExamSlot>,
+    pub classes: Vec<ClassSlot>,
+    pub percent: u32,
+}
+
+#[derive(Debug, Serialize)]
+pub struct MonthView {
+    pub name: String,
+    pub pad: usize,
+    pub days: Vec<MonthDay>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MonthDay {
+    pub date: Day,
+    pub label: String,
+    pub number: u32,
+    pub tag: String,
+    pub kind: MonthKind,
+    pub is_picked: bool,
+    pub is_changed: bool,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum MonthKind {
+    Free,
+    Classes,
+    Paper,
+    Lab,
+}
+
+#[derive(Debug, Serialize)]
+pub struct YearView {
+    pub title: String,
+    pub pad: usize,
+    pub months: Vec<YearMonth>,
+    pub days: Vec<YearDay>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct YearMonth {
+    pub name: String,
+    pub column: usize,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct YearDay {
+    pub label: String,
+    pub percent: u32,
+    pub mark: Mark,
+    pub is_picked: bool,
+}
+
+#[derive(Clone, Copy, Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mark {
+    None,
+    Paper,
+    Deadline,
+}
+
+#[derive(Debug, Serialize)]
+pub struct GoalView {
+    pub name: String,
+    pub value: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WorkoutView {
+    pub title: String,
+    pub is_locked: bool,
+    pub lock_note: String,
+    pub avoid: Vec<String>,
+    pub sessions: Vec<SessionView>,
+    pub target: Option<TargetView>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SessionView {
+    pub date: Day,
+    pub weekday: Weekday,
+    pub short: String,
+    pub name: String,
+    pub detail: String,
+    pub plan_name: String,
+    pub plan_detail: String,
+    pub value: Pour,
+    pub is_rest: bool,
+    pub is_open: bool,
+    pub is_picked: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TargetView {
+    pub title: String,
+    pub from: String,
+    pub to: String,
+    pub left: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BottleView {
+    pub tier: Tier,
+    pub name: String,
+    pub when: String,
+    pub percent: u32,
+    pub is_full: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct AddedItem {
+    pub id: String,
+    pub kind: AddedKind,
+    pub name: String,
+    pub detail: String,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AddedKind {
+    Task,
+    Goal,
+}
+
+type Plans = BTreeMap<Day, DayPlan>;
+
+pub fn build_view(s: &Store, today: Day, date: Option<Day>) -> Result<View> {
+    let i = s.planner_input(today)?;
+    let d = date.unwrap_or(today);
+    let p = match &i.setup {
+        Setup::Timetable(p) => Some(p.as_ref()),
+        Setup::Week(_) => None,
+    };
+    let y = shown_year(p, d);
+    let l = plan_range(&i, p, y, d);
+    let rewards = reward_names(&s.all()?);
+    let at_home = s.flag(AT_HOME)? && rewards.contains_key("day_home");
+    let day = day_view(&i, &l[&d], reward_for_day(&rewards, at_home));
+    let lab = p.and_then(lab_label).unwrap_or_default();
+    let goals = goal_views(p, &i, &l, d, &s.all()?);
+    Ok(View {
+        today,
+        is_ready: p.is_some() && s.flag(SETUP_DONE)?,
+        has_profile: p.is_some(),
+        semester: p.map(semester_name).unwrap_or_default(),
+        week_title: format!("Week of {}", d.week_start().short_label()),
+        previous_week: d.plus(-7),
+        next_week: d.plus(7),
+        week: week_view(&i, &l, d),
+        months: match p {
+            Some(p) => month_views(&i, &l, d, semester_months(p), &lab),
+            None => Vec::new(),
+        },
+        lab_label: lab,
+        year: year_view(&i, p, &l, y, d),
+        goals,
+        streak: count_streak(&i),
+        workout: workout_view(&i, p, &l, d, s.flag(WEIGHTS_OPEN)?),
+        shelf: shelf_view(&i, &day, &rewards, at_home),
+        rewards,
+        at_home,
+        enjoy: s.enjoyed()?,
+        ideas: newest_first(s.all()?),
+        ideas_line: ideas_line(p),
+        added: added_items(s)?,
+        day,
+    })
+}
+
+fn semester_name(p: &Profile) -> String {
+    p.semester.name.clone()
+}
+
+fn lab_label(p: &Profile) -> Option<String> {
+    Some(p.lab_exams.as_ref()?.label.clone())
+}
+
+fn shown_year(p: Option<&Profile>, d: Day) -> i32 {
+    match p.and_then(profile_year) {
+        Some(y) if y > d.year() => y,
+        _ => d.year(),
+    }
+}
+
+fn profile_year(p: &Profile) -> Option<i32> {
+    p.year.map(i32::from)
+}
+
+fn year_bounds(y: i32) -> (Day, Day) {
+    let a = Day::from_parts(y, 1, 1).unwrap_or_default();
+    let b = Day::from_parts(y, 12, 31).unwrap_or(a);
+    (a, b)
+}
+
+fn plan_range(i: &Input, p: Option<&Profile>, y: i32, d: Day) -> Plans {
+    let (mut a, mut b) = year_bounds(y);
+    a = a.min(d.week_start());
+    b = b.max(d.week_start().plus(6));
+    let mut m = Plans::new();
+    for x in plan_days(i, a, b) {
+        m.insert(x.date, x);
+    }
+    if let Some((f, t)) = p.map(semester_months) {
+        for (from, to) in [(f, t.min(a.plus(-1))), (f.max(b.plus(1)), t)] {
+            for x in plan_days(i, from, to) {
+                m.insert(x.date, x);
+            }
+        }
+    }
+    m
+}
+
+fn semester_months(p: &Profile) -> (Day, Day) {
+    let s = &p.semester;
+    (
+        s.first_class_day.month_start(),
+        s.last_class_day.next_month().plus(-1),
+    )
+}
+
+fn percent_of(f: Fill) -> u32 {
+    (f.ratio() * 100.0).round() as u32
+}
+
+fn fill_on(i: &Input, d: Day) -> Fill {
+    if i.logs.contains_key(&d) {
+        day_fill(i, d)
+    } else {
+        Fill::default()
+    }
+}
+
+fn value_of(i: &Input, d: Day, id: &str) -> Pour {
+    match i.log(d, id) {
+        Some(l) => l.value,
+        None => Pour::Nothing,
+    }
+}
+
+fn day_view(i: &Input, p: &DayPlan, reward: String) -> DayView {
+    let d = p.date;
+    let mut tasks = Vec::new();
+    let mut new = 0;
+    let mut next = None;
+    let mut cost = "Nothing left to leave. Go enjoy it.".to_string();
+    for t in &p.tasks {
+        let v = value_of(i, d, &t.id);
+        new += u32::from(t.is_new);
+        if v != Pour::Full && next.is_none() {
+            let w = if v == Pour::Half { "Finish" } else { "Done" };
+            next = Some(NextTask {
+                id: t.id.clone(),
+                label: format!("{w}: {}", t.name),
+            });
+            cost = t.cost.clone();
+        }
+        tasks.push(TaskView {
+            id: t.id.clone(),
+            name: t.name.clone(),
+            detail: t.detail.clone(),
+            cost: t.cost.clone(),
+            ml: t.ml,
+            value: v,
+            status: match v {
+                Pour::Full => "Poured".into(),
+                Pour::Half => "Half".into(),
+                Pour::Nothing => format!("{} ml", t.ml),
+            },
+            is_new: t.is_new,
+        });
+    }
+    let f = shown_fill(i, p);
+    DayView {
+        date: d,
+        label: d.label(),
+        weekday: d.weekday().short_name().into(),
+        previous: d.plus(-1),
+        next: d.plus(1),
+        is_open: d <= i.today,
+        note: p.note.clone(),
+        reminder: p.reminder.clone(),
+        free: p.free.clone(),
+        headline: headline(f, &p.headline),
+        is_off: is_turned_off(p),
+        can_clear: p.exam.is_none() && !p.classes.is_empty(),
+        runs_as: p.runs_as,
+        exam: p.exam.clone(),
+        classes: p.classes.clone(),
+        tasks,
+        poured: f.poured_halves / 2,
+        total: f.total,
+        percent: percent_of(f),
+        is_full: f.is_full(),
+        new_line: new_line(new, p),
+        cost,
+        next_task: next,
+        reward_line: if f.is_full() {
+            format!("{reward} unlocked")
+        } else {
+            format!("Fill it for: {reward}")
+        },
+    }
+}
+
+fn shown_fill(i: &Input, p: &DayPlan) -> Fill {
+    let f = fill_on(i, p.date);
+    if f.total > 0 {
+        return f;
+    }
+    let mut n = 0;
+    for t in &p.tasks {
+        n += t.ml;
+    }
+    Fill {
+        poured_halves: 0,
+        total: n,
+    }
+}
+
+fn headline(f: Fill, usual: &str) -> String {
+    if f.is_full() {
+        "Full. Tonight is yours.".into()
+    } else if f.ratio() >= 0.5 {
+        "Past halfway. Finish it.".into()
+    } else if f.poured_halves > 0 {
+        "Good start. Keep pouring.".into()
+    } else {
+        usual.into()
+    }
+}
+
+fn is_turned_off(p: &DayPlan) -> bool {
+    p.runs_as.is_none() && p.usual.is_some()
+}
+
+fn new_line(n: u32, p: &DayPlan) -> Option<String> {
+    if n == 0 {
+        return None;
+    }
+    let s = if n == 1 { "thing" } else { "things" };
+    let mut live = false;
+    for c in &p.classes {
+        live |= !c.is_off;
+    }
+    let w = if live {
+        "a class got cancelled"
+    } else {
+        "classes are off"
+    };
+    Some(format!("{n} {s} added because {w}"))
+}
+
+fn week_view(i: &Input, l: &Plans, d: Day) -> Vec<WeekDay> {
+    let mut r = Vec::new();
+    for k in 0..7 {
+        let x = d.week_start().plus(k);
+        let p = &l[&x];
+        r.push(WeekDay {
+            date: x,
+            name: x.weekday().short_name().into(),
+            short: x.short_label(),
+            is_picked: x == d,
+            note: p.note.clone(),
+            is_off: is_turned_off(p),
+            can_clear: p.exam.is_none() && !p.classes.is_empty(),
+            exam: p.exam.clone(),
+            classes: p.classes.clone(),
+            percent: percent_of(fill_on(i, x)),
+        });
+    }
+    r
+}
+
+fn month_views(i: &Input, l: &Plans, d: Day, m: (Day, Day), lab: &str) -> Vec<MonthView> {
+    let mut r = Vec::new();
+    let mut a = m.0;
+    while a <= m.1 {
+        let mut v = MonthView {
+            name: a.month_name(),
+            pad: a.weekday().index(),
+            days: Vec::new(),
+        };
+        let e = a.next_month();
+        while a < e {
+            v.days.push(month_day(i, &l[&a], d, lab));
+            a = a.plus(1);
+        }
+        r.push(v);
+    }
+    r
+}
+
+fn month_day(i: &Input, p: &DayPlan, picked: Day, lab: &str) -> MonthDay {
+    let (kind, tag) = match (&p.exam, p.runs_as, &p.lab) {
+        (Some(x), _, _) if x.has_paper => (MonthKind::Paper, x.slot.clone()),
+        (_, Some(w), l) => {
+            let k = if l.is_some() {
+                MonthKind::Lab
+            } else {
+                MonthKind::Classes
+            };
+            let t = match (w == p.date.weekday(), l) {
+                (false, _) => w.short_name().to_string(),
+                (true, Some(_)) => lab.strip_prefix("Lab ").unwrap_or(lab).to_string(),
+                (true, None) => String::new(),
+            };
+            (k, t)
+        }
+        _ => (MonthKind::Free, String::new()),
+    };
+    MonthDay {
+        date: p.date,
+        label: p.date.label(),
+        number: p.date.number(),
+        tag,
+        kind,
+        is_picked: p.date == picked,
+        is_changed: i.overrides.contains_key(&p.date),
+    }
+}
+
+fn year_view(i: &Input, p: Option<&Profile>, l: &Plans, y: i32, d: Day) -> YearView {
+    let (a, b) = year_bounds(y);
+    let mut v = YearView {
+        title: year_title(y, d, a, b),
+        pad: a.weekday().index(),
+        months: Vec::new(),
+        days: Vec::new(),
+    };
+    let mut x = a;
+    while x <= b {
+        if x.number() == 1 {
+            v.months.push(YearMonth {
+                name: x.month_name().chars().take(3).collect(),
+                column: (v.pad + v.days.len()).div_ceil(7),
+            });
+        }
+        v.days.push(YearDay {
+            label: x.label(),
+            percent: percent_of(fill_on(i, x)),
+            mark: mark_on(p, &l[&x]),
+            is_picked: x == d,
+        });
+        x = x.plus(1);
+    }
+    v
+}
+
+fn year_title(y: i32, d: Day, a: Day, b: Day) -> String {
+    match a.days_since(d) {
+        1 => format!("{y} starts tomorrow"),
+        n if n > 1 => format!("{y} starts in {n} days"),
+        n => format!("{y}, day {} of {}", 1 - n, b.days_since(a) + 1),
+    }
+}
+
+fn mark_on(p: Option<&Profile>, x: &DayPlan) -> Mark {
+    if let Some(p) = p {
+        if p.marks.contains(&x.date) {
+            return Mark::Deadline;
+        }
+    }
+    match &x.exam {
+        Some(e) if e.has_paper => Mark::Paper,
+        _ => Mark::None,
+    }
+}
+
+fn goal_views(p: Option<&Profile>, i: &Input, l: &Plans, d: Day, own: &[GoalRow]) -> Vec<GoalView> {
+    let mut r = Vec::new();
+    for g in p.map(profile_goals).unwrap_or_default() {
+        let v = match g.track.as_deref() {
+            Some("exams") => {
+                if let Some(p) = p {
+                    r.extend(exam_goal(p, l, d));
+                }
+                continue;
+            }
+            Some(t) => match (p, t.strip_prefix("habit:")) {
+                (Some(p), Some(h)) => habit_goal(p, i, h, d),
+                _ => None,
+            },
+            None => None,
+        };
+        r.push(GoalView {
+            name: g.name.clone(),
+            value: v.or(g.value.clone()).unwrap_or_default(),
+        });
+    }
+    for g in own {
+        r.push(GoalView {
+            name: g.name.clone(),
+            value: g.value.clone().unwrap_or("In progress".into()),
+        });
+    }
+    r
+}
+
+fn profile_goals(p: &Profile) -> &[crate::profile::Goal] {
+    &p.goals
+}
+
+fn habit_goal(p: &Profile, i: &Input, id: &str, d: Day) -> Option<String> {
+    for h in &p.habits {
+        let Habit::Series {
+            id: k,
+            groups,
+            per_group,
+            done_at_import,
+            done_as_of,
+            ..
+        } = h
+        else {
+            continue;
+        };
+        if k == id {
+            let n = groups * per_group;
+            let mut x = i.parts_done_before(id, (*done_at_import, *done_as_of), d);
+            x += u32::from(value_of(i, d, id) == Pour::Full);
+            return Some(format!("{} of {n}", x.min(n)));
+        }
+    }
+    None
+}
+
+fn exam_goal(p: &Profile, l: &Plans, d: Day) -> Option<GoalView> {
+    for x in &p.exams {
+        let mut first = None;
+        let mut last = None;
+        for q in &x.papers {
+            let real = match l.get(&q.date).and_then(exam_of) {
+                Some(e) => e.has_paper,
+                None => q.has_paper,
+            };
+            if real {
+                first = first.or(Some(q.date));
+                last = Some(q.date);
+            }
+        }
+        let (Some(a), Some(b)) = (first, last) else {
+            continue;
+        };
+        if b < d {
+            continue;
+        }
+        let n = a.days_since(d);
+        return Some(GoalView {
+            name: format!("{}, {}", x.name, a.short_label()),
+            value: match n {
+                1 => "1 day".into(),
+                n if n > 1 => format!("{n} days"),
+                _ => "On now".into(),
+            },
+        });
+    }
+    None
+}
+
+fn exam_of(p: &DayPlan) -> Option<&ExamSlot> {
+    p.exam.as_ref()
+}
+
+fn workout_view(
+    i: &Input,
+    p: Option<&Profile>,
+    l: &Plans,
+    d: Day,
+    open: bool,
+) -> Option<WorkoutView> {
+    let w = p?.workout.as_ref()?;
+    let mut r = Vec::new();
+    for k in 0..7 {
+        let x = d.week_start().plus(k);
+        let own = i.workouts.get(&x.weekday());
+        let s = &w.week[k as usize];
+        let (n, t) = match own {
+            Some((n, t)) => (n.clone(), t.clone()),
+            None => (s.name.clone(), s.detail.clone()),
+        };
+        let mut task = None;
+        for t in &l[&x].tasks {
+            if t.id == "wrk" {
+                task = Some(t);
+            }
+        }
+        let shown = match task {
+            Some(t) => (t.name.clone(), t.detail.clone()),
+            None => (n.clone(), t.clone()),
+        };
+        r.push(SessionView {
+            date: x,
+            weekday: x.weekday(),
+            short: x.weekday().short_name().into(),
+            name: shown.0,
+            detail: shown.1,
+            plan_name: n,
+            plan_detail: t,
+            value: value_of(i, x, "wrk"),
+            is_rest: task.is_none(),
+            is_open: x <= i.today,
+            is_picked: x == d,
+        });
+    }
+    Some(WorkoutView {
+        title: if w.title.is_empty() {
+            "Your week of workouts".into()
+        } else {
+            w.title.clone()
+        },
+        is_locked: w.weights_locked && !open,
+        lock_note: w.lock_note.clone(),
+        avoid: w.after_unlock_avoid.clone(),
+        sessions: r,
+        target: target_view(w.target.as_ref(), d),
+    })
+}
+
+fn target_view(t: Option<&Target>, d: Day) -> Option<TargetView> {
+    let t = t?;
+    let n = t.by.days_since(d).max(0);
+    let s = if n == 1 { "day" } else { "days" };
+    Some(TargetView {
+        title: format!(
+            "{} to {} {} by {}",
+            t.from,
+            t.to,
+            t.unit,
+            t.by.short_label()
+        ),
+        from: format!("{} {}, start", t.from, t.unit),
+        to: format!("{} {}", t.to, t.unit),
+        left: format!("{n} {s} left"),
+    })
+}
+
+fn tier_key(t: Tier) -> &'static str {
+    match t {
+        Tier::Day => "day",
+        Tier::DayHome => "day_home",
+        Tier::Week => "week",
+        Tier::Month => "month",
+    }
+}
+
+fn reward_names(l: &[RewardRow]) -> BTreeMap<String, String> {
+    let mut m = BTreeMap::new();
+    for r in l {
+        m.insert(tier_key(r.tier).to_string(), r.name.clone());
+    }
+    m
+}
+
+fn reward_for_day(m: &BTreeMap<String, String>, at_home: bool) -> String {
+    let k = if at_home { "day_home" } else { "day" };
+    named_reward(m, k, FALLBACK_REWARD)
+}
+
+fn named_reward(m: &BTreeMap<String, String>, k: &str, other: &str) -> String {
+    match m.get(k) {
+        Some(s) => s.clone(),
+        None => other.into(),
+    }
+}
+
+fn shelf_view(
+    i: &Input,
+    day: &DayView,
+    m: &BTreeMap<String, String>,
+    at_home: bool,
+) -> Vec<BottleView> {
+    let w = full_days_in_week(i, day.date);
+    let n = full_days_in_month(i, day.date);
+    let when = match (m.contains_key("day_home"), at_home) {
+        (false, _) => "After a full day",
+        (true, true) => "After a full day, at home",
+        (true, false) => "After a full day, away from home",
+    };
+    vec![
+        BottleView {
+            tier: Tier::Day,
+            name: reward_for_day(m, at_home),
+            when: when.into(),
+            percent: if day.poured == 0 { 0 } else { day.percent },
+            is_full: day.is_full,
+        },
+        BottleView {
+            tier: Tier::Week,
+            name: named_reward(m, "week", "Your weekly reward"),
+            when: format!("{w} of {WEEK_GOAL} full days this week"),
+            percent: (w * 100 / WEEK_GOAL).min(100),
+            is_full: w >= WEEK_GOAL,
+        },
+        BottleView {
+            tier: Tier::Month,
+            name: named_reward(m, "month", "Your monthly reward"),
+            when: format!("{n} of {MONTH_GOAL} full days this month"),
+            percent: (n * 100 / MONTH_GOAL).min(100),
+            is_full: n >= MONTH_GOAL,
+        },
+    ]
+}
+
+fn newest_first(mut l: Vec<Idea>) -> Vec<Idea> {
+    l.reverse();
+    l
+}
+
+fn ideas_line(p: Option<&Profile>) -> String {
+    match p.and_then(ideas_until) {
+        Some(d) => format!(
+            "They're safe here until {}. You can bring one back early, but only by swapping out something active.",
+            d.long_label()
+        ),
+        None => "They're safe here, so they do not eat the current plan.".into(),
+    }
+}
+
+fn ideas_until(p: &Profile) -> Option<Day> {
+    p.ideas_until
+}
+
+fn added_items(s: &Store) -> Result<Vec<AddedItem>> {
+    use crate::planner::{CustomTask, When};
+    let mut r = Vec::new();
+    for t in s.all::<CustomTask>()? {
+        let w = match (t.when, t.date) {
+            (When::EveryDay, _) => "Every day".into(),
+            (When::WorkDays, _) => "Class days".into(),
+            (When::FreeDays, _) => "Free days".into(),
+            (When::JustThisDay, Some(d)) => d.label(),
+            (When::JustThisDay, None) => "One day".into(),
+        };
+        r.push(AddedItem {
+            id: t.id,
+            kind: AddedKind::Task,
+            name: t.name,
+            detail: format!("Task, {w}, {} ml", t.ml),
+        });
+    }
+    for g in s.all::<GoalRow>()? {
+        r.push(AddedItem {
+            id: g.id,
+            kind: AddedKind::Goal,
+            name: g.name,
+            detail: "Goal".into(),
+        });
+    }
+    Ok(r)
+}

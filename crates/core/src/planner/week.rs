@@ -140,13 +140,11 @@ pub fn plan(i: &Input, w: &WeekSetup, d: Day) -> DayPlan {
     };
     DayPlan {
         date: d,
-        note: String::new(),
         free: f,
         headline: h.into(),
-        classes: Vec::new(),
         tasks: t,
         capacity: m,
-        spare: 0,
+        ..DayPlan::default()
     }
 }
 

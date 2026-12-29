@@ -43,7 +43,7 @@ fn every_table_round_trips() {
         &mut s,
         ProfileDoc {
             id: id.clone(),
-            json: "{}".into(),
+            json: String::from_utf8(PROFILE.to_vec()).unwrap(),
             imported_at: d,
         },
     );

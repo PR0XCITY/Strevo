@@ -73,7 +73,9 @@ impl From<Weekday> for String {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize,
+)]
 #[serde(try_from = "String", into = "String")]
 pub struct Day(NaiveDate);
 
@@ -103,6 +105,30 @@ impl Day {
 
     pub fn is_same_month(self, o: Day) -> bool {
         self.0.year() == o.0.year() && self.0.month() == o.0.month()
+    }
+
+    pub fn year(self) -> i32 {
+        self.0.year()
+    }
+
+    pub fn month_start(self) -> Day {
+        self.plus(-i64::from(self.0.day0()))
+    }
+
+    pub fn next_month(self) -> Day {
+        self.month_start().plus(31).month_start()
+    }
+
+    pub fn number(self) -> u32 {
+        self.0.day()
+    }
+
+    pub fn month_name(self) -> String {
+        self.0.format("%B").to_string()
+    }
+
+    pub fn long_label(self) -> String {
+        self.0.format("%-d %B").to_string()
     }
 
     pub fn short_label(self) -> String {
@@ -191,4 +217,8 @@ pub fn current_day(t: NaiveDateTime) -> Day {
 
 pub fn today() -> Day {
     current_day(chrono::Local::now().naive_local())
+}
+
+pub fn now_label() -> String {
+    chrono::Local::now().format("%Y-%m-%d %H:%M:%S").to_string()
 }

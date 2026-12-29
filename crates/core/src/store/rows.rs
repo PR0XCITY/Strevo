@@ -218,7 +218,6 @@ pub struct Setting {
     pub local: bool,
 }
 
-record!(ProfileDoc, "profile_doc", ["id"]);
 record!(DayOverride, "day_override", ["date"]);
 record!(Cancel, "class_cancel", ["date", "start", "course"]);
 record!(PaperOverride, "paper_override", ["date"]);
@@ -226,13 +225,47 @@ record!(HabitRow, "habit_state", ["habit_id"]);
 record!(FocusSession, "focus_session", ["id"]);
 record!(WorkoutPlan, "workout_plan", ["weekday"]);
 record!(WorkoutLog, "workout_log", ["date", "name"]);
-record!(RewardRow, "reward", ["tier"]);
 record!(RewardClaim, "reward_claim", ["tier", "period"]);
-record!(GoalRow, "goal", ["id"]);
-record!(Idea, "idea", ["id"]);
 record!(Find, "find", ["id"]);
 record!(Proposal, "proposal", ["id"]);
 record!(Review, "review", ["week"]);
+
+impl Record for ProfileDoc {
+    const TABLE: &'static str = "profile_doc";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        crate::profile::read_profile(self.json.as_bytes())?;
+        Ok(())
+    }
+}
+
+impl Record for GoalRow {
+    const TABLE: &'static str = "goal";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_name(&self.name)
+    }
+}
+
+impl Record for Idea {
+    const TABLE: &'static str = "idea";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_name(&self.name)
+    }
+}
+
+impl Record for RewardRow {
+    const TABLE: &'static str = "reward";
+    const KEYS: &'static [&'static str] = &["tier"];
+
+    fn check(&self) -> Result<()> {
+        check_name(&self.name)
+    }
+}
 
 impl Record for Setting {
     const TABLE: &'static str = "setting";

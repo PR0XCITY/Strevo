@@ -15,8 +15,7 @@ pub use pour::{
     is_week_reward_ready, Fill,
 };
 
-use crate::profile::Class;
-use crate::Day;
+use crate::{Clock, Day, Weekday};
 use deadline::{allocate, deadline_task, Allocation};
 use serde::Serialize;
 use std::collections::btree_map::{BTreeMap, Entry};
@@ -36,13 +35,38 @@ pub struct Task {
     pub is_deadline: bool,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ClassSlot {
+    pub start: Clock,
+    pub end: Clock,
+    pub course: String,
+    pub room: String,
+    pub is_off: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ExamSlot {
+    pub exam: String,
+    pub slot: String,
+    pub name: String,
+    pub has_paper: bool,
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct DayPlan {
     pub date: Day,
     pub note: String,
     pub free: String,
     pub headline: String,
-    pub classes: Vec<Class>,
+    pub classes: Vec<ClassSlot>,
+    pub usual: Option<Weekday>,
+    pub runs_as: Option<Weekday>,
+    pub exam: Option<ExamSlot>,
+    pub lab: Option<String>,
+    pub reminder: Option<String>,
     pub tasks: Vec<Task>,
     pub capacity: i64,
     pub spare: i64,

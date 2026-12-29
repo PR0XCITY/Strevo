@@ -347,7 +347,10 @@ pub fn read_profile(b: &[u8]) -> Result<Profile> {
     let p: Profile = match serde_path_to_error::deserialize(&v) {
         Ok(p) => p,
         Err(e) => {
-            let m = format!("Problem at {}: {}.", e.path(), e.inner());
+            let m = match e.path().to_string().as_str() {
+                "." => format!("Problem in the file: {}.", e.inner()),
+                w => format!("Problem at {w}: {}.", e.inner()),
+            };
             return Err(Error::Profile(m));
         }
     };

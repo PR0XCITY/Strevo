@@ -245,7 +245,7 @@ impl Input {
         q.minutes_needed.saturating_sub(n / 2)
     }
 
-    pub(super) fn parts_done_before(&self, id: &str, first: (u32, Day), d: Day) -> u32 {
+    pub fn parts_done_before(&self, id: &str, first: (u32, Day), d: Day) -> u32 {
         let (mut n, mut e) = first;
         if let Some(h) = self.habits.get(id) {
             if let Some(a) = h.as_of {
