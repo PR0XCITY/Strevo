@@ -1,0 +1,967 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Strevo profile",
+  "description": "Dates are YYYY-MM-DD, times are HH:MM. The file must be under 1 MB. Strevo also checks that classes are in order, dates are real and ids are unique. A free day habit id may repeat when its dates do not overlap.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "semester",
+    "timetable"
+  ],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "name": {
+      "$ref": "#/$defs/text"
+    },
+    "year": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "semester": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "firstClassDay",
+        "lastClassDay"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "firstClassDay": {
+          "$ref": "#/$defs/date"
+        },
+        "lastClassDay": {
+          "$ref": "#/$defs/date"
+        },
+        "beforeStart": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "afterEnd": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "until",
+                "note"
+              ],
+              "properties": {
+                "until": {
+                  "$ref": "#/$defs/date"
+                },
+                "note": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "timetable": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "mon": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/class"
+          }
+        },
+        "tue": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/class"
+          }
+        },
+        "wed": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/class"
+          }
+        },
+        "thu": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/class"
+          }
+        },
+        "fri": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/class"
+          }
+        }
+      }
+    },
+    "calendar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "off": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "name",
+              "kind"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "kind": {
+                "enum": [
+                  "holiday",
+                  "event"
+                ]
+              }
+            }
+          }
+        },
+        "runsAs": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "day"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "day": {
+                "enum": [
+                  "mon",
+                  "tue",
+                  "wed",
+                  "thu",
+                  "fri"
+                ]
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "text"
+            ],
+            "properties": {
+              "date": {
+                "$ref": "#/$defs/date"
+              },
+              "text": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        }
+      }
+    },
+    "exams": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "papers"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "papers": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "date",
+                "slot",
+                "hasPaper"
+              ],
+              "properties": {
+                "date": {
+                  "$ref": "#/$defs/date"
+                },
+                "slot": {
+                  "$ref": "#/$defs/name"
+                },
+                "course": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "hasPaper": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "labExams": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "days"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/name"
+            },
+            "assumed": {
+              "type": "boolean"
+            },
+            "days": {
+              "type": "array",
+              "maxItems": 1000,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "date",
+                  "course"
+                ],
+                "properties": {
+                  "date": {
+                    "$ref": "#/$defs/date"
+                  },
+                  "course": {
+                    "$ref": "#/$defs/name"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "habits": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/series"
+          },
+          {
+            "$ref": "#/$defs/daily"
+          },
+          {
+            "$ref": "#/$defs/review"
+          },
+          {
+            "$ref": "#/$defs/freeDay"
+          }
+        ]
+      }
+    },
+    "workout": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/workout"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "goals": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/$defs/name"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "track": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/text"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "by": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "marks": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/date"
+      }
+    },
+    "enjoy": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "$ref": "#/$defs/text"
+      }
+    },
+    "rewards": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "day": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/reward"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dayAtHome": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/reward"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "week": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/reward"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "month": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/reward"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ideasUntil": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "ideas": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "array",
+        "prefixItems": [
+          {
+            "$ref": "#/$defs/name"
+          },
+          {
+            "$ref": "#/$defs/text"
+          }
+        ],
+        "items": false,
+        "minItems": 2
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "nudgeMinutes": {
+          "enum": [
+            5,
+            10,
+            15
+          ]
+        },
+        "dayEndsAt": {
+          "const": "03:00"
+        },
+        "bedtime": {
+          "$ref": "#/$defs/time"
+        },
+        "greetingName": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "text": {
+      "type": "string",
+      "maxLength": 500
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+    },
+    "ml": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "dropRank": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "parts": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000
+    },
+    "class": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "course"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/time"
+        },
+        "end": {
+          "$ref": "#/$defs/time"
+        },
+        "course": {
+          "$ref": "#/$defs/name"
+        },
+        "room": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "shortVersion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "ml",
+        "minutes"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        }
+      }
+    },
+    "reward": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "timerMinutes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 600
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "groups",
+        "perGroup",
+        "doneAtImport",
+        "doneAsOf",
+        "due",
+        "ml",
+        "minutes",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "series"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "groups": {
+          "$ref": "#/$defs/parts"
+        },
+        "perGroup": {
+          "$ref": "#/$defs/parts"
+        },
+        "doneAtImport": {
+          "$ref": "#/$defs/parts"
+        },
+        "doneAsOf": {
+          "$ref": "#/$defs/date"
+        },
+        "due": {
+          "$ref": "#/$defs/date"
+        },
+        "why": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "daily": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "ml",
+        "minutes",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "daily"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "const": "leetcode"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "const": "levels"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "goalDate": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "examVersion": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "name",
+                "ml",
+                "minutes"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/name"
+                },
+                "name": {
+                  "$ref": "#/$defs/name"
+                },
+                "detail": {
+                  "$ref": "#/$defs/text"
+                },
+                "ml": {
+                  "$ref": "#/$defs/ml"
+                },
+                "minutes": {
+                  "$ref": "#/$defs/minutes"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "ml",
+        "minutes",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "review"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        },
+        "dropRank": {
+          "$ref": "#/$defs/dropRank"
+        },
+        "cost": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "freeDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "ml",
+        "minutes",
+        "order"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/name"
+        },
+        "kind": {
+          "const": "freeDay"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "detail": {
+          "$ref": "#/$defs/text"
+        },
+        "dropRank": {
+          "$ref": "#/$defs/dropRank"
+        },
+        "cost": {
+          "$ref": "#/$defs/text"
+        },
+        "to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cancelledClassVersion": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/shortVersion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "workout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "ml",
+        "minutes",
+        "week",
+        "examDay"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/text"
+        },
+        "weightsLocked": {
+          "type": "boolean"
+        },
+        "lockNote": {
+          "$ref": "#/$defs/text"
+        },
+        "afterUnlockAvoid": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "order": {
+          "$ref": "#/$defs/order"
+        },
+        "ml": {
+          "$ref": "#/$defs/ml"
+        },
+        "minutes": {
+          "$ref": "#/$defs/minutes"
+        },
+        "week": {
+          "type": "array",
+          "minItems": 7,
+          "maxItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name"
+            ],
+            "properties": {
+              "name": {
+                "$ref": "#/$defs/name"
+              },
+              "detail": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "examDay": {
+          "$ref": "#/$defs/shortVersion"
+        },
+        "target": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "unit",
+                "by"
+              ],
+              "properties": {
+                "from": {
+                  "type": "number"
+                },
+                "to": {
+                  "type": "number"
+                },
+                "unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "by": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
