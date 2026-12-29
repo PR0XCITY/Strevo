@@ -182,17 +182,6 @@
   --gap: 3px;
 }
 
-.nudge {
-  --cap-w: 17px;
-  --cap-h: 13px;
-  --neck-w: 10px;
-  --neck-h: 4px;
-  --w: 46px;
-  --h: 62px;
-  --r: 11px;
-  --gap: 3px;
-}
-
 .focus {
   --cap-w: 76px;
   --cap-h: 62px;
@@ -218,8 +207,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.tiny .cap,
-.nudge .cap {
+.tiny .cap {
   border-radius: 2px;
 }
 

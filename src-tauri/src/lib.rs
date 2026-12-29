@@ -74,18 +74,16 @@ pub fn run() -> tauri::Result<()> {
             #[cfg(windows)]
             startup::set_nudge_minutes,
             #[cfg(windows)]
-            startup::load_panel,
+            startup::open_notification_settings,
             #[cfg(windows)]
-            startup::load_nudge,
+            startup::load_panel,
             #[cfg(windows)]
             startup::popup_ready,
             #[cfg(windows)]
             startup::open_main,
-            #[cfg(windows)]
-            startup::answer_nudge,
         ])
         .build(tauri::generate_context!())?
-        .run(stay_in_tray);
+        .run(watch_exit);
     Ok(())
 }
 
@@ -127,12 +125,16 @@ fn open_again(a: &AppHandle, args: Vec<String>, _cwd: String) {
     }
 }
 
-fn stay_in_tray(_a: &AppHandle, e: RunEvent) {
-    if let RunEvent::ExitRequested {
-        code: None, api, ..
-    } = e
-    {
-        api.prevent_exit();
+fn watch_exit(_a: &AppHandle, e: RunEvent) {
+    match e {
+        RunEvent::ExitRequested {
+            code: None, api, ..
+        } => api.prevent_exit(),
+        #[cfg(windows)]
+        RunEvent::Exit => {
+            let _ = system::toast::clear(_a);
+        }
+        _ => {}
     }
 }
 

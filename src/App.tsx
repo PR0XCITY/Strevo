@@ -112,7 +112,7 @@ export function App() {
         return;
       }
       setSheet(null);
-      setFocused(a.task);
+      setFocused(a.kind === "focus" ? a.task : null);
     },
     [accept],
   );

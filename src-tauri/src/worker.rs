@@ -1,9 +1,11 @@
 use crate::jobs::{Answer, Ask, Job};
-use crate::popups::{close, open_main, open_nudge, toggle_panel, Popup, PopupKind, MAIN, NUDGE};
+use crate::popups::{open_main, toggle_panel, MAIN};
 use crate::startup;
 use crate::state::{today, Desk, Reply};
-use crate::system;
+use crate::system::toast::{self, Kind};
+use crate::system::{idle_millis, is_screen_busy};
 use crate::tray::Tray;
+use std::fmt::Debug;
 use std::sync::mpsc::{Receiver, RecvTimeoutError};
 use std::time::Duration;
 use strevo_core::glance::{Alarm, Glance};
@@ -13,7 +15,7 @@ use tauri::{AppHandle, Manager};
 
 const TICK: Duration = Duration::from_secs(20);
 const SOONEST: Duration = Duration::from_millis(50);
-const SHOWN_MINUTES: u32 = 2;
+const QUIET_MINUTES: u32 = 2;
 
 pub struct Worker {
     app: AppHandle,
@@ -22,8 +24,9 @@ pub struct Worker {
     born: Moment,
     presence: Presence,
     rung: Vec<(String, Moment)>,
-    hides: Option<Moment>,
-    first: Option<String>,
+    quiet: Option<Moment>,
+    nudged: Option<Day>,
+    ended: Option<(Day, Alarm)>,
 }
 
 impl Worker {
@@ -36,12 +39,14 @@ impl Worker {
             born: now,
             presence: Presence::new(now),
             rung: Vec::new(),
-            hides: None,
-            first: None,
+            quiet: None,
+            nudged: None,
+            ended: None,
         }
     }
 
     pub fn run(mut self) {
+        self.note(toast::register(&self.app));
         let mut wait = SOONEST;
         loop {
             match self.jobs.recv_timeout(wait) {
@@ -59,7 +64,7 @@ impl Worker {
         }
     }
 
-    fn note(&self, r: tauri::Result<()>) {
+    fn note<E: Debug>(&self, r: Result<(), E>) {
         if let Err(e) = r {
             self.app.state::<Desk>().note(&format!("{e:?}"));
         }
@@ -72,20 +77,29 @@ impl Worker {
             Job::Panel(r) => toggle_panel(&self.app, r),
             Job::Pause => {
                 let _ = self.change_state(flip_pause);
-                self.hide_nudge()
+                self.hide_nudge();
+                Ok(())
             }
             Job::Answer(x) => {
-                self.hide_nudge()?;
+                if x == Answer::Open {
+                    self.hide_ended();
+                } else {
+                    self.hide_nudge();
+                }
                 match x {
                     Answer::Later => {
                         let _ = self.change_state(snooze);
                         Ok(())
                     }
                     Answer::Open => open_main(&self.app, None),
+                    Answer::Today => {
+                        let _ = self.change_state(NudgeState::answer);
+                        open_main(&self.app, Some(Ask::Today))
+                    }
                     Answer::Start => {
                         let _ = self.change_state(NudgeState::answer);
-                        let x = self.first.take().map(focus_on);
-                        open_main(&self.app, x)
+                        let x = self.find_first().map_or(Ask::Today, focus_on);
+                        open_main(&self.app, Some(x))
                     }
                 }
             }
@@ -101,26 +115,45 @@ impl Worker {
         k.check(s.save_nudge_state(&n))
     }
 
-    fn hide_nudge(&mut self) -> tauri::Result<()> {
-        self.hides = None;
-        close(&self.app, NUDGE)
+    fn find_first(&self) -> Option<String> {
+        self.read(today(), Moment::now()).ok()?.0.first
+    }
+
+    fn hide_nudge(&mut self) {
+        if self.nudged.take().is_some() {
+            self.note(toast::hide(&self.app, Kind::Work));
+        }
+    }
+
+    fn hide_ended(&mut self) {
+        if self.ended.take().is_some() {
+            self.note(toast::hide(&self.app, Kind::Time));
+        }
+    }
+
+    fn hide_stale(&mut self, g: &Glance, d: Day) {
+        if self.nudged.is_some() && (self.nudged != Some(d) || !has_work(g)) {
+            self.hide_nudge();
+        }
+        if let Some((t, x)) = &self.ended {
+            if *t != d || !g.alarms.contains(x) {
+                self.hide_ended();
+            }
+        }
     }
 
     fn look(&mut self) -> Reply<Duration> {
         let now = Moment::now();
         let d = today();
         self.presence
-            .see(Moment::from_millis(now.millis() - system::idle_millis()));
+            .see(Moment::from_millis(now.millis() - idle_millis()));
         let (g, s, delay) = self.read(d, now)?;
         let r = self.tray.update(&self.app, &g, s.paused);
         self.note(r);
-        if is_past(self.hides, now) {
-            let r = self.hide_nudge();
-            self.note(r);
-        }
+        self.hide_stale(&g, d);
         if g.is_ready {
             startup::keep_wish(&self.app);
-            let r = self.speak(&g, &s, delay, now);
+            let r = self.speak(&g, &s, delay, d, now);
             self.note(r);
         }
         Ok(self.next_wait(&g.alarms, now))
@@ -136,12 +169,19 @@ impl Worker {
         Ok((g, n, startup::test_delay().unwrap_or(m)))
     }
 
-    fn speak(&mut self, g: &Glance, s: &NudgeState, delay: u32, now: Moment) -> tauri::Result<()> {
+    fn speak(
+        &mut self,
+        g: &Glance,
+        s: &NudgeState,
+        delay: u32,
+        d: Day,
+        now: Moment,
+    ) -> tauri::Result<()> {
         let is_seen = match self.app.get_webview_window(MAIN) {
             Some(w) => w.is_focused()?,
             None => false,
         };
-        let is_held = system::is_screen_busy();
+        let is_held = is_screen_busy();
         for x in &g.alarms {
             let id = (x.id.clone(), x.ends);
             if x.ends > now || x.ends < self.born || self.rung.contains(&id) {
@@ -151,7 +191,9 @@ impl Worker {
                 self.rung.push(id);
             } else if !is_held {
                 self.rung.push(id);
-                return self.show(PopupKind::Time, "Time's up".into(), x.text.clone(), now);
+                self.ended = Some((d, x.clone()));
+                self.show(Kind::Time, "Time's up", &x.text, now);
+                return Ok(());
             }
         }
         let f = Facts {
@@ -160,37 +202,33 @@ impl Worker {
             arrived: self.presence.arrived,
             delay,
             classes_end: g.classes_end,
-            has_work: g.total > 0 && !g.is_full,
+            has_work: has_work(g),
             is_held: is_held
                 || is_seen
-                || self.hides.is_some()
+                || is_ahead(self.quiet, now)
                 || self.presence.is_away(now)
-                || is_running(&g.alarms, now),
+                || is_running(&g.alarms, now)
+                || toast::is_off(&self.app),
         };
         if !is_nudge_due(s, &f) {
             return Ok(());
         }
-        self.first = g.first.clone();
         if self.change_state(mark_shown).is_err() {
             return Ok(());
         }
-        self.show(PopupKind::Work, g.title.clone(), g.text.clone(), now)
+        self.nudged = Some(d);
+        self.show(Kind::Work, &g.title, &g.text, now);
+        Ok(())
     }
 
-    fn show(
-        &mut self,
-        kind: PopupKind,
-        title: String,
-        text: String,
-        now: Moment,
-    ) -> tauri::Result<()> {
-        self.hides = Some(now.plus_minutes(SHOWN_MINUTES));
-        open_nudge(&self.app, Popup { kind, title, text })
+    fn show(&mut self, k: Kind, title: &str, text: &str, now: Moment) {
+        self.quiet = Some(now.plus_minutes(QUIET_MINUTES));
+        self.note(toast::show(&self.app, k, title, text));
     }
 
     fn next_wait(&self, l: &[Alarm], now: Moment) -> Duration {
         let mut d = TICK;
-        for t in l.iter().map(alarm_end).chain(self.hides) {
+        for t in l.iter().map(alarm_end) {
             if t > now {
                 let n = (t.millis() - now.millis()) as u64;
                 d = d.min(Duration::from_millis(n)).max(SOONEST);
@@ -225,9 +263,13 @@ fn mark_shown(s: &mut NudgeState) {
     s.show(Moment::now());
 }
 
-fn is_past(t: Option<Moment>, now: Moment) -> bool {
+fn has_work(g: &Glance) -> bool {
+    g.total > 0 && !g.is_full
+}
+
+fn is_ahead(t: Option<Moment>, now: Moment) -> bool {
     match t {
-        Some(t) => now >= t,
+        Some(t) => t > now,
         None => false,
     }
 }

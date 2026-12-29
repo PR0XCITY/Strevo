@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { emit } from "@tauri-apps/api/event";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
@@ -52,7 +52,7 @@ afterEach(async function stop() {
 });
 
 function startup() {
-  return { isOn: true, minutes: 10, choices: [5, 10, 15] };
+  return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15] };
 }
 
 function nothing() {
@@ -403,7 +403,7 @@ test("Add in the tray menu opens the add sheet in an open window", async functio
 
 test("start-up settings show and change", async function run() {
   replies.set_nudge_minutes = function set(a) {
-    return { isOn: true, minutes: a.minutes, choices: [5, 10, 15] };
+    return { isOn: true, isMuted: false, minutes: a.minutes, choices: [5, 10, 15] };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -414,4 +414,31 @@ test("start-up settings show and change", async function run() {
   expect(sent("set_nudge_minutes")).toEqual([{ minutes: 5 }]);
   await userEvent.click(screen.getByRole("button", { name: "On" }));
   expect(sent("set_startup")).toEqual([{ on: false }]);
+});
+
+test("a click on a nudge goes back to Today", async function run() {
+  await openTab("Shelf");
+  replies.take_ask = function take() {
+    return { kind: "today" };
+  };
+  await emit("asked");
+  await waitFor(function moved() {
+    expect(screen.getByRole("button", { name: "Today" }).getAttribute("aria-current")).toBe("page");
+  });
+});
+
+test("settings say when Windows keeps nudges quiet", async function run() {
+  let isMuted = true;
+  replies.read_startup = function read() {
+    return { isOn: true, isMuted, minutes: 10, choices: [5, 10, 15] };
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Open Windows settings" }));
+  expect(sent("open_notification_settings")).toHaveLength(1);
+  isMuted = false;
+  window.dispatchEvent(new Event("focus"));
+  await waitFor(function cleared() {
+    expect(screen.queryByRole("button", { name: "Open Windows settings" })).toBeNull();
+  });
 });

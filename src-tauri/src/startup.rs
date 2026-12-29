@@ -1,7 +1,7 @@
-use crate::jobs::{Answer, Ask, Job};
-use crate::popups::{fit_popup, Popup, Shell};
+use crate::jobs::{Ask, Job};
+use crate::popups::{fit_panel, Shell};
 use crate::state::{today, Desk, Problem, Reply};
-use crate::system::has_startup_entry;
+use crate::system::{has_startup_entry, open_notification_page, toast};
 use serde::Serialize;
 use strevo_core::glance::Glance;
 use strevo_core::store::{NUDGE_CHOICES, STARTUP};
@@ -21,6 +21,7 @@ const ENTRY: &str = "Strevo";
 #[serde(rename_all = "camelCase")]
 pub struct Startup {
     is_on: bool,
+    is_muted: bool,
     minutes: u32,
     choices: [u32; 3],
 }
@@ -61,6 +62,7 @@ fn describe(a: &AppHandle, k: &Desk) -> Reply<Startup> {
     let mut o = k.open()?;
     Ok(Startup {
         is_on: a.autolaunch().is_enabled().unwrap_or(false),
+        is_muted: toast::is_off(a),
         minutes: k.check(o.store()?.nudge_minutes())?,
         choices: NUDGE_CHOICES,
     })
@@ -91,6 +93,14 @@ pub fn set_nudge_minutes(a: AppHandle, k: State<Desk>, minutes: u32) -> Reply<St
 }
 
 #[tauri::command]
+pub fn open_notification_settings() -> Reply<()> {
+    if open_notification_page() {
+        return Ok(());
+    }
+    Err(Problem("Windows did not open its settings.".into()))
+}
+
+#[tauri::command]
 pub fn take_ask(s: State<Shell>) -> Option<Ask> {
     s.take_ask()
 }
@@ -102,13 +112,8 @@ pub fn load_panel(k: State<Desk>) -> Reply<Glance> {
 }
 
 #[tauri::command]
-pub fn load_nudge(s: State<Shell>) -> Option<Popup> {
-    s.popup()
-}
-
-#[tauri::command]
 pub fn popup_ready(w: WebviewWindow, k: State<Desk>, height: f64) -> Reply<()> {
-    if let Err(e) = fit_popup(&w, height) {
+    if let Err(e) = fit_panel(&w, height) {
         k.note(&format!("{e:?}"));
     }
     Ok(())
@@ -117,9 +122,4 @@ pub fn popup_ready(w: WebviewWindow, k: State<Desk>, height: f64) -> Reply<()> {
 #[tauri::command]
 pub fn open_main(k: State<Desk>) {
     k.tell(Job::Open(None));
-}
-
-#[tauri::command]
-pub fn answer_nudge(k: State<Desk>, answer: Answer) {
-    k.tell(Job::Answer(answer));
 }

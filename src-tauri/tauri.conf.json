@@ -40,8 +40,12 @@
       "../brand/windows/256x256.png",
       "../brand/windows/icon.ico"
     ],
+    "resources": {
+      "../brand/windows/256x256.png": "icon.png"
+    },
     "windows": {
       "nsis": {
+        "installerHooks": "windows/hooks.nsh",
         "installMode": "currentUser",
         "installerIcon": "../brand/windows/icon.ico",
         "uninstallerIcon": "../brand/windows/icon.ico"

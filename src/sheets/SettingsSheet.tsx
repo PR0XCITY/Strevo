@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   backUpNow,
   exportFile,
+  openNotificationSettings,
   readDataStatus,
   readStartup,
   removeAdded,
@@ -52,7 +53,14 @@ function StartupSection() {
     function skip() {
       setState(null);
     }
-    readStartup().then(setState, skip);
+    function refresh() {
+      readStartup().then(setState, skip);
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return function stop() {
+      window.removeEventListener("focus", refresh);
+    };
   }, []);
 
   if (!startup) return null;
@@ -73,6 +81,14 @@ function StartupSection() {
     void change(setNudgeMinutes(parseInt(n, 10)));
   }
 
+  async function openWindows() {
+    try {
+      await openNotificationSettings();
+    } catch (e) {
+      say(errorText(e));
+    }
+  }
+
   return (
     <div className={`${styles.section} ${styles.startup}`}>
       <span id="startup">
@@ -91,6 +107,16 @@ function StartupSection() {
         picked={minuteName(startup.minutes)}
         onPick={pick}
       />
+      {startup.isMuted && (
+        <>
+          <span role="status">
+            <span>Notifications for Strevo are off in Windows, so no nudge can show.</span>
+          </span>
+          <Button size="small" onClick={openWindows}>
+            Open Windows settings
+          </Button>
+        </>
+      )}
     </div>
   );
 }

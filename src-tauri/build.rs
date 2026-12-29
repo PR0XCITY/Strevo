@@ -36,11 +36,10 @@ const COMMANDS: &[&str] = &[
     "read_startup",
     "set_startup",
     "set_nudge_minutes",
+    "open_notification_settings",
     "load_panel",
-    "load_nudge",
     "popup_ready",
     "open_main",
-    "answer_nudge",
 ];
 
 fn main() {

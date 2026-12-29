@@ -1,16 +1,21 @@
-use windows::core::{w, PCWSTR};
+pub mod toast;
+
+use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Registry::{
-    RegGetValueW, HKEY_CURRENT_USER, REG_ROUTINE_FLAGS, RRF_RT_ANY, RRF_RT_REG_DWORD,
+    RegGetValueW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_ROUTINE_FLAGS, REG_SZ, RRF_RT_ANY,
+    RRF_RT_REG_DWORD,
 };
 use windows::Win32::System::SystemInformation::GetTickCount;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetLastInputInfo, LASTINPUTINFO};
 use windows::Win32::UI::Shell::{
-    SHQueryUserNotificationState, QUNS_BUSY, QUNS_NOT_PRESENT, QUNS_PRESENTATION_MODE,
-    QUNS_RUNNING_D3D_FULL_SCREEN,
+    SHQueryUserNotificationState, ShellExecuteW, QUNS_BUSY, QUNS_NOT_PRESENT,
+    QUNS_PRESENTATION_MODE, QUNS_RUNNING_D3D_FULL_SCREEN,
 };
+use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 
 const THEME: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize");
+const LAUNCHED: usize = 32;
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 
 pub fn is_screen_busy() -> bool {
@@ -51,6 +56,28 @@ pub fn has_startup_entry(name: &str) -> bool {
     let mut n: Vec<u16> = name.encode_utf16().collect();
     n.push(0);
     read_value(RUN, PCWSTR(n.as_ptr()), RRF_RT_ANY, None)
+}
+
+pub fn open_notification_page() -> bool {
+    let r = unsafe {
+        ShellExecuteW(
+            None,
+            w!("open"),
+            w!("ms-settings:notifications"),
+            None,
+            None,
+            SW_SHOWNORMAL,
+        )
+    };
+    r.0 as usize > LAUNCHED
+}
+
+fn write_text(key: &HSTRING, name: PCWSTR, text: &str) -> windows::core::Result<()> {
+    let mut l: Vec<u16> = text.encode_utf16().collect();
+    l.push(0);
+    let n = size_of_val(l.as_slice()) as u32;
+    let p = Some(l.as_ptr().cast());
+    unsafe { RegSetKeyValueW(HKEY_CURRENT_USER, key, name, REG_SZ.0, p, n) }.ok()
 }
 
 fn read_value(key: PCWSTR, name: PCWSTR, kind: REG_ROUTINE_FLAGS, out: Option<&mut u32>) -> bool {

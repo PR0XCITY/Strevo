@@ -297,11 +297,12 @@ export interface DataStatus {
 
 export interface Startup {
   isOn: boolean;
+  isMuted: boolean;
   minutes: number;
   choices: number[];
 }
 
-export type Ask = { kind: "add" } | { kind: "focus"; task: string };
+export type Ask = { kind: "add" } | { kind: "today" } | { kind: "focus"; task: string };
 
 export interface Glance {
   isReady: boolean;
@@ -310,12 +311,6 @@ export interface Glance {
   isFull: boolean;
   lines: { name: string; due: string | null }[];
   more: number;
-}
-
-export interface Popup {
-  kind: "work" | "time";
-  title: string;
-  text: string;
 }
 
 export interface WorkoutPlan {
@@ -460,6 +455,10 @@ export function setNudgeMinutes(minutes: number) {
   return invoke<Startup>("set_nudge_minutes", { minutes });
 }
 
+export function openNotificationSettings() {
+  return invoke<null>("open_notification_settings");
+}
+
 export function takeAsk() {
   return invoke<Ask | null>("take_ask");
 }
@@ -468,18 +467,10 @@ export function loadPanel() {
   return invoke<Glance>("load_panel");
 }
 
-export function loadNudge() {
-  return invoke<Popup | null>("load_nudge");
-}
-
 export function popupReady(height: number) {
   return invoke<null>("popup_ready", { height });
 }
 
 export function openMain() {
   return invoke<null>("open_main");
-}
-
-export function answerNudge(answer: "start" | "later" | "open") {
-  return invoke<null>("answer_nudge", { answer });
 }

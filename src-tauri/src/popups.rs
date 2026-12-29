@@ -1,6 +1,5 @@
 use crate::jobs::{Ask, Job};
 use crate::state::{own_folder, Desk};
-use serde::Serialize;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use tauri::utils::config::WindowConfig;
@@ -11,27 +10,11 @@ use tauri::{
 
 pub const MAIN: &str = "main";
 pub const PANEL: &str = "panel";
-pub const NUDGE: &str = "nudge";
-const NUDGE_SIZE: (f64, f64) = (380.0, 192.0);
 const PANEL_SIZE: (f64, f64) = (338.0, 320.0);
 const LEAST_HEIGHT: f64 = 80.0;
 const MOST_HEIGHT: f64 = 640.0;
 const MARGIN: f64 = 12.0;
 const REOPEN_PAUSE: Duration = Duration::from_millis(400);
-
-#[derive(Clone, Debug, Serialize)]
-pub struct Popup {
-    pub kind: PopupKind,
-    pub title: String,
-    pub text: String,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
-#[serde(rename_all = "lowercase")]
-pub enum PopupKind {
-    Work,
-    Time,
-}
 
 #[derive(Clone, Copy)]
 enum Place {
@@ -42,7 +25,6 @@ enum Place {
 #[derive(Default)]
 pub struct Shell {
     ask: Mutex<Option<Ask>>,
-    popup: Mutex<Option<Popup>>,
     place: Mutex<Option<Place>>,
     anchor: Mutex<Option<Rect>>,
     panel_closed: Mutex<Option<Instant>>,
@@ -55,10 +37,6 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 impl Shell {
     pub fn take_ask(&self) -> Option<Ask> {
         lock(&self.ask).take()
-    }
-
-    pub fn popup(&self) -> Option<Popup> {
-        lock(&self.popup).clone()
     }
 }
 
@@ -115,44 +93,9 @@ pub fn toggle_panel(a: &AppHandle, r: Rect) -> tauri::Result<()> {
         }
     }
     *lock(&s.anchor) = Some(r);
-    build_popup(a, PANEL, PANEL_SIZE)?
-        .visible(false)
-        .focused(false)
-        .build()?;
-    Ok(())
-}
-
-pub fn open_nudge(a: &AppHandle, p: Popup) -> tauri::Result<()> {
-    close(a, NUDGE)?;
-    *lock(&a.state::<Shell>().popup) = Some(p);
-    let mut b = build_popup(a, NUDGE, NUDGE_SIZE)?
-        .focused(false)
-        .focusable(false);
-    if let Some(m) = a.primary_monitor()? {
-        let k = m.scale_factor();
-        let p =
-            corner_of(&m, LogicalSize::<f64>::from(NUDGE_SIZE).to_physical(k)).to_logical::<f64>(k);
-        b = b.position(p.x, p.y);
-    }
-    b.build()?;
-    Ok(())
-}
-
-pub fn close(a: &AppHandle, label: &str) -> tauri::Result<()> {
-    match a.get_webview_window(label) {
-        Some(w) => w.destroy(),
-        None => Ok(()),
-    }
-}
-
-fn build_popup<'a>(
-    a: &'a AppHandle,
-    label: &str,
-    size: (f64, f64),
-) -> tauri::Result<WebviewWindowBuilder<'a, Wry, AppHandle>> {
-    let b = WebviewWindowBuilder::new(a, label, WebviewUrl::default())
+    let b = WebviewWindowBuilder::new(a, PANEL, WebviewUrl::default())
         .title("Strevo")
-        .inner_size(size.0, size.1)
+        .inner_size(PANEL_SIZE.0, PANEL_SIZE.1)
         .resizable(false)
         .maximizable(false)
         .minimizable(false)
@@ -160,8 +103,11 @@ fn build_popup<'a>(
         .shadow(false)
         .transparent(true)
         .skip_taskbar(true)
-        .always_on_top(true);
-    Ok(with_own_folder(b))
+        .always_on_top(true)
+        .visible(false)
+        .focused(false);
+    with_own_folder(b).build()?;
+    Ok(())
 }
 
 fn with_own_folder(
@@ -173,25 +119,17 @@ fn with_own_folder(
     }
 }
 
-pub fn fit_popup(w: &WebviewWindow, height: f64) -> tauri::Result<()> {
+pub fn fit_panel(w: &WebviewWindow, height: f64) -> tauri::Result<()> {
     let a = w.app_handle();
     let h = height.clamp(LEAST_HEIGHT, MOST_HEIGHT);
-    if w.label() == PANEL {
-        let r = *lock(&a.state::<Shell>().anchor);
-        if let Some((m, r)) = find_anchor(a, r)? {
-            let z = LogicalSize::new(PANEL_SIZE.0, h).to_physical(m.scale_factor());
-            w.set_size(z)?;
-            w.set_position(above_icon(&m, r, z))?;
-        }
-        w.show()?;
-        return w.set_focus();
-    }
-    if let Some(m) = a.primary_monitor()? {
-        let z = LogicalSize::new(NUDGE_SIZE.0, h).to_physical(m.scale_factor());
+    let r = *lock(&a.state::<Shell>().anchor);
+    if let Some((m, r)) = find_anchor(a, r)? {
+        let z = LogicalSize::new(PANEL_SIZE.0, h).to_physical(m.scale_factor());
         w.set_size(z)?;
-        w.set_position(corner_of(&m, z))?;
+        w.set_position(above_icon(&m, r, z))?;
     }
-    Ok(())
+    w.show()?;
+    w.set_focus()
 }
 
 type IconPlace = (PhysicalPosition<f64>, PhysicalSize<f64>);

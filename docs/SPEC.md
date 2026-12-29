@@ -41,9 +41,12 @@ With a profile imported it knows classes, holidays, exams and personal habits. W
 **Start-up (Windows).** Starts with Windows in the tray with no window. First nudge 5, 10 or 15 minutes after login: "Hi {name}, we have work to do", the first task already picked, Start and In 30 min. If ignored, once more in the evening after the last class, then silent. Waits while something is full screen. No nudge after a full day. Pause until tomorrow in the tray menu.
 - Coming back after 30 minutes away, sleep included, counts as a login. Working on past 03:00 does not.
 - Evening is from 18:00 or the end of the last class, whichever is later, until 23:00, and at least 2 hours after the first nudge.
-- In 30 min brings the nudge back once and does not use up the evening one. Start makes the rest of the day silent.
-- A nudge stays for 2 minutes, then counts as ignored. It also waits while the Strevo window is in use, while a timer runs, and while nobody has touched the PC for 5 minutes.
-- When a timer ends and Strevo is not in front, the same small window says so.
+- The nudge is a real Windows notification with the Strevo name and icon. Start opens the first open task's focus screen, a click on the text opens Today.
+- In 30 min brings the nudge back once and does not use up the evening one. Start, or a click on the text, makes the rest of the day silent.
+- An unanswered nudge moves to the Windows notification panel and its buttons keep working there while Strevo runs. A new nudge replaces the old one. It is removed once the day is full, the day changes, nudges are paused or Strevo quits.
+- It also waits while the Strevo window is in use, while a timer runs, for 2 minutes after another Strevo notification, and while nobody has touched the PC for 5 minutes.
+- When notifications for Strevo are off in Windows, nudges wait and Settings says so, with a button to the Windows page.
+- When a focus or reward timer ends and Strevo is not in front, the same kind of notification says so, with one button, Open Strevo. It is removed once the timer is dealt with.
 - Closing the window keeps Strevo in the tray and frees the webview. Quit is in the tray menu.
 
 **Phone.** Same data, own database, works alone. Syncs when both are on the same network. See SYNC.md.

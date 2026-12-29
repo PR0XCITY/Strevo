@@ -24,6 +24,13 @@ Font Red Hat Display 400, 500, 600, 700. Body 15 px on desktop, smallest 13 px. 
 - Setup and the loading screen have the same buttons on an empty bar. Sheets show them above the dim layer, and a sheet never covers the bar.
 - Every close goes through `closeWindow` in `src/window.ts`. It raises the same close request as Alt + F4. The phone shows none of this.
 
+## Notifications (Windows)
+Drawn by Windows, so its font and colours apply. Never draw our own window for this.
+- Nudge: title "Hi {name}, we have work to do", one line of text, buttons Start and In 30 min.
+- Timer end: title "Time's up", one line of text, button Open Strevo.
+- Long duration, the default Windows sound, `brand/windows/256x256.png` as the icon.
+- Settings, under the nudge minutes: one line and an Open Windows settings button, only while notifications are off.
+
 ## Phone
 Quiet and compact, never a stretched desktop screen. Sizes at 390 px wide, in CSS px:
 

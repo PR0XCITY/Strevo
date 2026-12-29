@@ -15,8 +15,6 @@ async function pickScreen() {
   switch (readWindowLabel()) {
     case "panel":
       return (await import("./popups/Panel")).Panel;
-    case "nudge":
-      return (await import("./popups/Nudge")).Nudge;
     default:
       return (await import("./App")).App;
   }
@@ -24,8 +22,7 @@ async function pickScreen() {
 
 const r = document.getElementById("root");
 if (r) {
-  const l = readWindowLabel();
-  document.documentElement.toggleAttribute("data-popup", l === "panel" || l === "nudge");
+  document.documentElement.toggleAttribute("data-popup", readWindowLabel() === "panel");
   const Screen = await pickScreen();
   createRoot(r).render(
     <StrictMode>
