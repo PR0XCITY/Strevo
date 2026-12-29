@@ -1,0 +1,31 @@
+:root {
+  --bg: #000000;
+  --panel: #0a1114;
+  --panel-2: #0a1a20;
+  --selected-dim: #0d2730;
+  --line: #22323a;
+  --line-strong: #3a505a;
+  --glass: #5d7a85;
+  --cap: #3d5a66;
+  --text: #e8f1f4;
+  --text-2: #9db3bb;
+  --text-3: #829da7;
+  --blue: #6cc4e0;
+  --blue-hover: #a5dcee;
+  --on-blue: #06222c;
+  --liquid: #1c8fb4;
+  --orange: #d9964a;
+  --orange-text: #f0b878;
+  --orange-panel: #2b1c0b;
+  --orange-line: #6b4a22;
+  --on-orange: #201000;
+  --silver: #9fb6bf;
+  --danger-text: #ff9c85;
+  --font: 'Red Hat Display Variable', sans-serif;
+  --text-soft: #c9d8de;
+  --on-liquid: #04141a;
+  --radius-sheet: 28px;
+  --ease-pour: cubic-bezier(0.3, 0.7, 0.3, 1);
+  --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-pill: 999px;
+}

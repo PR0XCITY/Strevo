@@ -1,0 +1,68 @@
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.line span {
+  width: 170px;
+  font-weight: 600;
+  font-size: 17px;
+}
+
+.line .home {
+  color: var(--text-2);
+  font-weight: 400;
+  font-size: 15px;
+}
+
+.line input {
+  flex: 1;
+  font-weight: 600;
+}
+
+.day input {
+  border-color: var(--liquid);
+}
+
+.week input {
+  border-color: var(--orange);
+}
+
+.month input {
+  border-color: var(--silver);
+}
+
+.chips {
+  padding-left: 186px;
+}
+
+.ask {
+  height: 44px;
+  padding: 0 10px;
+  color: var(--blue);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .line {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .line span {
+    width: 100%;
+  }
+
+  .chips {
+    padding-left: 0;
+  }
+}

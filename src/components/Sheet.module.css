@@ -1,0 +1,39 @@
+.sheet {
+  width: min(var(--sheet-width), calc(100vw - 40px));
+  max-width: none;
+  max-height: calc(100vh - 40px);
+  margin: auto;
+  padding: 28px;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sheet);
+  background: var(--panel);
+  color: var(--text);
+  outline: 0;
+}
+
+.sheet[open] {
+  animation: sheet 0.3s var(--ease-sheet);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.82);
+  animation: fade 0.2s;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.top h2 {
+  font-size: 26px;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}

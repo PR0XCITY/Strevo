@@ -1,0 +1,84 @@
+.strip {
+  --box: 13px;
+  --space: 3px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.top h2 {
+  font-size: 18px;
+}
+
+.hint {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.months {
+  position: relative;
+  height: 20px;
+  margin-top: 4px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.months span {
+  position: absolute;
+  left: calc(var(--column) * (var(--box) + var(--space)));
+}
+
+.grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, var(--box));
+  grid-auto-columns: var(--box);
+  gap: var(--space);
+}
+
+.box {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 3px;
+}
+
+.box i {
+  position: absolute;
+  inset: auto 0 0;
+  background: var(--liquid);
+}
+
+.wet {
+  border-color: var(--liquid);
+}
+
+.paper {
+  border-color: var(--orange);
+}
+
+.deadline {
+  border-color: var(--orange);
+  background: var(--orange);
+}
+
+.picked {
+  border-color: var(--text);
+}
+
+@media (max-width: 1240px) {
+  .strip {
+    --box: 11px;
+    --space: 2px;
+  }
+}
+
+@media (max-width: 760px) {
+  .strip {
+    --box: 10px;
+  }
+}

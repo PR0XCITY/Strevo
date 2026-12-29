@@ -1,0 +1,72 @@
+.row {
+  width: 100%;
+  flex: 1;
+  min-height: 54px;
+  max-height: 74px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.row:hover:not(:disabled) .name {
+  color: var(--blue-hover);
+}
+
+.row:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.fresh {
+  animation: row 0.35s ease-out backwards;
+}
+
+.drop {
+  flex: none;
+  color: var(--text-3);
+}
+
+.drop path {
+  transition: fill 0.35s 0.1s;
+}
+
+.poured {
+  color: var(--liquid);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 600;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.tag {
+  color: var(--orange);
+  font-size: 14px;
+}
+
+.detail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.status {
+  color: var(--blue);
+  font-weight: 600;
+  white-space: nowrap;
+}

@@ -1,0 +1,77 @@
+.row {
+  width: 100%;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.row:hover:not(:disabled) .pill {
+  background: var(--selected-dim);
+}
+
+.day {
+  width: 44px;
+  font-weight: 700;
+}
+
+.picked {
+  color: var(--blue);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text b {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.text span {
+  color: var(--text-2);
+}
+
+.pill {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border: 1px solid var(--blue);
+  border-radius: 18px;
+  color: var(--blue);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s;
+}
+
+.done,
+.row:hover:not(:disabled) .done {
+  border-color: var(--liquid);
+  background: var(--liquid);
+  color: var(--on-liquid);
+}
+
+.quiet {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+
+.bar {
+  height: 14px;
+  margin-top: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--text-2);
+}

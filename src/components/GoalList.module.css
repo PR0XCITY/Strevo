@@ -1,0 +1,22 @@
+.goal {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.roomy .goal {
+  padding: 8px 0;
+}
+
+.goal span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.goal b {
+  white-space: nowrap;
+}

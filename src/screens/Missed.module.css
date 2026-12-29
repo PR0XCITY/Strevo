@@ -1,0 +1,54 @@
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  margin-right: 8px;
+}
+
+.text b {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+.text span {
+  color: var(--text-soft);
+}
+
+.empty {
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+}
+
+.title {
+  margin: 20px 0 14px;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.day b {
+  margin-top: 8px;
+}
+
+.day span {
+  color: var(--text-2);
+  font-size: 14px;
+}

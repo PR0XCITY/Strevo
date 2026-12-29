@@ -1,0 +1,60 @@
+.day {
+  display: flex;
+  gap: 16px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+}
+
+.day b {
+  width: 52px;
+}
+
+.day span {
+  flex: 1;
+  min-width: 0;
+}
+
+.day .free {
+  flex: none;
+  color: var(--blue);
+  white-space: nowrap;
+}
+
+.series {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.series > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.series small {
+  display: block;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.step {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  font-size: 20px;
+  line-height: 1;
+}
+
+.step:disabled {
+  opacity: 0.4;
+}
+
+.count {
+  min-width: 70px;
+  text-align: center;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

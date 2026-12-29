@@ -1,0 +1,162 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 18px 36px 14px;
+}
+
+.brand {
+  font-size: 22px;
+  margin-right: 22px;
+}
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tab {
+  height: 44px;
+  padding: 0 14px;
+  color: var(--text-2);
+  font-weight: 500;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab[aria-current] {
+  color: var(--blue);
+  font-weight: 700;
+}
+
+.date {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.dateLabel {
+  min-width: 84px;
+  height: 44px;
+  text-align: center;
+  color: var(--text-soft);
+}
+
+.settings {
+  height: 44px;
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.settings:hover {
+  color: var(--blue-hover);
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 10px 36px 28px;
+  animation: rise 0.25s ease-out;
+}
+
+.center {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  text-align: center;
+  padding: 24px;
+  color: var(--text-2);
+}
+
+.late {
+  animation: fade 0.2s 0.2s backwards;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 9;
+  transform: translateX(-50%);
+  max-width: min(520px, calc(100vw - 40px));
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 4px 8px 4px 22px;
+  min-height: 52px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--panel);
+  animation: fade 0.2s;
+}
+
+.toastText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo {
+  height: 40px;
+  padding: 0 14px;
+  color: var(--blue);
+  font-weight: 700;
+}
+
+@media (max-width: 1120px) {
+  .header {
+    padding: 14px 28px 10px;
+  }
+
+  .brand {
+    margin-right: 12px;
+  }
+
+  .tab {
+    padding: 0 10px;
+  }
+
+  .settings {
+    padding: 0 10px;
+  }
+
+  .body {
+    padding: 8px 28px 24px;
+  }
+}
+
+@media (max-height: 780px) {
+  .header {
+    padding-top: 10px;
+    padding-bottom: 6px;
+  }
+
+  .body {
+    gap: 14px;
+    padding-bottom: 16px;
+  }
+}
+
+@media (max-width: 920px) {
+  .nav {
+    order: 1;
+    width: 100%;
+    margin-left: -10px;
+  }
+}

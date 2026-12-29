@@ -16,5 +16,5 @@ export default defineConfig({
     watch: { ignored: ["**/src-tauri/**", "**/crates/**", "**/target/**", "**/personal/**"] },
   },
   build: { target: "chrome105", minify: !dbg, sourcemap: dbg },
-  test: { include: ["src/**/*.test.{ts,tsx}", "tests/web/**/*.test.ts"] },
+  test: { include: ["src/**/*.test.{ts,tsx}", "tests/web/**/*.test.{ts,tsx}"] },
 });
