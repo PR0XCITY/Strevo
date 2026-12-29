@@ -1,15 +1,20 @@
 mod actions;
+mod claims;
 mod clock;
+mod deadlines;
 mod export;
+mod focus;
 mod migrate;
 mod rows;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
+pub use claims::{claim_period, find_claim, find_reward};
 pub use clock::new_id;
+pub use deadlines::DeadlineDraft;
 pub use export::{read_export, Export, MAX_EXPORT_BYTES};
 pub use rows::*;
 
-use crate::planner::{Cancel, CustomTask, Deadline, HabitState, Input, Log, Override, Setup};
+use crate::planner::{Cancel, CustomTask, HabitState, Input, Log, Override, Setup};
 use crate::profile::{read_profile, Habit, Profile};
 use crate::{Day, Result};
 use clock::{ensure_device, next_stamp};
@@ -208,14 +213,7 @@ impl Store {
             i.workouts.insert(r.weekday, (r.name, r.detail));
         }
         for r in self.all::<DeadlineRow>()? {
-            i.deadlines.push(Deadline {
-                id: r.id,
-                name: r.name,
-                start: r.start,
-                due: r.due,
-                minutes_needed: r.minutes_needed,
-                is_closed: r.status == DeadlineStatus::Done,
-            });
+            i.deadlines.push(r.into());
         }
         for r in self.all::<Log>()? {
             i.logs.entry(r.date).or_default().push(r);

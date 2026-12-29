@@ -1,16 +1,23 @@
 use crate::planner::{
-    count_streak, day_fill, full_days_in_month, full_days_in_week, plan_days, ClassSlot, DayPlan,
-    ExamSlot, Fill, Input, Pour, Setup,
+    count_streak, day_fill, done_label, full_days_in_month, full_days_in_week, full_days_line,
+    has_pour, list_due, plan_day, plan_days, plan_focus, skipped_line, ClassSlot, DayPlan,
+    ExamSlot, Fill, Fit, FocusPlan, Input, Level, Pour, Setup, Verdict, WHYS,
 };
 use crate::profile::{Habit, Profile, Target};
-use crate::store::{GoalRow, Idea, RewardRow, Store, Tier, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
-use crate::{Day, Result, Weekday};
+use crate::store::{
+    find_claim, find_reward, DeadlineRow, GoalRow, Idea, Review, RewardClaim, RewardRow, Store,
+    Tier, SETUP_DONE, WEIGHTS_OPEN,
+};
+use crate::{Day, Moment, Result, Weekday};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
 const WEEK_GOAL: u32 = 5;
 const MONTH_GOAL: u32 = 20;
-const FALLBACK_REWARD: &str = "Something you enjoy";
+const STALE_MINUTES: u32 = 720;
+const USUAL_DAYS: i64 = 3;
+const STUDY_KINDS: [&str; 4] = ["DA", "Lab report", "Project", "Quiz"];
+const USUAL_KINDS: [&str; 4] = ["Assignment", "Work", "Errand", "Test"];
 
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -29,6 +36,11 @@ pub struct View {
     pub year: YearView,
     pub goals: Vec<GoalView>,
     pub streak: u32,
+    pub streak_line: String,
+    pub focus: Option<FocusView>,
+    pub timer: Option<TimerView>,
+    pub review: ReviewView,
+    pub deadline_form: DeadlineForm,
     pub workout: Option<WorkoutView>,
     pub shelf: Vec<BottleView>,
     pub rewards: BTreeMap<String, String>,
@@ -63,6 +75,8 @@ pub struct DayView {
     pub percent: u32,
     pub is_full: bool,
     pub new_line: Option<String>,
+    pub drop_line: Option<String>,
+    pub due: Vec<DueView>,
     pub cost: String,
     pub next_task: Option<NextTask>,
     pub reward_line: String,
@@ -79,6 +93,7 @@ pub struct TaskView {
     pub value: Pour,
     pub status: String,
     pub is_new: bool,
+    pub focus: Option<FocusPlan>,
 }
 
 #[derive(Debug, Serialize)]
@@ -210,6 +225,94 @@ pub struct BottleView {
     pub when: String,
     pub percent: u32,
     pub is_full: bool,
+    pub is_open: bool,
+    pub is_timed: bool,
+    pub ends: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FocusView {
+    pub id: String,
+    pub date: Day,
+    pub task: String,
+    pub name: String,
+    pub done_label: &'static str,
+    pub started: i64,
+    pub half_at: i64,
+    pub ends: i64,
+}
+
+#[derive(Debug, Serialize)]
+pub struct TimerView {
+    pub tier: Tier,
+    pub period: String,
+    pub name: String,
+    pub ends: i64,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ReviewView {
+    pub is_due: bool,
+    pub line: String,
+    pub skipped: String,
+    pub why: Option<String>,
+    pub whys: Vec<WhyView>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct WhyView {
+    pub name: &'static str,
+    pub fix: &'static str,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DeadlineForm {
+    pub kinds: [&'static str; 4],
+    pub hint: &'static str,
+    pub first: Day,
+    pub due: Day,
+}
+
+#[derive(Debug, Serialize)]
+pub struct DueView {
+    pub id: String,
+    pub name: String,
+    pub when: String,
+    pub left: String,
+    pub logged: String,
+    pub short: Option<String>,
+    pub tone: DueTone,
+    pub kind: String,
+    pub title: String,
+    pub due: Day,
+    pub minutes: u32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DueTone {
+    Calm,
+    Near,
+    Late,
+}
+
+#[derive(Debug, Serialize)]
+pub struct VerdictView {
+    pub fit: Fit,
+    pub title: &'static str,
+    pub detail: String,
+}
+
+impl From<Verdict> for VerdictView {
+    fn from(v: Verdict) -> VerdictView {
+        VerdictView {
+            title: v.fit.title(),
+            fit: v.fit,
+            detail: v.detail,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -229,7 +332,7 @@ pub enum AddedKind {
 
 type Plans = BTreeMap<Day, DayPlan>;
 
-pub fn build_view(s: &Store, today: Day, date: Option<Day>) -> Result<View> {
+pub fn build_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Result<View> {
     let i = s.planner_input(today)?;
     let d = date.unwrap_or(today);
     let p = match &i.setup {
@@ -238,9 +341,14 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>) -> Result<View> {
     };
     let y = shown_year(p, d);
     let l = plan_range(&i, p, y, d);
-    let rewards = reward_names(&s.all()?);
-    let at_home = s.flag(AT_HOME)? && rewards.contains_key("day_home");
-    let day = day_view(&i, &l[&d], reward_for_day(&rewards, at_home));
+    let rows = s.all()?;
+    let rewards = reward_names(&rows);
+    let day_tier = s.day_tier()?;
+    let claims = s.all()?;
+    let f = shown_fill(&i, &l[&d]);
+    let shelf = shelf_view(&i, d, f, &rows, &claims, day_tier);
+    let mut day = day_view(&i, &l[&d], f, reward_line(f, &shelf[0]), s.last_level()?);
+    day.due = due_views(&i, d, &s.all()?);
     let lab = p.and_then(lab_label).unwrap_or_default();
     let goals = goal_views(p, &i, &l, d, &s.all()?);
     Ok(View {
@@ -260,10 +368,28 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>) -> Result<View> {
         year: year_view(&i, p, &l, y, d),
         goals,
         streak: count_streak(&i),
+        streak_line: streak_line(&i),
+        focus: focus_view(s, &i, now)?,
+        timer: timer_view(&claims, now),
+        review: review_view(&i, d, &s.all()?),
+        deadline_form: DeadlineForm {
+            kinds: if p.is_some() {
+                STUDY_KINDS
+            } else {
+                USUAL_KINDS
+            },
+            hint: if p.is_some() {
+                "Which subject, which one?"
+            } else {
+                "What needs to be done?"
+            },
+            first: today,
+            due: today.plus(USUAL_DAYS),
+        },
         workout: workout_view(&i, p, &l, d, s.flag(WEIGHTS_OPEN)?),
-        shelf: shelf_view(&i, &day, &rewards, at_home),
+        shelf,
         rewards,
-        at_home,
+        at_home: day_tier == Tier::DayHome,
         enjoy: s.enjoyed()?,
         ideas: newest_first(s.all()?),
         ideas_line: ideas_line(p),
@@ -342,7 +468,7 @@ fn value_of(i: &Input, d: Day, id: &str) -> Pour {
     }
 }
 
-fn day_view(i: &Input, p: &DayPlan, reward: String) -> DayView {
+fn day_view(i: &Input, p: &DayPlan, f: Fill, reward_line: String, last: Level) -> DayView {
     let d = p.date;
     let mut tasks = Vec::new();
     let mut new = 0;
@@ -352,7 +478,11 @@ fn day_view(i: &Input, p: &DayPlan, reward: String) -> DayView {
         let v = value_of(i, d, &t.id);
         new += u32::from(t.is_new);
         if v != Pour::Full && next.is_none() {
-            let w = if v == Pour::Half { "Finish" } else { "Done" };
+            let w = match (v, plan_focus(i, d, t, last)) {
+                (Pour::Half, _) => "Finish",
+                (_, Some(_)) => "Start",
+                _ => "Done",
+            };
             next = Some(NextTask {
                 id: t.id.clone(),
                 label: format!("{w}: {}", t.name),
@@ -372,9 +502,9 @@ fn day_view(i: &Input, p: &DayPlan, reward: String) -> DayView {
                 Pour::Nothing => format!("{} ml", t.ml),
             },
             is_new: t.is_new,
+            focus: plan_focus(i, d, t, last),
         });
     }
-    let f = shown_fill(i, p);
     DayView {
         date: d,
         label: d.label(),
@@ -397,13 +527,137 @@ fn day_view(i: &Input, p: &DayPlan, reward: String) -> DayView {
         percent: percent_of(f),
         is_full: f.is_full(),
         new_line: new_line(new, p),
+        drop_line: if p.dropped.is_empty() || d < i.today {
+            None
+        } else {
+            Some(format!(
+                "Off this day to make room: {}",
+                p.dropped.join(", ")
+            ))
+        },
+        due: Vec::new(),
         cost,
         next_task: next,
-        reward_line: if f.is_full() {
-            format!("{reward} unlocked")
-        } else {
-            format!("Fill it for: {reward}")
-        },
+        reward_line,
+    }
+}
+
+fn reward_line(f: Fill, b: &BottleView) -> String {
+    if b.is_open {
+        "Enjoy it, you earned this.".into()
+    } else if !f.is_full() {
+        format!("Fill it for: {}", b.name)
+    } else if b.is_timed {
+        "Strevo calls time, so it stays a reward".into()
+    } else {
+        format!("{} unlocked", b.name)
+    }
+}
+
+fn due_views(i: &Input, d: Day, l: &[DeadlineRow]) -> Vec<DueView> {
+    let mut r = Vec::new();
+    for x in list_due(i, d) {
+        for q in l {
+            if q.id == x.id {
+                r.push(DueView {
+                    tone: match x.days {
+                        _ if x.short.is_some() => DueTone::Late,
+                        i64::MIN..=-1 => DueTone::Late,
+                        0..=1 => DueTone::Near,
+                        _ => DueTone::Calm,
+                    },
+                    id: x.id.clone(),
+                    name: x.name.clone(),
+                    when: x.when.clone(),
+                    left: x.left.clone(),
+                    logged: x.logged.clone(),
+                    short: x.short.clone(),
+                    kind: q.kind.clone(),
+                    title: q.name.clone(),
+                    due: q.due,
+                    minutes: q.minutes_needed,
+                });
+            }
+        }
+    }
+    r
+}
+
+fn streak_line(i: &Input) -> String {
+    let n = count_streak(i);
+    let s = match n {
+        0 => return String::new(),
+        1 => "Your streak is 1 day.".into(),
+        n => format!("Your streak is {n} days."),
+    };
+    if has_pour(i, i.today) || has_pour(i, i.today.plus(-1)) {
+        return s;
+    }
+    format!("{s} Yesterday was dry, so pour something today to keep it.")
+}
+
+fn is_recent(ends: Moment, now: Moment) -> bool {
+    now < ends.plus_minutes(STALE_MINUTES)
+}
+
+fn focus_view(s: &Store, i: &Input, now: Moment) -> Result<Option<FocusView>> {
+    let Some(f) = s.open_sessions()?.pop() else {
+        return Ok(None);
+    };
+    if !is_recent(f.ends, now) {
+        return Ok(None);
+    }
+    for t in plan_day(i, f.date).tasks {
+        if t.id == f.task_id {
+            return Ok(Some(FocusView {
+                half_at: f.half_at().millis(),
+                started: f.started.millis(),
+                ends: f.ends.millis(),
+                id: f.id,
+                date: f.date,
+                task: f.task_id,
+                done_label: done_label(&t),
+                name: t.name,
+            }));
+        }
+    }
+    Ok(None)
+}
+
+fn timer_view(l: &[RewardClaim], now: Moment) -> Option<TimerView> {
+    for c in l.iter().rev() {
+        let Some(e) = c.ends else {
+            continue;
+        };
+        if is_recent(e, now) {
+            return Some(TimerView {
+                tier: c.tier,
+                period: c.period.clone(),
+                name: c.name.clone(),
+                ends: e.millis(),
+            });
+        }
+    }
+    None
+}
+
+fn review_view(i: &Input, d: Day, l: &[Review]) -> ReviewView {
+    let mut why = None;
+    for r in l {
+        if r.week == d.week_start() {
+            why = Some(r.why.clone());
+        }
+    }
+    let mut whys = Vec::new();
+    for (name, fix) in WHYS {
+        whys.push(WhyView { name, fix });
+    }
+    ReviewView {
+        is_due: d.weekday() == Weekday::Sun && d <= i.today && why.is_none(),
+        line: full_days_line(i, d),
+        skipped: skipped_line(i, d),
+        why,
+        whys,
     }
 }
 
@@ -756,54 +1010,64 @@ fn reward_names(l: &[RewardRow]) -> BTreeMap<String, String> {
     m
 }
 
-fn reward_for_day(m: &BTreeMap<String, String>, at_home: bool) -> String {
-    let k = if at_home { "day_home" } else { "day" };
-    named_reward(m, k, FALLBACK_REWARD)
-}
-
-fn named_reward(m: &BTreeMap<String, String>, k: &str, other: &str) -> String {
-    match m.get(k) {
-        Some(s) => s.clone(),
-        None => other.into(),
-    }
-}
-
 fn shelf_view(
     i: &Input,
-    day: &DayView,
-    m: &BTreeMap<String, String>,
-    at_home: bool,
+    d: Day,
+    f: Fill,
+    l: &[RewardRow],
+    c: &[RewardClaim],
+    day: Tier,
 ) -> Vec<BottleView> {
-    let w = full_days_in_week(i, day.date);
-    let n = full_days_in_month(i, day.date);
-    let when = match (m.contains_key("day_home"), at_home) {
+    let w = full_days_in_week(i, d);
+    let n = full_days_in_month(i, d);
+    let mut has_home = false;
+    for r in l {
+        has_home |= r.tier == Tier::DayHome;
+    }
+    let when = match (has_home, day) {
         (false, _) => "After a full day",
-        (true, true) => "After a full day, at home",
-        (true, false) => "After a full day, away from home",
+        (true, Tier::DayHome) => "After a full day, at home",
+        (true, _) => "After a full day, away from home",
     };
-    vec![
-        BottleView {
-            tier: Tier::Day,
-            name: reward_for_day(m, at_home),
-            when: when.into(),
-            percent: if day.poured == 0 { 0 } else { day.percent },
-            is_full: day.is_full,
-        },
-        BottleView {
-            tier: Tier::Week,
-            name: named_reward(m, "week", "Your weekly reward"),
-            when: format!("{w} of {WEEK_GOAL} full days this week"),
-            percent: (w * 100 / WEEK_GOAL).min(100),
-            is_full: w >= WEEK_GOAL,
-        },
-        BottleView {
-            tier: Tier::Month,
-            name: named_reward(m, "month", "Your monthly reward"),
-            when: format!("{n} of {MONTH_GOAL} full days this month"),
-            percent: (n * 100 / MONTH_GOAL).min(100),
-            is_full: n >= MONTH_GOAL,
-        },
-    ]
+    let mut r = Vec::new();
+    for (t, key, when, percent, full) in [
+        (day, Tier::Day, when.into(), percent_of(f), f.is_full()),
+        (
+            Tier::Week,
+            Tier::Week,
+            format!("{w} of {WEEK_GOAL} full days this week"),
+            (w * 100 / WEEK_GOAL).min(100),
+            w >= WEEK_GOAL,
+        ),
+        (
+            Tier::Month,
+            Tier::Month,
+            format!("{n} of {MONTH_GOAL} full days this month"),
+            (n * 100 / MONTH_GOAL).min(100),
+            n >= MONTH_GOAL,
+        ),
+    ] {
+        let x = find_reward(l, t);
+        let c = find_claim(c, t, d);
+        r.push(BottleView {
+            tier: key,
+            name: match c {
+                Some(c) => c.name.clone(),
+                None => x.name,
+            },
+            when,
+            percent,
+            is_full: full,
+            is_open: c.is_some(),
+            is_timed: x.timer_minutes.is_some(),
+            ends: c.and_then(claim_end),
+        });
+    }
+    r
+}
+
+fn claim_end(c: &RewardClaim) -> Option<i64> {
+    Some(c.ends?.millis())
 }
 
 fn newest_first(mut l: Vec<Idea>) -> Vec<Idea> {

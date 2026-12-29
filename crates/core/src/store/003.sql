@@ -1,0 +1,2 @@
+ALTER TABLE reward_claim ADD COLUMN name TEXT NOT NULL DEFAULT '';
+ALTER TABLE reward_claim ADD COLUMN ends TEXT;

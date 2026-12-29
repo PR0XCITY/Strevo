@@ -7,6 +7,7 @@ const FREE_DAY_MINUTES: i64 = 570;
 const LIGHT_DAY_MINUTES: i64 = 60;
 const BUSY_REST: i64 = 90;
 const HABIT_ORDER: u8 = 3;
+const LEVELLED: &str = "Coding practice";
 const WORKOUT: &str = "Work out";
 
 struct Habit {
@@ -30,7 +31,7 @@ const HABITS: [Habit; 9] = [
         cost: "It piles up and turns into a night of cramming.",
     },
     Habit {
-        name: "Coding practice",
+        name: LEVELLED,
         title: "One coding problem",
         detail: "Any difficulty counts",
         ml: 30,
@@ -237,6 +238,7 @@ fn habit_task(s: &str) -> Task {
         order: HABIT_ORDER,
         drop_rank: h.drop_rank,
         cost: h.cost.into(),
+        has_levels: h.name == LEVELLED,
         ..Task::default()
     }
 }

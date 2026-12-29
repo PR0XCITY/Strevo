@@ -1,9 +1,14 @@
 #![allow(dead_code)]
 
 use serde::Deserialize;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
 use strevo_core::planner::{Deadline, Input, Task, Verdict};
-use strevo_core::Day;
+use strevo_core::store::{Store, SETUP_DONE};
+use strevo_core::{Day, Moment};
+
+pub const TODAY: &str = "2030-09-03";
+pub const NOW: Moment = Moment::from_millis(1_900_000_000_000);
 
 #[derive(Deserialize)]
 pub struct Row(pub String, pub String, pub u32, pub u32, pub u8);
@@ -58,4 +63,16 @@ pub fn same_verdict(i: &Input, r: &VerdictRow) {
     let at = format!("{} to {}, {} h", r.today, r.due, r.hours);
     assert_eq!(v.fit.title(), r.verdict.result, "{at}");
     assert_eq!(v.detail, r.verdict.detail, "{at}");
+}
+
+pub fn sample_file() -> Vec<u8> {
+    std::fs::read(root().join("tests/fixtures/profile.json")).unwrap()
+}
+
+pub fn sample_store() -> Store {
+    let mut s = Store::open_in_memory().unwrap();
+    s.import_profile(&sample_file(), &BTreeMap::new(), day(TODAY))
+        .unwrap();
+    s.set_flag(SETUP_DONE, true, false).unwrap();
+    s
 }

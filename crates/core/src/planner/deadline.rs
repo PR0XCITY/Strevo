@@ -1,5 +1,5 @@
 use super::words::hours_and_minutes;
-use super::{base_day, BaseDays, Deadline, Input, Task};
+use super::{base_day, first_part, BaseDays, Deadline, Input, Task};
 use crate::Day;
 use serde::Serialize;
 use std::collections::BTreeMap;
@@ -15,7 +15,7 @@ pub struct Allocation {
     given: BTreeMap<Day, Vec<(String, u32)>>,
     dropped: BTreeMap<Day, Vec<Task>>,
     spare: BTreeMap<Day, i64>,
-    short: u32,
+    short: BTreeMap<String, u32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -146,7 +146,10 @@ pub fn allocate(i: &Input, l: &[Deadline], b: &mut BaseDays) -> Allocation {
     }
     o.sort_by_key(due_day);
     for q in o {
-        a.short += spread(i, q, b, &mut a);
+        let n = spread(i, q, b, &mut a);
+        if n > 0 {
+            a.short.insert(q.id.clone(), n);
+        }
     }
     a
 }
@@ -217,6 +220,50 @@ pub fn deadline_task(i: &Input, q: &Deadline, d: Day, m: u32) -> Task {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DueLine {
+    pub id: String,
+    pub name: String,
+    pub when: String,
+    pub left: String,
+    pub logged: String,
+    pub short: Option<String>,
+    pub days: i64,
+}
+
+pub fn list_due(i: &Input, d: Day) -> Vec<DueLine> {
+    let a = allocate(i, &i.deadlines, &mut BaseDays::new());
+    let mut o = Vec::new();
+    for q in &i.deadlines {
+        if !q.is_closed && q.start <= d && i.minutes_left(q, d.plus(1)) > 0 {
+            o.push(q);
+        }
+    }
+    o.sort_by_key(due_day);
+    let mut r = Vec::new();
+    for q in o {
+        let n = i.minutes_left(q, d.plus(1));
+        r.push(DueLine {
+            id: q.id.clone(),
+            name: q.name.clone(),
+            when: due_text(q.due, d),
+            left: format!("{} left", hours_and_minutes(n)),
+            logged: format!(
+                "{} of {} logged",
+                hours_and_minutes(q.minutes_needed - n),
+                hours_and_minutes(q.minutes_needed)
+            ),
+            short: over_text(a.short.get(&q.id)),
+            days: q.due.days_since(d),
+        });
+    }
+    r
+}
+
+fn over_text(m: Option<&u32>) -> Option<String> {
+    Some(format!("{} over", hours_and_minutes(*m?)))
+}
+
 fn due_text(due: Day, d: Day) -> String {
     match due.days_since(d) {
         i64::MIN..=-1 => "Overdue".into(),
@@ -228,20 +275,33 @@ fn due_text(due: Day, d: Day) -> String {
 
 pub fn judge_deadline(i: &Input, q: &Deadline) -> Verdict {
     let mut b = BaseDays::new();
-    let a = allocate(i, &i.deadlines, &mut b);
-    let mut l = i.deadlines.clone();
+    let mut o = Vec::new();
+    for x in &i.deadlines {
+        if x.id != q.id {
+            o.push(x.clone());
+        }
+    }
+    let a = allocate(i, &o, &mut b);
+    let mut l = o.clone();
     l.push(q.clone());
     let n = allocate(i, &l, &mut b);
-    if n.short > 0 {
+    let s = n.short.values().sum();
+    if s > 0 {
         return Verdict {
             fit: Fit::Short,
             detail: format!(
                 "You are {} short even after clearing the extras. Start with the hardest part today, or cut the scope.",
-                hours_and_minutes(n.short)
+                hours_and_minutes(s)
             ),
         };
     }
     let p = list_days(&n, &q.id);
+    if p.is_empty() {
+        return Verdict {
+            fit: Fit::Fits,
+            detail: "Every hour of it is already logged.".into(),
+        };
+    }
     let o = list_new_drops(&a, &n);
     if o.is_empty() {
         return Verdict {
@@ -281,7 +341,7 @@ fn list_new_drops(old: &Allocation, new: &Allocation) -> Vec<String> {
     for (d, l) in &new.dropped {
         for t in l {
             if !old.has_dropped(*d, &t.id) {
-                let n = t.name.split(',').next().unwrap_or(&t.name);
+                let n = first_part(&t.name);
                 r.push(format!("{n} on {}", d.weekday().short_name()));
             }
         }

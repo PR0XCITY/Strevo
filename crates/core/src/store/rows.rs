@@ -1,5 +1,5 @@
 use crate::planner::{Cancel, CustomTask, DayKind, Log};
-use crate::{Day, Error, Result, Weekday};
+use crate::{Day, Error, Moment, Result, Weekday};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
@@ -100,15 +100,30 @@ pub struct DeadlineRow {
     pub status: DeadlineStatus,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FocusResult {
+    Full,
+    Half,
+    Left,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FocusSession {
     pub id: String,
     pub date: Day,
     pub task_id: String,
     pub minutes: u32,
-    pub started: String,
-    pub ends: String,
-    pub result: Option<String>,
+    pub started: Moment,
+    pub ends: Moment,
+    pub result: Option<FocusResult>,
+}
+
+impl FocusSession {
+    pub fn half_at(&self) -> Moment {
+        let (a, b) = (self.started.millis(), self.ends.millis());
+        Moment::from_millis(a + (b - a) / 2)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -148,7 +163,10 @@ pub struct RewardRow {
 pub struct RewardClaim {
     pub tier: Tier,
     pub period: String,
-    pub claimed_at: String,
+    pub claimed_at: Moment,
+    #[serde(default)]
+    pub name: String,
+    pub ends: Option<Moment>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -223,13 +241,24 @@ record!(DayOverride, "day_override", ["date"]);
 record!(Cancel, "class_cancel", ["date", "start", "course"]);
 record!(PaperOverride, "paper_override", ["date"]);
 record!(HabitRow, "habit_state", ["habit_id"]);
-record!(FocusSession, "focus_session", ["id"]);
 record!(WorkoutPlan, "workout_plan", ["weekday"]);
 record!(WorkoutLog, "workout_log", ["date", "name"]);
 record!(RewardClaim, "reward_claim", ["tier", "period"]);
 record!(Find, "find", ["id"]);
 record!(Proposal, "proposal", ["id"]);
 record!(Review, "review", ["week"]);
+
+impl Record for FocusSession {
+    const TABLE: &'static str = "focus_session";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        if self.ends != self.started.plus_minutes(self.minutes) {
+            return Err(Error::Invalid("That focus has a wrong end.".into()));
+        }
+        check_amounts(0, self.minutes)
+    }
+}
 
 impl Record for ProfileDoc {
     const TABLE: &'static str = "profile_doc";
@@ -305,7 +334,11 @@ impl Record for DeadlineRow {
 
     fn check(&self) -> Result<()> {
         check_name(&self.name)?;
+        check_name(&self.kind)?;
         check_amounts(0, self.minutes_needed)?;
+        if self.minutes_needed == 0 {
+            return Err(Error::Invalid("Say how long it will take.".into()));
+        }
         if self.due < self.start {
             return Err(Error::Invalid("The due date is before the start.".into()));
         }

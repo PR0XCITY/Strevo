@@ -61,6 +61,7 @@ pub fn plan(i: &Input, p: &Profile, d: Day) -> DayPlan {
         exam: exam_slot(&s),
         lab: lab_exam_between(p, d, d).map(lab_course),
         reminder: reminder_for(p, d),
+        dropped: Vec::new(),
         tasks: t,
         capacity: capacity_of(p, &s),
         spare: 0,
@@ -346,6 +347,7 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
         let Habit::Daily {
             id,
             exam_version: Some(e),
+            focus,
             ..
         } = h
         else {
@@ -362,6 +364,7 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
             minutes: e.minutes,
             order: 6,
             cost: "Exams are when habits die. The small version saves it.".into(),
+            has_levels: focus.is_some(),
             ..Task::default()
         });
     }
@@ -588,6 +591,7 @@ fn daily_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
         minutes,
         order,
         goal_date,
+        focus,
         ..
     } = h
     else {
@@ -606,6 +610,7 @@ fn daily_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
     };
     Some(Task {
         id: id.clone(),
+        has_levels: focus.is_some(),
         name: name.clone(),
         detail: detail.clone(),
         ml: *ml,

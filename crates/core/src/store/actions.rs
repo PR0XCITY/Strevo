@@ -1,6 +1,6 @@
 use super::rows::*;
 use super::{read_rows, write, Record, Store};
-use crate::planner::{plan_day, Cancel, Input, Log, LogSource, Override, Pour};
+use crate::planner::{plan_day, Cancel, Input, Log, LogSource, Override, Pour, WHYS};
 use crate::profile::{Profile, Reward};
 use crate::{Clock, Day, Error, Result, Weekday};
 use rusqlite::{params, Connection};
@@ -17,6 +17,21 @@ const MAX_ENJOY: usize = 50;
 const MAX_NAME: usize = 200;
 const BACKUPS_KEPT: usize = 7;
 const BACKUP_PREFIX: &str = "strevo-";
+
+pub(super) struct Poured {
+    log: Log,
+    workout: Option<WorkoutLog>,
+}
+
+impl Poured {
+    pub(super) fn write(&self, c: &Connection, device: &str) -> Result<()> {
+        write(c, device, &self.log, false)?;
+        if let Some(w) = &self.workout {
+            write(c, device, w, w.value == Pour::Nothing)?;
+        }
+        Ok(())
+    }
+}
 
 impl Store {
     pub fn flag(&self, k: &str) -> Result<bool> {
@@ -86,6 +101,35 @@ impl Store {
     }
 
     pub fn pour(&mut self, today: Day, d: Day, id: &str, v: Pour) -> Result<()> {
+        let l = self.plan_pour(today, d, id, v, LogSource::User)?;
+        let t = self.c.transaction()?;
+        l.write(&t, &self.device)?;
+        t.commit()?;
+        Ok(())
+    }
+
+    pub fn save_review(&mut self, today: Day, d: Day, why: &str) -> Result<()> {
+        let mut known = false;
+        for w in WHYS {
+            known |= w.0 == why;
+        }
+        if !known || d.week_start() > today {
+            return Err(Error::Invalid("Pick one of the reasons.".into()));
+        }
+        self.save(&Review {
+            week: d.week_start(),
+            why: why.into(),
+        })
+    }
+
+    pub(super) fn plan_pour(
+        &self,
+        today: Day,
+        d: Day,
+        id: &str,
+        v: Pour,
+        source: LogSource,
+    ) -> Result<Poured> {
         if d > today {
             return Err(Error::Invalid("That day has not started yet.".into()));
         }
@@ -112,28 +156,25 @@ impl Store {
             ml: x.ml,
             minutes: if x.is_deadline { x.minutes } else { 0 },
             day_total: n,
-            source: LogSource::User,
+            source,
             parts: match v {
                 Pour::Full => x.parts,
                 Pour::Half => x.parts / 2,
                 Pour::Nothing => 0,
             },
         };
-        let t = self.c.transaction()?;
-        write(&t, &self.device, &r, false)?;
-        if id == WORKOUT_ID {
-            let w = WorkoutLog {
-                date: d,
-                name: x.name.clone(),
-                value: v,
-                km: None,
-                minutes: None,
-                note: String::new(),
-            };
-            write(&t, &self.device, &w, v == Pour::Nothing)?;
-        }
-        t.commit()?;
-        Ok(())
+        let w = WorkoutLog {
+            date: d,
+            name: x.name.clone(),
+            value: v,
+            km: None,
+            minutes: None,
+            note: String::new(),
+        };
+        Ok(Poured {
+            log: r,
+            workout: (id == WORKOUT_ID).then_some(w),
+        })
     }
 
     pub fn toggle_holiday(&mut self, today: Day, d: Day) -> Result<()> {

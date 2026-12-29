@@ -82,7 +82,7 @@ fn is_full_day(i: &Input, d: Day) -> bool {
     i.logs.contains_key(&d) && day_fill(i, d).is_full()
 }
 
-fn has_pour(i: &Input, d: Day) -> bool {
+pub fn has_pour(i: &Input, d: Day) -> bool {
     for l in i.logs.get(&d).into_iter().flatten() {
         if l.value != Pour::Nothing {
             return true;

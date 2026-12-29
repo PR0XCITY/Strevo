@@ -1,28 +1,14 @@
 mod common;
 
-use common::{day, root};
+use common::{day, root, sample_file, sample_store, NOW, TODAY};
 use std::collections::BTreeMap;
 use strevo_core::planner::{CustomTask, Log, Pour, When};
 use strevo_core::store::*;
 use strevo_core::view::{build_view, Mark, View};
 use strevo_core::{Clock, Day, Weekday};
 
-const TODAY: &str = "2030-09-03";
-
-fn sample_file() -> Vec<u8> {
-    std::fs::read(root().join("tests/fixtures/profile.json")).unwrap()
-}
-
-fn sample_store() -> Store {
-    let mut s = Store::open_in_memory().unwrap();
-    s.import_profile(&sample_file(), &BTreeMap::new(), day(TODAY))
-        .unwrap();
-    s.set_flag(SETUP_DONE, true, false).unwrap();
-    s
-}
-
 fn view_on(s: &Store, d: &str) -> View {
-    build_view(s, day(TODAY), Some(day(d))).unwrap()
+    build_view(s, day(TODAY), Some(day(d)), NOW).unwrap()
 }
 
 fn off_classes(v: &View) -> usize {
@@ -34,7 +20,7 @@ fn off_classes(v: &View) -> usize {
 }
 
 fn pour_all(s: &mut Store, d: Day) {
-    for t in build_view(s, day(TODAY), Some(d)).unwrap().day.tasks {
+    for t in build_view(s, day(TODAY), Some(d), NOW).unwrap().day.tasks {
         s.pour(day(TODAY), d, &t.id, Pour::Full).unwrap();
     }
 }
@@ -42,7 +28,7 @@ fn pour_all(s: &mut Store, d: Day) {
 #[test]
 fn empty_store_is_not_ready() {
     let s = Store::open_in_memory().unwrap();
-    let v = build_view(&s, day(TODAY), None).unwrap();
+    let v = build_view(&s, day(TODAY), None, NOW).unwrap();
     assert!(!v.is_ready && !v.has_profile);
     assert_eq!(v.day.date, day(TODAY));
 }
@@ -52,7 +38,7 @@ fn sample_view_shows_the_day() {
     let v = view_on(&sample_store(), TODAY);
     assert!(v.is_ready);
     assert_eq!(v.day.label, "Tue 3 Sep");
-    assert_eq!(v.day.next_task.unwrap().label, "Done: Online course 1.3");
+    assert_eq!(v.day.next_task.unwrap().label, "Start: Online course 1.3");
     assert_eq!(v.day.reward_line, "Fill it for: One episode");
     assert_eq!(v.year.title, "2030, day 246 of 365");
     assert_eq!(
@@ -82,7 +68,7 @@ fn ticking_and_undoing_moves_the_bottle() {
     assert!(v.day.is_full && v.shelf[0].is_full && v.day.next_task.is_none());
     assert_eq!(v.shelf[1].percent, 20);
     assert_eq!(v.goals[0].value, "3 of 12");
-    assert_eq!(v.day.reward_line, "One episode unlocked");
+    assert_eq!(v.day.reward_line, "Strevo calls time, so it stays a reward");
 }
 
 #[test]
@@ -260,27 +246,27 @@ fn view_fixture_is_current() {
 #[test]
 fn the_year_strip_counts_down_before_it_starts() {
     let s = sample_store();
-    let v = build_view(&s, day("2029-12-29"), None).unwrap();
+    let v = build_view(&s, day("2029-12-29"), None, NOW).unwrap();
     assert_eq!(v.year.title, "2030 starts in 3 days");
-    let v = build_view(&s, day("2030-01-01"), None).unwrap();
+    let v = build_view(&s, day("2030-01-01"), None, NOW).unwrap();
     assert_eq!(v.year.title, "2030, day 1 of 365");
 }
 
 fn pour_course(s: &mut Store, d: &str, v: Pour) -> View {
     s.pour(day(d), day(d), "course", v).unwrap();
-    build_view(s, day(d), None).unwrap()
+    build_view(s, day(d), None, NOW).unwrap()
 }
 
 #[test]
 fn behind_by_one_asks_for_two_and_counts_two() {
     let mut s = sample_store();
-    let v = build_view(&s, day("2030-09-07"), None).unwrap();
+    let v = build_view(&s, day("2030-09-07"), None, NOW).unwrap();
     assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
     assert_eq!(v.day.tasks[0].detail, "2 parts today to finish by 15 Sep");
     let v = pour_course(&mut s, "2030-09-07", Pour::Full);
     assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
     assert_eq!(v.goals[0].value, "4 of 12");
-    let v = build_view(&s, day("2030-09-08"), None).unwrap();
+    let v = build_view(&s, day("2030-09-08"), None, NOW).unwrap();
     assert_eq!(v.day.tasks[0].name, "Online course 2.1");
 }
 
@@ -306,7 +292,7 @@ fn unticking_removes_the_parts_it_added() {
 #[test]
 fn the_last_day_asks_for_all_that_is_left() {
     let mut s = sample_store();
-    let v = build_view(&s, day("2030-09-15"), None).unwrap();
+    let v = build_view(&s, day("2030-09-15"), None, NOW).unwrap();
     assert_eq!(v.day.tasks[0].name, "Online course 1.3 to 3.4");
     let v = pour_course(&mut s, "2030-09-15", Pour::Full);
     assert_eq!(v.goals[0].value, "12 of 12");
@@ -321,10 +307,10 @@ fn changing_the_plan_keeps_past_days() {
     let t = day("2030-09-08");
     let p = BTreeMap::from([("course".to_string(), 4)]);
     s.import_profile(f.as_bytes(), &p, t).unwrap();
-    let v = build_view(&s, t, Some(day("2030-09-07"))).unwrap();
+    let v = build_view(&s, t, Some(day("2030-09-07")), NOW).unwrap();
     assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
     assert_eq!(v.goals[0].value, "4 of 12");
-    let v = build_view(&s, t, None).unwrap();
+    let v = build_view(&s, t, None, NOW).unwrap();
     assert_eq!(v.day.tasks[0].name, "Online course 2.1");
     assert_eq!(s.all::<Log>().unwrap()[0].parts, 2);
 }

@@ -24,9 +24,9 @@ With a profile imported it knows classes, holidays, exams and personal habits. W
 
 **Deadlines.** See PLANNER.md. One reminder a day until done.
 
-**Focus.** The user picks the length. LeetCode: Easy 20, Medium 40, Hard 60. Others: 15, 25, 45, 60. Adjustable by 5 minutes, 5 to 180. The last level is remembered. The bottle fills with time. "Stop, count it as half" unlocks at half the chosen time, "Solved it" or "Finished it" is always there. Leaving early changes nothing.
+**Focus.** The user picks the length. LeetCode: Easy 20, Medium 40, Hard 60. Others: 15, 25, 45, 60. Adjustable by 5 minutes, 5 to 180. The last level is remembered. The bottle fills with time. "Stop, count it as half" unlocks at half the chosen time, "Solved it" or "Finished it" is always there. Leaving early changes nothing. The end is a stored time, so sleep, a hidden window or a restart cannot shift it. A focus counts for the day it started on, and is forgotten 12 hours after its end.
 
-**Shelf.** Three bottles: after a full day, after 5 full days in a week, after 20 full days in a month. The day reward can differ at home. A full bottle can be opened once. A reward with minutes starts a countdown and says when time is up.
+**Shelf.** Three bottles: after a full day, after 5 full days in a week, after 20 full days in a month. The day reward can differ at home. A full bottle can be opened once. Home and away share the day bottle, so only one of them can be opened. A reward with minutes starts a countdown and says when time is up. The minutes come from the profile, or from the name, like "Reels, 30 minutes".
 
 **Workout.** Seven day plan, log with one tap. Weights stay locked until the user unlocks them, after a confirm that says the doctor should have cleared it. Nothing else, Claude included, can unlock them.
 
@@ -61,11 +61,11 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | habit_state | habit_id, done_count, paused |
 | deadline | id, name, type, start, due, minutes_needed, minutes_done, status |
 | log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode), parts (series parts this log added) |
-| focus_session | id, date, task_id, minutes, started, ends, result |
+| focus_session | id, date, task_id, minutes, started, ends, result (full, half, left) |
 | workout_plan | weekday, name, detail |
 | workout_log | date, name, value, km, minutes, note |
 | reward | tier (day, day_home, week, month), name, timer_minutes |
-| reward_claim | tier, period, claimed_at |
+| reward_claim | tier, period, claimed_at, name, ends (while its countdown runs) |
 | goal | id, name, value, track, due |
 | idea | id, name, detail, parked_at |
 | find | id, kind, title, detail, source, link, due, hours, state (new, added, hidden) |

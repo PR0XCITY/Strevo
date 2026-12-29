@@ -2,7 +2,11 @@ use crate::{Error, Result};
 use rusqlite::{params, Connection, OptionalExtension};
 use std::path::{Path, PathBuf};
 
-pub const MIGRATIONS: &[&str] = &[include_str!("001.sql"), include_str!("002.sql")];
+pub const MIGRATIONS: &[&str] = &[
+    include_str!("001.sql"),
+    include_str!("002.sql"),
+    include_str!("003.sql"),
+];
 
 pub fn read_version(c: &Connection) -> Result<usize> {
     let q = "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'meta'";

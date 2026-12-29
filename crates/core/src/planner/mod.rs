@@ -1,19 +1,26 @@
 mod deadline;
+mod focus;
 mod input;
 mod pour;
+mod review;
 mod timetable;
 mod week;
 mod words;
 
-pub use deadline::{judge_deadline, Fit, Verdict};
+pub use deadline::{judge_deadline, list_due, DueLine, Fit, Verdict};
+pub use focus::{
+    done_label, plan_focus, FocusOption, FocusPlan, Level, LEAST_MINUTES, MOST_MINUTES,
+};
 pub use input::{
     Cancel, CustomTask, DayKind, Deadline, HabitState, Input, Log, LogSource, Override, Pour,
     Setup, WeekSetup, When, HABIT_NAMES, WORKOUT_CHOICES,
 };
 pub use pour::{
-    count_streak, day_fill, full_days_in_month, full_days_in_week, is_month_reward_ready,
+    count_streak, day_fill, full_days_in_month, full_days_in_week, has_pour, is_month_reward_ready,
     is_week_reward_ready, Fill,
 };
+
+pub use review::{full_days_line, skipped_line, WHYS};
 
 use crate::{Clock, Day, Weekday};
 use deadline::{allocate, deadline_task, Allocation};
@@ -34,6 +41,7 @@ pub struct Task {
     pub cost: String,
     pub is_new: bool,
     pub is_deadline: bool,
+    pub has_levels: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -69,6 +77,7 @@ pub struct DayPlan {
     pub lab: Option<String>,
     pub reminder: Option<String>,
     pub tasks: Vec<Task>,
+    pub dropped: Vec<String>,
     pub capacity: i64,
     pub spare: i64,
 }
@@ -97,7 +106,9 @@ fn finish_day(i: &Input, a: &Allocation, b: &mut BaseDays, d: Day) -> DayPlan {
     let mut p = base_day(i, b, d).clone();
     let mut l = Vec::new();
     for t in p.tasks {
-        if !a.has_dropped(d, &t.id) {
+        if a.has_dropped(d, &t.id) {
+            p.dropped.push(first_part(&t.name).into());
+        } else {
             l.push(t);
         }
     }
@@ -122,7 +133,7 @@ fn finish_day(i: &Input, a: &Allocation, b: &mut BaseDays, d: Day) -> DayPlan {
 
 fn logged_deadline_minutes(i: &Input, q: &Deadline, d: Day) -> Option<u32> {
     let l = i.log(d, &q.task_id())?;
-    (l.minutes > 0 && l.value != Pour::Nothing).then_some(l.minutes)
+    (l.minutes > 0 && (l.value != Pour::Nothing || d < i.today)).then_some(l.minutes)
 }
 
 fn base_day<'a>(i: &Input, b: &'a mut BaseDays, d: Day) -> &'a DayPlan {
@@ -140,6 +151,10 @@ fn build_base_day(i: &Input, d: Day) -> DayPlan {
     p.tasks = sort_tasks(p.tasks);
     p.spare = p.capacity - total_minutes(&p.tasks);
     p
+}
+
+fn first_part(s: &str) -> &str {
+    s.split(',').next().unwrap_or(s)
 }
 
 fn total_minutes(l: &[Task]) -> i64 {

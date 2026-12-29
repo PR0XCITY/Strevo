@@ -1,6 +1,6 @@
 use super::*;
 use crate::planner::{plan_day, LogSource, Pour, WeekSetup, When};
-use crate::{Clock, Weekday};
+use crate::{Clock, Moment, Weekday};
 use rusqlite::params;
 
 const PROFILE: &[u8] = include_bytes!("../../../../tests/fixtures/profile.json");
@@ -110,8 +110,8 @@ fn every_table_round_trips() {
             date: d,
             task_id: e.clone(),
             minutes: 40,
-            started: e.clone(),
-            ends: e.clone(),
+            started: Moment::from_millis(0),
+            ends: Moment::from_millis(2_400_000),
             result: None,
         },
     );
@@ -147,7 +147,9 @@ fn every_table_round_trips() {
         RewardClaim {
             tier: Tier::Week,
             period: e.clone(),
-            claimed_at: e.clone(),
+            claimed_at: Moment::from_millis(1),
+            name: e.clone(),
+            ends: Some(Moment::from_millis(2)),
         },
     );
     round_trip(

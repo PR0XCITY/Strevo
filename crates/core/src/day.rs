@@ -1,4 +1,4 @@
-use chrono::{Datelike, NaiveDate, NaiveDateTime, TimeDelta};
+use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, SecondsFormat, TimeDelta, Utc};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -208,6 +208,47 @@ impl TryFrom<String> for Clock {
 impl From<Clock> for String {
     fn from(c: Clock) -> String {
         c.to_string()
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
+pub struct Moment(i64);
+
+impl Moment {
+    pub fn now() -> Moment {
+        Moment(Utc::now().timestamp_millis())
+    }
+
+    pub const fn from_millis(n: i64) -> Moment {
+        Moment(n)
+    }
+
+    pub fn millis(self) -> i64 {
+        self.0
+    }
+
+    pub fn plus_minutes(self, m: u32) -> Moment {
+        Moment(self.0 + i64::from(m) * 60_000)
+    }
+}
+
+impl TryFrom<String> for Moment {
+    type Error = String;
+
+    fn try_from(s: String) -> Result<Moment, String> {
+        match DateTime::parse_from_rfc3339(&s) {
+            Ok(t) => Ok(Moment(t.timestamp_millis())),
+            Err(_) => Err(format!("{s:?} is not a time")),
+        }
+    }
+}
+
+impl From<Moment> for String {
+    fn from(m: Moment) -> String {
+        DateTime::from_timestamp_millis(m.0)
+            .unwrap_or_default()
+            .to_rfc3339_opts(SecondsFormat::Millis, true)
     }
 }
 

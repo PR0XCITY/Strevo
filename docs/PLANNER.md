@@ -79,7 +79,7 @@ A deadline's daily task has order 1, ml = minutes / 30 rounded, times 10, betwee
 - any task dropped that was not already dropped: `Fits, if something moves`, list up to 3 drops.
 - else `Fits`, list minutes per day.
 
-It never blocks. The user can add it anyway. Unfinished minutes roll forward because the plan is computed again from what is left. The deadline stays in Still due every day until its hours are logged or it is marked done.
+It never blocks. The user can add it anyway. Unfinished minutes roll forward because the plan is computed again from what is left. A tick or a focus logs that day's share, half logs half of it. Editing judges the deadline without its old self. The deadline stays in Still due every day until its hours are logged or it is marked done.
 
 ## 6. Pouring
 - Done = full ml, half = half ml, undone = 0. Day fill = poured / total.
