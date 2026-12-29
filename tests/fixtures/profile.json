@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "name": "Sam",
+  "year": 2030,
+  "semester": {
+    "name": "Autumn",
+    "firstClassDay": "2030-09-02",
+    "lastClassDay": "2030-12-13",
+    "beforeStart": "Summer break",
+    "afterEnd": { "until": "2030-12-20", "note": "Results week" }
+  },
+  "timetable": {
+    "mon": [
+      { "start": "09:00", "end": "10:00", "course": "Maths", "room": "101" },
+      { "start": "11:00", "end": "12:00", "course": "Physics", "room": "102" }
+    ],
+    "tue": [{ "start": "09:00", "end": "11:00", "course": "Physics lab", "room": "L1" }],
+    "wed": [{ "start": "10:00", "end": "11:00", "course": "History", "room": "103" }],
+    "thu": [{ "start": "09:00", "end": "10:00", "course": "Maths", "room": "101" }],
+    "fri": [{ "start": "14:00", "end": "15:00", "course": "History", "room": "103" }]
+  },
+  "calendar": {
+    "off": [
+      { "date": "2030-09-18", "name": "Founders Day", "kind": "holiday" },
+      { "date": "2030-09-20", "name": "Sports Day", "kind": "event" }
+    ],
+    "runsAs": [{ "date": "2030-09-21", "day": "wed" }],
+    "notes": [{ "date": "2030-12-13", "text": "Last class day" }]
+  },
+  "exams": [
+    {
+      "name": "Midterm",
+      "papers": [
+        { "date": "2030-10-14", "slot": "A", "course": null, "hasPaper": false },
+        { "date": "2030-10-15", "slot": "B", "course": "Maths", "hasPaper": true },
+        { "date": "2030-10-17", "slot": "C", "course": "Physics", "hasPaper": true }
+      ]
+    }
+  ],
+  "labExams": { "label": "Lab test", "assumed": false, "days": [{ "date": "2030-12-10", "course": "Physics lab" }] },
+  "habits": [
+    {
+      "id": "course", "kind": "series", "name": "Online course {group}.{part}",
+      "groups": 3, "perGroup": 4, "doneAtImport": 2, "doneAsOf": "2030-09-01", "due": "2030-09-15",
+      "ml": 30, "minutes": 60, "order": 2, "why": "the next course needs it"
+    },
+    {
+      "id": "code", "kind": "daily", "name": "One coding problem", "detail": "Any difficulty counts",
+      "ml": 30, "minutes": 40, "order": 3, "goalDate": "2030-12-31",
+      "examVersion": { "id": "codemin", "name": "One easy problem", "detail": "Keep the habit", "ml": 10, "minutes": 20 }
+    },
+    {
+      "id": "rev", "kind": "review", "name": "Review classes", "detail": "While it is fresh",
+      "ml": 20, "minutes": 30, "order": 5, "dropRank": 4, "cost": "It piles up."
+    },
+    {
+      "id": "proj", "kind": "freeDay", "name": "Class project, 2 hours", "detail": "Next step only",
+      "ml": 30, "minutes": 120, "order": 5, "dropRank": 2, "to": "2030-12-13", "cost": "Less to show."
+    },
+    {
+      "id": "proj", "kind": "freeDay", "name": "Own project, 2 hours", "detail": "Next step only",
+      "ml": 30, "minutes": 120, "order": 5, "dropRank": 2, "from": "2030-12-14", "cost": "Less to show."
+    },
+    {
+      "id": "lang", "kind": "freeDay", "name": "Language, one lesson", "detail": "Say it out loud",
+      "ml": 20, "minutes": 45, "order": 6, "dropRank": 1, "cost": "It waits another day.",
+      "cancelledClassVersion": { "name": "Language, 30 min", "detail": "Fills the cancelled class", "ml": 10, "minutes": 30 }
+    }
+  ],
+  "workout": {
+    "title": "Easy first", "weightsLocked": true, "lockNote": "Ask your doctor first.", "afterUnlockAvoid": ["deadlift"],
+    "order": 8, "ml": 20, "minutes": 45,
+    "week": [
+      { "name": "Rest", "detail": "Busy day" },
+      { "name": "Easy run", "detail": "After classes" },
+      { "name": "Walk", "detail": "Any pace" },
+      { "name": "Easy run", "detail": "After classes" },
+      { "name": "Walk", "detail": "Any pace" },
+      { "name": "Cycle", "detail": "Easy pace" },
+      { "name": "Walk", "detail": "Any pace" }
+    ],
+    "examDay": { "name": "Walk, 20 minutes", "detail": "Clear your head", "ml": 10, "minutes": 20 },
+    "target": { "from": 5, "to": 10, "unit": "km", "by": "2030-12-01" }
+  },
+  "goals": [{ "name": "Finish the course", "track": "habit:course" }, { "name": "Run 10 km", "value": "5 km now", "by": "2030-12-01" }],
+  "marks": ["2030-09-15"],
+  "enjoy": ["Music"],
+  "rewards": {
+    "day": { "name": "One episode", "timerMinutes": 40 },
+    "dayAtHome": { "name": "Game night" },
+    "week": { "name": "Treat meal" },
+    "month": { "name": "New headphones" }
+  },
+  "ideasUntil": "2030-12-31",
+  "ideas": [["Learn the guitar", "After exams"]],
+  "settings": { "nudgeMinutes": 10, "dayEndsAt": "03:00", "bedtime": "22:30", "greetingName": "Sam" }
+}

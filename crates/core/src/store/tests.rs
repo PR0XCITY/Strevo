@@ -1,0 +1,353 @@
+use super::*;
+use crate::planner::{plan_day, LogSource, Pour, WeekSetup, When};
+use crate::{Clock, Weekday};
+use rusqlite::params;
+
+const PROFILE: &[u8] = include_bytes!("../../../../tests/fixtures/profile.json");
+
+fn day(s: &str) -> Day {
+    Day::try_from(s.to_string()).unwrap()
+}
+
+fn sample_log(id: &str, v: Pour) -> Log {
+    Log {
+        date: day("2030-09-02"),
+        task_id: id.into(),
+        value: v,
+        ml: 30,
+        minutes: 40,
+        day_total: 80,
+        source: LogSource::User,
+    }
+}
+
+fn count_rows(s: &Store, q: &str) -> i64 {
+    let mut p = s.c.prepare(q).unwrap();
+    let mut l = p.query([]).unwrap();
+    l.next().unwrap().unwrap().get(0).unwrap()
+}
+
+fn round_trip<R: Record + PartialEq + std::fmt::Debug>(s: &mut Store, r: R) {
+    s.save(&r).unwrap();
+    assert_eq!(s.all::<R>().unwrap(), vec![r]);
+}
+
+#[test]
+fn every_table_round_trips() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    let id = new_id();
+    let e = String::from("text");
+    round_trip(&mut s, sample_log("a", Pour::Half));
+    round_trip(
+        &mut s,
+        ProfileDoc {
+            id: id.clone(),
+            json: "{}".into(),
+            imported_at: d,
+        },
+    );
+    round_trip(
+        &mut s,
+        DayOverride {
+            date: d,
+            runs_as: Some(RunsAsDay::Weekday(Weekday::Fri)),
+            kind: None,
+        },
+    );
+    round_trip(
+        &mut s,
+        PaperOverride {
+            date: d,
+            has_paper: true,
+        },
+    );
+    round_trip(
+        &mut s,
+        Cancel {
+            date: d,
+            start: Clock::from_minutes(535),
+            course: e.clone(),
+        },
+    );
+    round_trip(
+        &mut s,
+        CustomTask {
+            id: id.clone(),
+            name: e.clone(),
+            ml: 20,
+            minutes: 30,
+            when: When::JustThisDay,
+            date: Some(d),
+        },
+    );
+    round_trip(
+        &mut s,
+        HabitRow {
+            habit_id: e.clone(),
+            done_count: 3,
+            as_of: Some(d),
+            paused: true,
+        },
+    );
+    round_trip(
+        &mut s,
+        DeadlineRow {
+            id: id.clone(),
+            name: e.clone(),
+            kind: "Quiz".into(),
+            start: d,
+            due: d.plus(3),
+            minutes_needed: 90,
+            status: DeadlineStatus::Open,
+        },
+    );
+    round_trip(
+        &mut s,
+        FocusSession {
+            id: id.clone(),
+            date: d,
+            task_id: e.clone(),
+            minutes: 40,
+            started: e.clone(),
+            ends: e.clone(),
+            result: None,
+        },
+    );
+    round_trip(
+        &mut s,
+        WorkoutPlan {
+            weekday: Weekday::Tue,
+            name: e.clone(),
+            detail: e.clone(),
+        },
+    );
+    round_trip(
+        &mut s,
+        WorkoutLog {
+            date: d,
+            name: e.clone(),
+            value: Pour::Full,
+            km: Some(2.0),
+            minutes: None,
+            note: String::new(),
+        },
+    );
+    round_trip(
+        &mut s,
+        RewardRow {
+            tier: Tier::DayHome,
+            name: e.clone(),
+            timer_minutes: Some(30),
+        },
+    );
+    round_trip(
+        &mut s,
+        RewardClaim {
+            tier: Tier::Week,
+            period: e.clone(),
+            claimed_at: e.clone(),
+        },
+    );
+    round_trip(
+        &mut s,
+        GoalRow {
+            id: id.clone(),
+            name: e.clone(),
+            value: None,
+            track: None,
+            due: Some(d),
+        },
+    );
+    round_trip(
+        &mut s,
+        Idea {
+            id: id.clone(),
+            name: e.clone(),
+            detail: e.clone(),
+            parked_at: d,
+        },
+    );
+    round_trip(
+        &mut s,
+        Find {
+            id: id.clone(),
+            kind: e.clone(),
+            title: e.clone(),
+            detail: e.clone(),
+            source: e.clone(),
+            link: None,
+            due: None,
+            hours: Some(1.5),
+            state: FindState::New,
+        },
+    );
+    round_trip(
+        &mut s,
+        Proposal {
+            id,
+            kind: e.clone(),
+            json: "{}".into(),
+            state: ProposalState::Open,
+        },
+    );
+    round_trip(
+        &mut s,
+        Review {
+            week: d,
+            why: e.clone(),
+        },
+    );
+    round_trip(
+        &mut s,
+        Setting {
+            key: e.clone(),
+            value: e,
+            local: true,
+        },
+    );
+}
+
+#[test]
+fn every_shared_write_is_a_change() {
+    let mut s = Store::open_in_memory().unwrap();
+    s.save(&sample_log("a", Pour::Full)).unwrap();
+    s.save(&sample_log("a", Pour::Half)).unwrap();
+    s.remove(&sample_log("a", Pour::Half)).unwrap();
+    s.save(&Setting {
+        key: "nudge".into(),
+        value: "5".into(),
+        local: true,
+    })
+    .unwrap();
+    assert!(s.all::<Log>().unwrap().is_empty());
+    assert_eq!(count_rows(&s, "SELECT count(*) FROM change"), 3);
+    let q = "SELECT count(*) FROM change a JOIN change b ON a.replaced = b.hlc AND a.hlc > b.hlc";
+    assert_eq!(count_rows(&s, q), 2);
+}
+
+#[test]
+fn import_replaces_the_profile_and_keeps_logs() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    s.save(&sample_log("course", Pour::Full)).unwrap();
+    s.import_profile(PROFILE, &BTreeMap::new(), d).unwrap();
+    let p = BTreeMap::from([("course".to_string(), 7)]);
+    s.import_profile(PROFILE, &p, d.plus(1)).unwrap();
+    assert_eq!(s.all::<Log>().unwrap().len(), 1);
+    assert_eq!(s.all::<ProfileDoc>().unwrap().len(), 1);
+    let i = s.planner_input(d.plus(1)).unwrap();
+    assert_eq!(plan_day(&i, d.plus(1)).tasks[0].name, "Online course 2.4");
+}
+
+#[test]
+fn bad_profile_changes_nothing() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    s.import_profile(PROFILE, &BTreeMap::new(), d).unwrap();
+    let n = count_rows(&s, "SELECT count(*) FROM change");
+    assert!(s
+        .import_profile(b"{\"schema\":1}", &BTreeMap::new(), d)
+        .is_err());
+    assert_eq!(count_rows(&s, "SELECT count(*) FROM change"), n);
+    assert!(s.profile().unwrap().is_some());
+}
+
+#[test]
+fn changing_a_day_clears_its_cancelled_classes() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    for x in [d, d.plus(1)] {
+        s.save(&Cancel {
+            date: x,
+            start: Clock::from_minutes(540),
+            course: "Maths".into(),
+        })
+        .unwrap();
+    }
+    s.set_day(d, Some(Override::RunsAs(Weekday::Fri))).unwrap();
+    let i = s.planner_input(d).unwrap();
+    assert_eq!(i.cancels.len(), 1);
+    assert_eq!(i.overrides[&d], Override::RunsAs(Weekday::Fri));
+    s.set_day(d, Some(Override::Off)).unwrap();
+    assert_eq!(s.planner_input(d).unwrap().overrides[&d], Override::Off);
+    s.set_day(d, None).unwrap();
+    assert!(s.planner_input(d).unwrap().overrides.is_empty());
+}
+
+#[test]
+fn week_setup_is_used_without_a_profile() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    assert!(plan_day(&s.planner_input(d).unwrap(), d).tasks.is_empty());
+    let w = WeekSetup {
+        habits: vec!["Read".into()],
+        ..WeekSetup::default()
+    };
+    s.save_week_setup(&w).unwrap();
+    assert_eq!(plan_day(&s.planner_input(d).unwrap(), d).tasks.len(), 1);
+}
+
+#[test]
+fn bad_rows_are_refused() {
+    let mut s = Store::open_in_memory().unwrap();
+    let d = day("2030-09-02");
+    let q = DeadlineRow {
+        id: new_id(),
+        name: " ".into(),
+        kind: "Quiz".into(),
+        start: d,
+        due: d,
+        minutes_needed: 60,
+        status: DeadlineStatus::Open,
+    };
+    assert!(s.save(&q).is_err());
+    let q = DeadlineRow {
+        name: "Quiz".into(),
+        due: d.plus(-1),
+        ..q
+    };
+    assert!(s.save(&q).is_err());
+    assert_eq!(count_rows(&s, "SELECT count(*) FROM change"), 0);
+}
+
+#[test]
+fn upgrade_backs_up_first_and_keeps_logs() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("strevo.db");
+    let mut s = Store::open(&p).unwrap();
+    s.save(&sample_log("a", Pour::Full)).unwrap();
+    drop(s);
+    let mut l = migrate::MIGRATIONS.to_vec();
+    let v = l.len();
+    l.push("CREATE TABLE extra (id TEXT PRIMARY KEY) STRICT;");
+    let mut c = Connection::open(&p).unwrap();
+    migrate::migrate(&mut c, Some(&p), &l).unwrap();
+    assert_eq!(migrate::read_version(&c).unwrap(), v + 1);
+    drop(c);
+    let b = Store::open(&migrate::backup_path(&p, v)).unwrap();
+    assert_eq!(b.all::<Log>().unwrap().len(), 1);
+    assert!(matches!(Store::open(&p), Err(crate::Error::Newer)));
+    let c = Connection::open(&p).unwrap();
+    let n: i64 = c
+        .query_row("SELECT count(*) FROM log", params![], first_number)
+        .unwrap();
+    assert_eq!(n, 1);
+}
+
+#[test]
+fn failed_upgrade_changes_nothing() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("strevo.db");
+    drop(Store::open(&p).unwrap());
+    let mut l = migrate::MIGRATIONS.to_vec();
+    l.push("CREATE TABLE extra (id TEXT) STRICT; NOT SQL;");
+    let mut c = Connection::open(&p).unwrap();
+    assert!(migrate::migrate(&mut c, Some(&p), &l).is_err());
+    drop(c);
+    assert!(Store::open(&p).is_ok());
+}
+
+fn first_number(r: &rusqlite::Row) -> rusqlite::Result<i64> {
+    r.get(0)
+}

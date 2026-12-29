@@ -1,0 +1,299 @@
+use crate::planner::{Cancel, CustomTask, DayKind, Log};
+use crate::{Day, Error, Result, Weekday};
+use serde::de::DeserializeOwned;
+use serde::{Deserialize, Serialize};
+
+const MAX_NAME: usize = 200;
+const MAX_MINUTES: u32 = 60_000;
+const MAX_ML: u32 = 100;
+const MAX_DEADLINE_DAYS: i64 = 730;
+
+pub trait Record: Serialize + DeserializeOwned {
+    const TABLE: &'static str;
+    const KEYS: &'static [&'static str];
+
+    fn check(&self) -> Result<()> {
+        Ok(())
+    }
+
+    fn is_shared(&self) -> bool {
+        true
+    }
+}
+
+mod flag {
+    use serde::{Deserialize, Deserializer, Serializer};
+
+    pub fn serialize<S: Serializer>(b: &bool, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_u8(u8::from(*b))
+    }
+
+    pub fn deserialize<'a, D: Deserializer<'a>>(d: D) -> Result<bool, D::Error> {
+        Ok(u8::deserialize(d)? != 0)
+    }
+}
+
+macro_rules! record {
+    ($t:ty, $n:literal, $k:expr) => {
+        impl Record for $t {
+            const TABLE: &'static str = $n;
+            const KEYS: &'static [&'static str] = &$k;
+        }
+    };
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct ProfileDoc {
+    pub id: String,
+    pub json: String,
+    pub imported_at: Day,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum RunsAsDay {
+    Off,
+    #[serde(untagged)]
+    Weekday(Weekday),
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DayOverride {
+    pub date: Day,
+    pub runs_as: Option<RunsAsDay>,
+    pub kind: Option<DayKind>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PaperOverride {
+    pub date: Day,
+    #[serde(with = "flag")]
+    pub has_paper: bool,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct HabitRow {
+    pub habit_id: String,
+    pub done_count: u32,
+    pub as_of: Option<Day>,
+    #[serde(with = "flag")]
+    pub paused: bool,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum DeadlineStatus {
+    Open,
+    Done,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct DeadlineRow {
+    pub id: String,
+    pub name: String,
+    #[serde(rename = "type")]
+    pub kind: String,
+    pub start: Day,
+    pub due: Day,
+    pub minutes_needed: u32,
+    pub status: DeadlineStatus,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct FocusSession {
+    pub id: String,
+    pub date: Day,
+    pub task_id: String,
+    pub minutes: u32,
+    pub started: String,
+    pub ends: String,
+    pub result: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WorkoutPlan {
+    pub weekday: Weekday,
+    pub name: String,
+    pub detail: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WorkoutLog {
+    pub date: Day,
+    pub name: String,
+    pub value: crate::planner::Pour,
+    pub km: Option<f64>,
+    pub minutes: Option<u32>,
+    pub note: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Tier {
+    Day,
+    DayHome,
+    Week,
+    Month,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RewardRow {
+    pub tier: Tier,
+    pub name: String,
+    pub timer_minutes: Option<u32>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct RewardClaim {
+    pub tier: Tier,
+    pub period: String,
+    pub claimed_at: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GoalRow {
+    pub id: String,
+    pub name: String,
+    pub value: Option<String>,
+    pub track: Option<String>,
+    pub due: Option<Day>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Idea {
+    pub id: String,
+    pub name: String,
+    pub detail: String,
+    pub parked_at: Day,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum FindState {
+    New,
+    Added,
+    Hidden,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Find {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub detail: String,
+    pub source: String,
+    pub link: Option<String>,
+    pub due: Option<Day>,
+    pub hours: Option<f64>,
+    pub state: FindState,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum ProposalState {
+    Open,
+    Accepted,
+    Rejected,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Proposal {
+    pub id: String,
+    pub kind: String,
+    pub json: String,
+    pub state: ProposalState,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Review {
+    pub week: Day,
+    pub why: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Setting {
+    pub key: String,
+    pub value: String,
+    #[serde(with = "flag")]
+    pub local: bool,
+}
+
+record!(ProfileDoc, "profile_doc", ["id"]);
+record!(DayOverride, "day_override", ["date"]);
+record!(Cancel, "class_cancel", ["date", "start", "course"]);
+record!(PaperOverride, "paper_override", ["date"]);
+record!(HabitRow, "habit_state", ["habit_id"]);
+record!(FocusSession, "focus_session", ["id"]);
+record!(WorkoutPlan, "workout_plan", ["weekday"]);
+record!(WorkoutLog, "workout_log", ["date", "name"]);
+record!(RewardRow, "reward", ["tier"]);
+record!(RewardClaim, "reward_claim", ["tier", "period"]);
+record!(GoalRow, "goal", ["id"]);
+record!(Idea, "idea", ["id"]);
+record!(Find, "find", ["id"]);
+record!(Proposal, "proposal", ["id"]);
+record!(Review, "review", ["week"]);
+
+impl Record for Setting {
+    const TABLE: &'static str = "setting";
+    const KEYS: &'static [&'static str] = &["key"];
+
+    fn is_shared(&self) -> bool {
+        !self.local
+    }
+}
+
+impl Record for CustomTask {
+    const TABLE: &'static str = "task_custom";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_name(&self.name)?;
+        check_amounts(self.ml, self.minutes)
+    }
+}
+
+impl Record for Log {
+    const TABLE: &'static str = "log";
+    const KEYS: &'static [&'static str] = &["date", "task_id"];
+
+    fn check(&self) -> Result<()> {
+        check_amounts(self.ml, self.minutes)
+    }
+}
+
+impl Record for DeadlineRow {
+    const TABLE: &'static str = "deadline";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_name(&self.name)?;
+        check_amounts(0, self.minutes_needed)?;
+        if self.due < self.start {
+            return Err(Error::Invalid("The due date is before the start.".into()));
+        }
+        if self.due.days_since(self.start) > MAX_DEADLINE_DAYS {
+            return Err(Error::Invalid(
+                "The due date is over two years away.".into(),
+            ));
+        }
+        Ok(())
+    }
+}
+
+fn check_name(s: &str) -> Result<()> {
+    if s.trim().is_empty() {
+        return Err(Error::Invalid("Give it a name first.".into()));
+    }
+    if s.chars().count() > MAX_NAME {
+        return Err(Error::Invalid("That name is too long.".into()));
+    }
+    Ok(())
+}
+
+fn check_amounts(ml: u32, m: u32) -> Result<()> {
+    if ml > MAX_ML || m > MAX_MINUTES {
+        return Err(Error::Invalid("That amount is too large.".into()));
+    }
+    Ok(())
+}

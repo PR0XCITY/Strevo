@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/core", "crates/mcp", "src-tauri"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+authors = ["Abhyudai Srivastava"]
+publish = false
+
+[workspace.lints.clippy]
+manual_find = "allow"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

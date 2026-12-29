@@ -1,0 +1,147 @@
+mod deadline;
+mod input;
+mod pour;
+mod timetable;
+mod week;
+mod words;
+
+pub use deadline::{judge_deadline, Fit, Verdict};
+pub use input::{
+    Cancel, CustomTask, DayKind, Deadline, HabitState, Input, Log, LogSource, Override, Pour,
+    Setup, WeekSetup, When, HABIT_NAMES, WORKOUT_CHOICES,
+};
+pub use pour::{
+    count_streak, day_fill, full_days_in_month, full_days_in_week, is_month_reward_ready,
+    is_week_reward_ready, Fill,
+};
+
+use crate::profile::Class;
+use crate::Day;
+use deadline::{allocate, deadline_task, Allocation};
+use serde::Serialize;
+use std::collections::btree_map::{BTreeMap, Entry};
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Task {
+    pub id: String,
+    pub name: String,
+    pub detail: String,
+    pub ml: u32,
+    pub minutes: u32,
+    pub order: u8,
+    pub drop_rank: u8,
+    pub cost: String,
+    pub is_new: bool,
+    pub is_deadline: bool,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub struct DayPlan {
+    pub date: Day,
+    pub note: String,
+    pub free: String,
+    pub headline: String,
+    pub classes: Vec<Class>,
+    pub tasks: Vec<Task>,
+    pub capacity: i64,
+    pub spare: i64,
+}
+
+type BaseDays = BTreeMap<Day, DayPlan>;
+
+pub fn plan_day(i: &Input, d: Day) -> DayPlan {
+    let mut b = BaseDays::new();
+    let a = allocate(i, &i.deadlines, &mut b);
+    finish_day(i, &a, &mut b, d)
+}
+
+pub fn plan_days(i: &Input, from: Day, to: Day) -> Vec<DayPlan> {
+    let mut b = BaseDays::new();
+    let a = allocate(i, &i.deadlines, &mut b);
+    let mut r = Vec::new();
+    let mut d = from;
+    while d <= to {
+        r.push(finish_day(i, &a, &mut b, d));
+        d = d.plus(1);
+    }
+    r
+}
+
+fn finish_day(i: &Input, a: &Allocation, b: &mut BaseDays, d: Day) -> DayPlan {
+    let mut p = base_day(i, b, d).clone();
+    let mut l = Vec::new();
+    for t in p.tasks {
+        if !a.has_dropped(d, &t.id) {
+            l.push(t);
+        }
+    }
+    let g = a.given_on(d);
+    for x in g {
+        if let Some(q) = i.deadline(&x.0) {
+            l.push(deadline_task(i, q, d, x.1));
+        }
+    }
+    for q in &i.deadlines {
+        let Some(m) = logged_deadline_minutes(i, q, d) else {
+            continue;
+        };
+        if d <= i.today && !a.gives(d, &q.id) {
+            l.push(deadline_task(i, q, d, m));
+        }
+    }
+    p.tasks = sort_tasks(l);
+    p.spare = p.capacity - total_minutes(&p.tasks);
+    p
+}
+
+fn logged_deadline_minutes(i: &Input, q: &Deadline, d: Day) -> Option<u32> {
+    let l = i.log(d, &q.task_id())?;
+    (l.minutes > 0 && l.value != Pour::Nothing).then_some(l.minutes)
+}
+
+fn base_day<'a>(i: &Input, b: &'a mut BaseDays, d: Day) -> &'a DayPlan {
+    match b.entry(d) {
+        Entry::Occupied(e) => e.into_mut(),
+        Entry::Vacant(e) => e.insert(build_base_day(i, d)),
+    }
+}
+
+fn build_base_day(i: &Input, d: Day) -> DayPlan {
+    let mut p = match &i.setup {
+        Setup::Timetable(f) => timetable::plan(i, f, d),
+        Setup::Week(w) => week::plan(i, w, d),
+    };
+    p.tasks = sort_tasks(p.tasks);
+    p.spare = p.capacity - total_minutes(&p.tasks);
+    p
+}
+
+fn total_minutes(l: &[Task]) -> i64 {
+    let mut n = 0;
+    for t in l {
+        n += i64::from(t.minutes);
+    }
+    n
+}
+
+fn task_order(t: &Task) -> u8 {
+    t.order
+}
+
+fn sort_tasks(mut l: Vec<Task>) -> Vec<Task> {
+    l.sort_by_key(task_order);
+    l
+}
+
+fn custom_task(c: &CustomTask, o: u8) -> Task {
+    Task {
+        id: c.id.clone(),
+        name: c.name.clone(),
+        ml: c.ml,
+        minutes: c.minutes,
+        order: o,
+        cost: "You added this yourself, so it mattered to you.".into(),
+        ..Task::default()
+    }
+}
