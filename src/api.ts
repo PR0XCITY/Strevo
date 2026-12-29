@@ -295,6 +295,29 @@ export interface DataStatus {
   lastBackup: string | null;
 }
 
+export interface Startup {
+  isOn: boolean;
+  minutes: number;
+  choices: number[];
+}
+
+export type Ask = { kind: "add" } | { kind: "focus"; task: string };
+
+export interface Glance {
+  isReady: boolean;
+  poured: number;
+  total: number;
+  isFull: boolean;
+  lines: { name: string; due: string | null }[];
+  more: number;
+}
+
+export interface Popup {
+  kind: "work" | "time";
+  title: string;
+  text: string;
+}
+
 export interface WorkoutPlan {
   weekday: Weekday;
   name: string;
@@ -423,4 +446,40 @@ export function endReward(date: string, tier: string, period: string) {
 
 export function saveReview(date: string, why: string) {
   return invoke<View>("save_review", { date, why });
+}
+
+export function readStartup() {
+  return invoke<Startup>("read_startup");
+}
+
+export function setStartup(on: boolean) {
+  return invoke<Startup>("set_startup", { on });
+}
+
+export function setNudgeMinutes(minutes: number) {
+  return invoke<Startup>("set_nudge_minutes", { minutes });
+}
+
+export function takeAsk() {
+  return invoke<Ask | null>("take_ask");
+}
+
+export function loadPanel() {
+  return invoke<Glance>("load_panel");
+}
+
+export function loadNudge() {
+  return invoke<Popup | null>("load_nudge");
+}
+
+export function popupReady(height: number) {
+  return invoke<null>("popup_ready", { height });
+}
+
+export function openMain() {
+  return invoke<null>("open_main");
+}
+
+export function answerNudge(answer: "start" | "later" | "open") {
+  return invoke<null>("answer_nudge", { answer });
 }

@@ -1,6 +1,20 @@
+import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow, UserAttentionType } from "@tauri-apps/api/window";
 
 export const isDesktop = !/Android|iPhone|iPad/.test(navigator.userAgent);
+
+export function readWindowLabel() {
+  return getCurrentWindow().label;
+}
+
+export function followAsks(f: () => void) {
+  const l = listen("asked", f);
+  return function stop() {
+    void l.then(function drop(end) {
+      end();
+    });
+  };
+}
 
 export function closeWindow() {
   return getCurrentWindow().close();

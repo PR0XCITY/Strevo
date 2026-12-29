@@ -13,7 +13,7 @@ const MIST = [
 ] as const;
 
 interface Props {
-  size: "today" | "setup" | "rounded" | "round" | "square" | "mini" | "tiny" | "focus";
+  size: "today" | "setup" | "rounded" | "round" | "square" | "mini" | "tiny" | "nudge" | "focus";
   tint?: "glassy" | "picked" | "blue" | "orange" | "silver";
   percent: number;
   label: string;
@@ -56,7 +56,7 @@ export function Bottle({
       <div className={styles.glass}>
         <div className={styles.inside}>
           <div className={l.join(" ")} style={{ height: `${percent}%` }}>
-            {size !== "mini" && size !== "tiny" && (
+            {size !== "mini" && size !== "tiny" && size !== "nudge" && (
               <svg className={styles.wave} viewBox="0 0 240 16" preserveAspectRatio="none">
                 <path
                   d="M0 8 Q30 -2 60 8 T120 8 T180 8 T240 8 V16 H0Z"

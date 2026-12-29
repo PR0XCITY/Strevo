@@ -1,7 +1,10 @@
+use crate::jobs::Job;
 use crate::log::LogFile;
 use serde::{Serialize, Serializer};
 use std::path::{Path, PathBuf};
+use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use strevo_core::glance::{build_glance, Glance};
 use strevo_core::store::{Export, Store};
 use strevo_core::view::{build_view, View};
 use strevo_core::{Day, Moment};
@@ -28,6 +31,7 @@ pub struct Desk {
     store: Mutex<Option<Store>>,
     pub staged: Mutex<Option<Staged>>,
     backed_up: Mutex<Option<Day>>,
+    line: Sender<Job>,
 }
 
 pub struct Open<'a>(MutexGuard<'a, Option<Store>>);
@@ -42,13 +46,14 @@ impl Open<'_> {
 }
 
 impl Desk {
-    pub fn new(data: PathBuf, log: PathBuf) -> Desk {
+    pub fn new(data: PathBuf, log: PathBuf, line: Sender<Job>) -> Desk {
         Desk {
             data,
             log: LogFile::new(log),
             store: Mutex::new(None),
             staged: Mutex::new(None),
             backed_up: Mutex::new(None),
+            line,
         }
     }
 
@@ -72,7 +77,21 @@ impl Desk {
 
     pub fn view(&self, s: &Store, d: Option<Day>) -> Reply<View> {
         self.back_up_once(s);
+        self.tell(Job::Look);
         self.check(build_view(s, today(), d, Moment::now()))
+    }
+
+    pub fn glance(&self, s: &Store, d: Day, now: Moment) -> Reply<Glance> {
+        self.back_up_once(s);
+        self.check(build_glance(s, d, now))
+    }
+
+    pub fn tell(&self, j: Job) {
+        let _ = self.line.send(j);
+    }
+
+    pub fn note(&self, s: &str) {
+        self.log.write(s);
     }
 
     pub fn backups(&self) -> PathBuf {
@@ -107,14 +126,19 @@ pub fn today() -> Day {
     strevo_core::today()
 }
 
-pub fn data_folder(usual: PathBuf) -> PathBuf {
-    if cfg!(debug_assertions) {
-        return match std::env::var_os("STREVO_DATA") {
-            Some(d) => PathBuf::from(d),
-            None => usual.join("dev"),
-        };
+pub fn own_folder() -> Option<PathBuf> {
+    if !cfg!(debug_assertions) {
+        return None;
     }
-    usual
+    Some(std::env::var_os("STREVO_DATA")?.into())
+}
+
+pub fn data_folder(usual: PathBuf) -> PathBuf {
+    match own_folder() {
+        Some(d) => d,
+        None if cfg!(debug_assertions) => usual.join("dev"),
+        None => usual,
+    }
 }
 
 pub fn write_whole(p: &Path, s: &str) -> std::io::Result<()> {

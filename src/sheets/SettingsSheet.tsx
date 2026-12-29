@@ -3,13 +3,19 @@ import {
   backUpNow,
   exportFile,
   readDataStatus,
+  readStartup,
   removeAdded,
+  setNudgeMinutes,
+  setStartup,
   type AddedItem,
   type DataStatus,
+  type Startup,
 } from "../api";
 import { Button } from "../components/Button";
+import { Chip, ChipRow } from "../components/Chip";
 import { Sheet } from "../components/Sheet";
 import { errorText, useDesk } from "../desk";
+import { isDesktop } from "../window";
 import styles from "./sheets.module.css";
 
 function AddedRow({ item: i }: { item: AddedItem }) {
@@ -32,6 +38,61 @@ function AddedRow({ item: i }: { item: AddedItem }) {
 
 function renderAdded(i: AddedItem) {
   return <AddedRow key={i.id} item={i} />;
+}
+
+function minuteName(n: number) {
+  return `${n} min`;
+}
+
+function StartupSection() {
+  const { say } = useDesk();
+  const [startup, setState] = useState<Startup | null>(null);
+
+  useEffect(function read() {
+    function skip() {
+      setState(null);
+    }
+    readStartup().then(setState, skip);
+  }, []);
+
+  if (!startup) return null;
+
+  async function change(p: Promise<Startup>) {
+    try {
+      setState(await p);
+    } catch (e) {
+      say(errorText(e));
+    }
+  }
+
+  function toggle() {
+    void change(setStartup(!startup?.isOn));
+  }
+
+  function pick(n: string) {
+    void change(setNudgeMinutes(parseInt(n, 10)));
+  }
+
+  return (
+    <div className={`${styles.section} ${styles.startup}`}>
+      <span id="startup">
+        <b>Start with Windows</b>
+        <span>Sits in the tray. No window pops up.</span>
+      </span>
+      <div role="group" aria-labelledby="startup">
+        <Chip name={startup.isOn ? "On" : "Off"} isOn={startup.isOn} onPick={toggle} />
+      </div>
+      <span>
+        <span>First nudge, after you log in</span>
+      </span>
+      <ChipRow
+        label="First nudge, after you log in"
+        names={startup.choices.map(minuteName)}
+        picked={minuteName(startup.minutes)}
+        onPick={pick}
+      />
+    </div>
+  );
 }
 
 export function SettingsSheet() {
@@ -102,6 +163,7 @@ export function SettingsSheet() {
           Back up now
         </Button>
       </div>
+      {isDesktop && <StartupSection />}
       {view.added.map(renderAdded)}
       <span className={styles.muted}>
         Strevo {status?.version}. Everything stays on this computer.

@@ -2,6 +2,40 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
   "description": "Main window",
-  "windows": ["main"],
-  "permissions": []
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-load-view",
+    "allow-pour-task",
+    "allow-toggle-holiday",
+    "allow-run-day-as",
+    "allow-toggle-class",
+    "allow-toggle-paper",
+    "allow-add-task",
+    "allow-add-goal",
+    "allow-remove-added",
+    "allow-add-idea",
+    "allow-drop-idea",
+    "allow-set-enjoy",
+    "allow-set-rewards",
+    "allow-set-at-home",
+    "allow-set-weights-open",
+    "allow-set-workout-week",
+    "allow-finish-setup",
+    "allow-judge-deadline",
+    "allow-save-deadline",
+    "allow-close-deadline",
+    "allow-delete-deadline",
+    "allow-start-focus",
+    "allow-end-focus",
+    "allow-claim-reward",
+    "allow-end-reward",
+    "allow-save-review",
+    "allow-pick-file",
+    "allow-import-file",
+    "allow-export-file",
+    "allow-back-up-now",
+    "allow-data-status"
+  ]
 }

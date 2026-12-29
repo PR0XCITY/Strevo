@@ -30,6 +30,12 @@ body {
   overflow-x: hidden;
 }
 
+html[data-popup],
+html[data-popup] body {
+  background: transparent;
+  overflow: hidden;
+}
+
 h1,
 h2,
 p {

@@ -5,6 +5,7 @@ import {
   loadView,
   pourTask,
   startFocus,
+  takeAsk,
   type DayView,
   type DueView,
   type Level,
@@ -25,6 +26,7 @@ import { Today } from "./screens/Today";
 import { Workout } from "./screens/Workout";
 import { Sheets } from "./sheets/Sheets";
 import { TimeUpSheet } from "./sheets/TimeUpSheet";
+import { followAsks, isDesktop } from "./window";
 
 const TABS = [
   { id: "today", name: "Today", Screen: Today },
@@ -38,6 +40,10 @@ const TABS = [
 const TOAST_MS = 6000;
 const FRESH_MS = 1200;
 const CLOCK_MS = 60000;
+
+function ignore() {
+  return null;
+}
 
 interface Toast {
   text: string;
@@ -93,7 +99,37 @@ export function App() {
     [refresh],
   );
 
+  const answerAsk = useCallback(
+    async function answerAsk() {
+      const a = await takeAsk();
+      if (!a) return;
+      const v = await loadView(null);
+      if (!v.isReady) return;
+      accept(v);
+      setTab("today");
+      if (a.kind === "add") {
+        setSheet("add");
+        return;
+      }
+      setSheet(null);
+      setFocused(a.task);
+    },
+    [accept],
+  );
+
   const isLoaded = view !== null;
+
+  useEffect(
+    function followTray() {
+      if (!isLoaded || !isDesktop) return;
+      function look() {
+        answerAsk().catch(ignore);
+      }
+      look();
+      return followAsks(look);
+    },
+    [isLoaded, answerAsk],
+  );
 
   useEffect(
     function settle() {

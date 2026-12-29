@@ -24,6 +24,16 @@
   border-top: 1px solid var(--line);
 }
 
+.startup {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 12px;
+}
+
+.startup > :nth-child(even) {
+  justify-self: end;
+}
+
 .section > span {
   flex: 1;
   min-width: 0;

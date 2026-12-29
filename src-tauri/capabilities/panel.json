@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "panel",
+  "description": "Small today panel at the tray icon",
+  "platforms": [
+    "windows"
+  ],
+  "windows": [
+    "panel"
+  ],
+  "permissions": [
+    "allow-load-panel",
+    "allow-popup-ready",
+    "allow-open-main"
+  ]
+}

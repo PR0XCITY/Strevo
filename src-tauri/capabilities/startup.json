@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "startup",
+  "description": "What the main window needs from the tray and start-up part",
+  "platforms": [
+    "windows"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-take-ask",
+    "allow-read-startup",
+    "allow-set-startup",
+    "allow-set-nudge-minutes",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

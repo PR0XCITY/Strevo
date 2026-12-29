@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { emit } from "@tauri-apps/api/event";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -32,9 +33,9 @@ function sent(c: string) {
 beforeEach(function start() {
   view = structuredClone(sample) as View;
   calls = [];
-  replies = {};
+  replies = { take_ask: nothing, read_startup: startup, set_startup: startup };
   mockWindows("main");
-  mockIPC(answer);
+  mockIPC(answer, { shouldMockEvents: true });
   HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
     this.removeAttribute("popover");
   };
@@ -43,10 +44,20 @@ beforeEach(function start() {
   };
 });
 
-afterEach(function stop() {
+afterEach(async function stop() {
   cleanup();
+  await Promise.resolve();
+  await Promise.resolve();
   clearMocks();
 });
+
+function startup() {
+  return { isOn: true, minutes: 10, choices: [5, 10, 15] };
+}
+
+function nothing() {
+  return null;
+}
 
 function dropTimers() {
   for (const t of view.day.tasks) t.focus = null;
@@ -368,4 +379,39 @@ test("the look back saves one answer and shows one change", async function run()
   await userEvent.click(screen.getByRole("button", { name: "Tired" }));
   expect(sent("save_review")).toEqual([{ date: "2030-09-03", why: "Tired" }]);
   expect(await screen.findByText("Next week")).toBeTruthy();
+});
+
+test("Start on a nudge opens the timer of the first task", async function run() {
+  const t = view.day.tasks[1];
+  replies.take_ask = function take() {
+    return { kind: "focus", task: t?.id };
+  };
+  render(<App />);
+  const d = within(await screen.findByRole("dialog"));
+  expect(d.getByText(t?.name ?? "")).toBeTruthy();
+});
+
+test("Add in the tray menu opens the add sheet in an open window", async function run() {
+  render(<App />);
+  await screen.findByRole("button", { name: "+ Add" });
+  replies.take_ask = function take() {
+    return { kind: "add" };
+  };
+  await emit("asked");
+  expect(await screen.findByRole("dialog", { name: "Add something" })).toBeTruthy();
+});
+
+test("start-up settings show and change", async function run() {
+  replies.set_nudge_minutes = function set(a) {
+    return { isOn: true, minutes: a.minutes, choices: [5, 10, 15] };
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  const b = await screen.findByRole("button", { name: "5 min" });
+  expect(b.getAttribute("aria-pressed")).toBe("false");
+  await userEvent.click(b);
+  expect(b.getAttribute("aria-pressed")).toBe("true");
+  expect(sent("set_nudge_minutes")).toEqual([{ minutes: 5 }]);
+  await userEvent.click(screen.getByRole("button", { name: "On" }));
+  expect(sent("set_startup")).toEqual([{ on: false }]);
 });
