@@ -7,6 +7,7 @@ mod timetable;
 mod week;
 mod words;
 
+pub(crate) use deadline::due_text;
 pub use deadline::{judge_deadline, list_due, DueLine, Fit, Verdict};
 pub use focus::{
     done_label, plan_focus, FocusOption, FocusPlan, Level, LEAST_MINUTES, MOST_MINUTES,
@@ -153,7 +154,7 @@ fn build_base_day(i: &Input, d: Day) -> DayPlan {
     p
 }
 
-fn first_part(s: &str) -> &str {
+pub(crate) fn first_part(s: &str) -> &str {
     s.split(',').next().unwrap_or(s)
 }
 

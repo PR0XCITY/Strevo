@@ -1,4 +1,6 @@
-use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, SecondsFormat, TimeDelta, Utc};
+use chrono::{
+    DateTime, Datelike, NaiveDate, NaiveDateTime, NaiveTime, SecondsFormat, TimeDelta, Utc,
+};
 use serde::{Deserialize, Serialize};
 use std::fmt;
 
@@ -254,6 +256,14 @@ impl From<Moment> for String {
 
 pub fn current_day(t: NaiveDateTime) -> Day {
     Day((t - TimeDelta::hours(ROLLOVER_HOURS)).date())
+}
+
+pub fn minute_of_day(t: NaiveDateTime) -> i64 {
+    (t - current_day(t).0.and_time(NaiveTime::MIN)).num_minutes()
+}
+
+pub fn minute_now() -> i64 {
+    minute_of_day(chrono::Local::now().naive_local())
 }
 
 pub fn today() -> Day {

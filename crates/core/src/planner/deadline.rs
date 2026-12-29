@@ -273,7 +273,7 @@ fn over_text(m: Option<&u32>) -> Option<String> {
     Some(format!("{} over", hours_and_minutes(*m?)))
 }
 
-fn due_text(due: Day, d: Day) -> String {
+pub(crate) fn due_text(due: Day, d: Day) -> String {
     match due.days_since(d) {
         i64::MIN..=-1 => "Overdue".into(),
         0 => "Due today".into(),

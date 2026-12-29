@@ -5,6 +5,7 @@ mod deadlines;
 mod export;
 mod focus;
 mod migrate;
+mod nudges;
 mod rows;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
@@ -12,6 +13,7 @@ pub use claims::{claim_period, find_claim, find_reward};
 pub use clock::new_id;
 pub use deadlines::DeadlineDraft;
 pub use export::{read_export, Export, MAX_EXPORT_BYTES};
+pub use nudges::{NUDGE_CHOICES, STARTUP};
 pub use rows::*;
 
 use crate::planner::{Cancel, CustomTask, HabitState, Input, Log, Override, Setup};

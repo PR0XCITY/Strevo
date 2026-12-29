@@ -463,7 +463,7 @@ fn fill_on(i: &Input, d: Day) -> Fill {
     }
 }
 
-fn value_of(i: &Input, d: Day, id: &str) -> Pour {
+pub(crate) fn value_of(i: &Input, d: Day, id: &str) -> Pour {
     match i.log(d, id) {
         Some(l) => l.value,
         None => Pour::Nothing,
@@ -602,7 +602,7 @@ fn is_recent(ends: Moment, now: Moment) -> bool {
     now < ends.plus_minutes(STALE_MINUTES)
 }
 
-fn focus_view(s: &Store, i: &Input, now: Moment) -> Result<Option<FocusView>> {
+pub(crate) fn focus_view(s: &Store, i: &Input, now: Moment) -> Result<Option<FocusView>> {
     let Some(f) = s.open_sessions()?.pop() else {
         return Ok(None);
     };
@@ -626,7 +626,7 @@ fn focus_view(s: &Store, i: &Input, now: Moment) -> Result<Option<FocusView>> {
     Ok(None)
 }
 
-fn timer_view(l: &[RewardClaim], now: Moment) -> Option<TimerView> {
+pub(crate) fn timer_view(l: &[RewardClaim], now: Moment) -> Option<TimerView> {
     for c in l.iter().rev() {
         let Some(e) = c.ends else {
             continue;
@@ -663,7 +663,7 @@ fn review_view(i: &Input, d: Day, l: &[Review]) -> ReviewView {
     }
 }
 
-fn shown_fill(i: &Input, p: &DayPlan) -> Fill {
+pub(crate) fn shown_fill(i: &Input, p: &DayPlan) -> Fill {
     let f = fill_on(i, p.date);
     if f.total > 0 {
         return f;

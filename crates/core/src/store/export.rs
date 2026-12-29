@@ -119,7 +119,13 @@ fn add_table<R: Record>(c: &Connection, m: &mut BTreeMap<String, Vec<Fields>>) -
         "SELECT * FROM \"{}\" WHERE deleted = 0 ORDER BY updated",
         R::TABLE
     );
-    m.insert(R::TABLE.into(), read_cells(c, &q, &[])?);
+    let mut l = Vec::new();
+    for f in read_cells(c, &q, &[])? {
+        if f.get("local") != Some(&Value::from(1)) {
+            l.push(f);
+        }
+    }
+    m.insert(R::TABLE.into(), l);
     Ok(())
 }
 
@@ -135,6 +141,9 @@ fn restore_table<R: Record>(
     );
     for f in m.get(R::TABLE).into_iter().flatten() {
         let r = parse_row::<R>(f)?;
+        if !r.is_shared() {
+            continue;
+        }
         let mut k: Vec<Cell> = Vec::new();
         for s in R::KEYS {
             k.push(to_cell(&f[*s]));
