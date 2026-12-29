@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use strevo_core::store::{Export, Store};
 use strevo_core::view::{build_view, View};
-use strevo_core::Day;
+use strevo_core::{Day, Moment};
 
 pub type Reply<T> = Result<T, Problem>;
 
@@ -72,7 +72,7 @@ impl Desk {
 
     pub fn view(&self, s: &Store, d: Option<Day>) -> Reply<View> {
         self.back_up_once(s);
-        self.check(build_view(s, today(), d))
+        self.check(build_view(s, today(), d, Moment::now()))
     }
 
     pub fn backups(&self) -> PathBuf {

@@ -2,7 +2,7 @@
 import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
 import type { ProfilePreview, View } from "../../src/api";
 import sample from "../fixtures/view.json";
@@ -35,6 +35,9 @@ beforeEach(function start() {
   replies = {};
   mockWindows("main");
   mockIPC(answer);
+  HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
+    this.removeAttribute("popover");
+  };
   HTMLDialogElement.prototype.showModal = function open(this: HTMLDialogElement) {
     this.open = true;
   };
@@ -44,6 +47,10 @@ afterEach(function stop() {
   cleanup();
   clearMocks();
 });
+
+function dropTimers() {
+  for (const t of view.day.tasks) t.focus = null;
+}
 
 async function openTab(name: string) {
   render(<App />);
@@ -73,7 +80,8 @@ test("ticking pours the task and can be undone", async function run() {
   expect(t.getAttribute("aria-pressed")).toBe("false");
 });
 
-test("the main button pours the next task", async function run() {
+test("the main button pours a task without a timer", async function run() {
+  dropTimers();
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: view.day.nextTask?.label }));
   expect(sent("pour_task")[0]).toEqual({
@@ -147,6 +155,7 @@ test("the add sheet saves a task with its size and day", async function run() {
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
   const d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: "Task" }));
   await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Water the plants");
   await userEvent.click(d.getByRole("button", { name: "Just this day" }));
   await userEvent.click(d.getByRole("button", { name: "10 ml, small" }));
@@ -220,4 +229,137 @@ test("window buttons work in the header, in a sheet and in setup", async functio
   const d = within(screen.getByRole("dialog"));
   await userEvent.click(d.getByRole("button", { name: "Close window" }));
   expect(sent("plugin:window|close")).toHaveLength(2);
+});
+
+function runFocus(startedAgo: number, minutes: number) {
+  const a = Date.now() - startedAgo * 60000;
+  view.focus = {
+    id: "f1",
+    date: view.day.date,
+    task: "code",
+    name: "One coding problem",
+    doneLabel: "Finished it",
+    started: a,
+    halfAt: a + minutes * 30000,
+    ends: a + minutes * 60000,
+  };
+}
+
+test("the main button asks for a length, then starts the timer", async function run() {
+  replies.start_focus = function start() {
+    runFocus(0, 50);
+    view = structuredClone(view);
+    return view;
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: view.day.nextTask?.label }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: /^45 min/ }));
+  await userEvent.click(d.getByRole("button", { name: "5 minutes more" }));
+  await userEvent.click(d.getByRole("button", { name: "Start" }));
+  expect(sent("start_focus")).toEqual([
+    { task: view.day.nextTask?.id, minutes: 50, level: null },
+  ]);
+  expect(await d.findByText("50:00")).toBeTruthy();
+  expect(d.getByRole("button", { name: "Stop, count it as half" })).toHaveProperty(
+    "disabled",
+    true,
+  );
+});
+
+test("a running focus follows the clock, not the ticks", async function run() {
+  runFocus(30, 50);
+  render(<App />);
+  const d = within(await screen.findByRole("dialog"));
+  expect(d.getByText(/^(20:00|19:59)$/)).toBeTruthy();
+  const b = d.getByRole("button", { name: "Stop, count it as half" });
+  expect(b).toHaveProperty("disabled", false);
+  const wake = Date.now() + 40 * 60000;
+  vi.spyOn(Date, "now").mockReturnValue(wake);
+  fireEvent(document, new Event("visibilitychange"));
+  expect(await d.findByText("0:00")).toBeTruthy();
+  expect(d.getByText("Time. Stop here or keep going, both count.")).toBeTruthy();
+  vi.restoreAllMocks();
+  await userEvent.click(d.getByRole("button", { name: "Stop here, count it as half" }));
+  expect(sent("end_focus")).toEqual([{ id: "f1", result: "half" }]);
+});
+
+test("a deadline shows its verdict and is saved", async function run() {
+  replies.judge_deadline = function judge() {
+    return { fit: "fits", title: "Fits", detail: "Tue 1h. Nothing gets dropped." };
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Physics");
+  await userEvent.click(d.getByRole("button", { name: "Quiz" }));
+  await userEvent.click(d.getByRole("button", { name: "4 h" }));
+  expect(await d.findByText("Fits")).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "Add deadline" }));
+  const draft = {
+    id: null,
+    kind: "Quiz",
+    name: "Physics",
+    due: view.deadlineForm.due,
+    minutes: 240,
+  };
+  expect(sent("save_deadline")).toEqual([{ date: "2030-09-03", draft }]);
+});
+
+test("a deadline is only deleted after a second press", async function run() {
+  view.day.due = [
+    {
+      id: "q1",
+      name: "Quiz, Physics",
+      when: "Due Fri 6 Sep",
+      left: "3h left",
+      logged: "1h of 4h logged",
+      short: null,
+      tone: "calm",
+      kind: "Quiz",
+      title: "Physics",
+      due: "2030-09-06",
+      minutes: 240,
+    },
+  ];
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: /^Quiz, Physics/ }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: "Delete" }));
+  expect(sent("delete_deadline")).toHaveLength(0);
+  await userEvent.click(d.getByRole("button", { name: "Yes, delete it" }));
+  expect(sent("delete_deadline")).toEqual([{ date: "2030-09-03", id: "q1" }]);
+});
+
+test("a full bottle is opened from the shelf and time is called", async function run() {
+  const b = view.shelf[0];
+  if (!b) throw new Error("no bottle");
+  b.isFull = true;
+  replies.claim_reward = function claim() {
+    const n = structuredClone(view);
+    n.shelf[0] = { ...b, isOpen: true, ends: Date.now() - 1 };
+    n.timer = { tier: "day", period: "2030-09-03", name: b.name, ends: Date.now() - 1 };
+    return n;
+  };
+  await openTab("Shelf");
+  await userEvent.click(screen.getByRole("button", { name: "Open it" }));
+  expect(sent("claim_reward")).toEqual([{ date: "2030-09-03", tier: "day" }]);
+  expect(screen.queryByRole("button", { name: "Open it" })).toBeNull();
+  await userEvent.click(await screen.findByRole("button", { name: "Got it" }));
+  expect(sent("end_reward")).toEqual([
+    { date: "2030-09-03", tier: "day", period: "2030-09-03" },
+  ]);
+});
+
+test("the look back saves one answer and shows one change", async function run() {
+  replies.save_review = function save(a) {
+    const n = structuredClone(view);
+    n.review.why = a.why as string;
+    return n;
+  };
+  await openTab("Missed");
+  await userEvent.click(screen.getByRole("button", { name: "Look back" }));
+  await userEvent.click(screen.getByRole("button", { name: "Tired" }));
+  expect(sent("save_review")).toEqual([{ date: "2030-09-03", why: "Tired" }]);
+  expect(await screen.findByText("Next week")).toBeTruthy();
 });

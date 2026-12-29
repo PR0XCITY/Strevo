@@ -1,22 +1,48 @@
 .row {
-  width: 100%;
+  position: relative;
   flex: 1;
   min-height: 54px;
   max-height: 74px;
+  border-top: 1px solid var(--line);
+}
+
+.main {
+  width: 100%;
+  height: 100%;
+  min-height: 53px;
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 4px 0;
-  border-top: 1px solid var(--line);
   text-align: left;
 }
 
-.row:hover:not(:disabled) .name {
+.main:hover:not(:disabled) .name {
   color: var(--blue-hover);
 }
 
-.row:active:not(:disabled) {
+.main:active:not(:disabled) {
   transform: scale(0.99);
+}
+
+.gap {
+  width: 26px;
+}
+
+.focus {
+  position: absolute;
+  top: 50%;
+  right: 50px;
+  width: 40px;
+  height: 40px;
+  margin-top: -20px;
+  display: grid;
+  place-items: center;
+  color: var(--text-3);
+}
+
+.focus:hover {
+  color: var(--blue);
 }
 
 .fresh {

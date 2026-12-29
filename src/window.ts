@@ -1,4 +1,4 @@
-import { getCurrentWindow } from "@tauri-apps/api/window";
+import { getCurrentWindow, UserAttentionType } from "@tauri-apps/api/window";
 
 export const isDesktop = !/Android|iPhone|iPad/.test(navigator.userAgent);
 
@@ -20,4 +20,9 @@ export function readMaximized() {
 
 export function dragWindow() {
   return getCurrentWindow().startDragging();
+}
+
+export function askForAttention() {
+  if (!isDesktop || document.hasFocus()) return;
+  void getCurrentWindow().requestUserAttention(UserAttentionType.Informational);
 }

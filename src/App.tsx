@@ -1,8 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./App.module.css";
-import { loadView, pourTask, type TaskView, type View } from "./api";
+import {
+  endFocus,
+  loadView,
+  pourTask,
+  startFocus,
+  type DayView,
+  type DueView,
+  type Level,
+  type TaskView,
+  type View,
+} from "./api";
 import { Button } from "./components/Button";
 import { Chevron } from "./components/Chevron";
+import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
 import { Missed } from "./screens/Missed";
@@ -13,6 +24,7 @@ import { Timetable } from "./screens/Timetable";
 import { Today } from "./screens/Today";
 import { Workout } from "./screens/Workout";
 import { Sheets } from "./sheets/Sheets";
+import { TimeUpSheet } from "./sheets/TimeUpSheet";
 
 const TABS = [
   { id: "today", name: "Today", Screen: Today },
@@ -37,10 +49,13 @@ export function App() {
   const [error, setError] = useState("");
   const [tab, setTab] = useState("today");
   const [sheet, setSheet] = useState<SheetName | null>(null);
+  const [edited, setEdited] = useState<DueView | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [motion, setMotion] = useState({ drops: 0, parties: 0 });
   const [isFresh, setFresh] = useState(true);
   const latest = useRef<View | null>(null);
+  const bubble = useRef<HTMLDivElement>(null);
 
   const accept = useCallback(function accept(v: View) {
     latest.current = v;
@@ -97,6 +112,7 @@ export function App() {
   useEffect(
     function hideToast() {
       if (!toast) return;
+      bubble.current?.showPopover();
       function clear() {
         setToast(null);
       }
@@ -130,8 +146,12 @@ export function App() {
 
   const day = view.day;
 
-  function say(text: string) {
-    setToast({ text, undo: null });
+  function say(text: string, undo?: () => void) {
+    function takeBack() {
+      setToast(null);
+      undo?.();
+    }
+    setToast({ text, undo: undo ? takeBack : null });
   }
 
   async function act(p: Promise<View>) {
@@ -144,22 +164,55 @@ export function App() {
     }
   }
 
-  async function pour(t: TaskView, value: TaskView["value"]) {
-    const before = day;
-    if (!(await act(pourTask(day.date, t.id, value)))) return;
+  function splash(before: DayView) {
     const now = latest.current?.day;
-    if (!now) return;
+    if (!now || now.date !== before.date) return;
     const drop = now.poured > before.poured ? 1 : 0;
     const party = now.isFull && !before.isFull ? 1 : 0;
     setMotion(function bump(m) {
       return { drops: m.drops + drop, parties: m.parties + party };
     });
+  }
+
+  async function pour(t: TaskView, value: TaskView["value"]) {
+    const before = day;
+    if (!(await act(pourTask(day.date, t.id, value)))) return;
+    splash(before);
     function undo() {
-      setToast(null);
       void act(pourTask(before.date, t.id, t.value));
     }
     const w = value === 1 ? "Poured" : value === 0.5 ? "Half" : "Taken back";
-    setToast({ text: `${w}: ${t.name}`, undo });
+    say(`${w}: ${t.name}`, undo);
+  }
+
+  function focusOn(t: TaskView) {
+    setToast(null);
+    setFocused(t.id);
+  }
+
+  function quitFocus() {
+    setFocused(null);
+  }
+
+  async function beginFocus(minutes: number, level: Level | null) {
+    if (focused && (await act(startFocus(focused, minutes, level)))) setFocused(null);
+  }
+
+  async function finishFocus(result: "full" | "half" | "left") {
+    const f = view?.focus;
+    if (!f) return;
+    const before = day;
+    if (!(await act(endFocus(f.id, result))) || result === "left") return;
+    splash(before);
+    function undo() {
+      if (f) void act(pourTask(f.date, f.task, 0));
+    }
+    say(`${result === "full" ? "Poured" : "Half"}: ${f.name}`, undo);
+  }
+
+  function editDue(d: DueView) {
+    setEdited(d);
+    setSheet("deadline");
   }
 
   function show(date: string) {
@@ -207,6 +260,9 @@ export function App() {
     open: setSheet,
     close,
     say,
+    edited,
+    editDue,
+    focusOn,
   };
 
   function renderTab(t: (typeof TABS)[number]) {
@@ -228,6 +284,12 @@ export function App() {
   function isCurrent(t: (typeof TABS)[number]) {
     return t.id === tab;
   }
+
+  function isFocused(t: TaskView) {
+    return t.id === focused;
+  }
+
+  const picked = day.tasks.find(isFocused);
 
   const Screen = TABS.find(isCurrent)?.Screen ?? Today;
 
@@ -267,8 +329,19 @@ export function App() {
         <Setup />
       )}
       {sheet && <Sheets name={sheet} />}
+      {(view.focus || picked?.focus) && (
+        <FocusLayer
+          name={picked?.name ?? ""}
+          plan={picked?.focus ?? null}
+          focus={view.focus}
+          onStart={beginFocus}
+          onQuit={quitFocus}
+          onEnd={finishFocus}
+        />
+      )}
+      {view.timer && <TimeUpSheet key={view.timer.ends} timer={view.timer} />}
       {toast && (
-        <div className={styles.toast} role="status">
+        <div ref={bubble} popover="manual" className={styles.toast} role="status">
           <span className={styles.toastText}>{toast.text}</span>
           {toast.undo && (
             <button className={styles.undo} onClick={toast.undo}>

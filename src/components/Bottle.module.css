@@ -171,6 +171,46 @@
   --gap: 4px;
 }
 
+.tiny {
+  --cap-w: 14px;
+  --cap-h: 9px;
+  --neck-w: 8px;
+  --neck-h: 2px;
+  --w: 36px;
+  --h: 52px;
+  --r: 9px;
+  --gap: 3px;
+}
+
+.focus {
+  --cap-w: 76px;
+  --cap-h: 62px;
+  --neck-w: 46px;
+  --neck-h: 16px;
+  --w: 240px;
+  --h: 270px;
+  --r: 38px;
+  --gap: 8px;
+}
+
+.focus .liquid {
+  transition: height 1s linear;
+}
+
+.text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-weight: 600;
+  font-size: 64px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tiny .cap {
+  border-radius: 2px;
+}
+
 .mini .cap {
   border-radius: 3px;
 }
@@ -220,6 +260,20 @@
 
   .today .label {
     padding-top: 30px;
+  }
+
+  .focus {
+    --cap-w: 60px;
+    --cap-h: 44px;
+    --neck-w: 36px;
+    --neck-h: 12px;
+    --w: 196px;
+    --h: 216px;
+    --r: 32px;
+  }
+
+  .text {
+    font-size: 52px;
   }
 
   .setup {

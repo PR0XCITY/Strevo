@@ -14,6 +14,8 @@
     ],
     "cost": "2 tomorrow. One a day to 31 Dec is 120.",
     "date": "2030-09-03",
+    "dropLine": null,
+    "due": [],
     "exam": null,
     "free": "Free from 11:00",
     "headline": "Good start. Keep pouring.",
@@ -25,7 +27,7 @@
     "next": "2030-09-04",
     "nextTask": {
       "id": "code",
-      "label": "Done: One coding problem"
+      "label": "Start: One coding problem"
     },
     "note": "",
     "percent": 30,
@@ -38,6 +40,7 @@
       {
         "cost": "10 parts for 12 days. It still fits, with less room, and the next course needs it.",
         "detail": "9 parts left after this, due 15 Sep",
+        "focus": null,
         "id": "course",
         "isNew": false,
         "ml": 30,
@@ -48,6 +51,39 @@
       {
         "cost": "2 tomorrow. One a day to 31 Dec is 120.",
         "detail": "Any difficulty counts",
+        "focus": {
+          "ask": "How long can you give it?",
+          "least": 5,
+          "minutes": 40,
+          "most": 180,
+          "options": [
+            {
+              "detail": "Just start",
+              "level": null,
+              "minutes": 15,
+              "name": "15 min"
+            },
+            {
+              "detail": "One sitting",
+              "level": null,
+              "minutes": 25,
+              "name": "25 min"
+            },
+            {
+              "detail": "Proper work",
+              "level": null,
+              "minutes": 45,
+              "name": "45 min"
+            },
+            {
+              "detail": "Deep work",
+              "level": null,
+              "minutes": 60,
+              "name": "60 min"
+            }
+          ],
+          "step": 5
+        },
         "id": "code",
         "isNew": false,
         "ml": 30,
@@ -58,6 +94,39 @@
       {
         "cost": "It piles up.",
         "detail": "While it is fresh",
+        "focus": {
+          "ask": "How long can you give it?",
+          "least": 5,
+          "minutes": 30,
+          "most": 180,
+          "options": [
+            {
+              "detail": "Just start",
+              "level": null,
+              "minutes": 15,
+              "name": "15 min"
+            },
+            {
+              "detail": "One sitting",
+              "level": null,
+              "minutes": 25,
+              "name": "25 min"
+            },
+            {
+              "detail": "Proper work",
+              "level": null,
+              "minutes": 45,
+              "name": "45 min"
+            },
+            {
+              "detail": "Deep work",
+              "level": null,
+              "minutes": 60,
+              "name": "60 min"
+            }
+          ],
+          "step": 5
+        },
         "id": "rev",
         "isNew": false,
         "ml": 20,
@@ -68,6 +137,7 @@
       {
         "cost": "1 Dec doesn't move. One missed session is fine, a missed week isn't.",
         "detail": "After classes",
+        "focus": null,
         "id": "wrk",
         "isNew": false,
         "ml": 20,
@@ -79,9 +149,21 @@
     "total": 100,
     "weekday": "Tue"
   },
+  "deadlineForm": {
+    "due": "2030-09-06",
+    "first": "2030-09-03",
+    "hint": "Which subject, which one?",
+    "kinds": [
+      "DA",
+      "Lab report",
+      "Project",
+      "Quiz"
+    ]
+  },
   "enjoy": [
     "Music"
   ],
+  "focus": null,
   "goals": [
     {
       "name": "Finish the course",
@@ -1230,6 +1312,34 @@
   ],
   "nextWeek": "2030-09-10",
   "previousWeek": "2030-08-27",
+  "review": {
+    "isDue": false,
+    "line": "No full days yet this week. That is information, not a verdict.",
+    "skipped": "No finished days to look back on yet.",
+    "why": null,
+    "whys": [
+      {
+        "fix": "Sleep first. Pick shorter sessions until Wednesday, but still start every day.",
+        "name": "Tired"
+      },
+      {
+        "fix": "Park one thing today. Three done beats six half done.",
+        "name": "Too much on"
+      },
+      {
+        "fix": "Set the first nudge to 5 minutes, and keep the phone app on your home screen.",
+        "name": "Forgot"
+      },
+      {
+        "fix": "Start each focus with the phone in another room. Scrolling is the reward, not the warm-up.",
+        "name": "Phone"
+      },
+      {
+        "fix": "Change nothing. Boring and steady is what works.",
+        "name": "Went fine"
+      }
+    ]
+  },
   "rewards": {
     "day": "One episode",
     "day_home": "Game night",
@@ -1239,21 +1349,30 @@
   "semester": "Autumn",
   "shelf": [
     {
+      "ends": null,
       "isFull": false,
+      "isOpen": false,
+      "isTimed": true,
       "name": "One episode",
       "percent": 30,
       "tier": "day",
       "when": "After a full day, away from home"
     },
     {
+      "ends": null,
       "isFull": false,
+      "isOpen": false,
+      "isTimed": false,
       "name": "Treat meal",
       "percent": 0,
       "tier": "week",
       "when": "0 of 5 full days this week"
     },
     {
+      "ends": null,
       "isFull": false,
+      "isOpen": false,
+      "isTimed": false,
       "name": "New headphones",
       "percent": 0,
       "tier": "month",
@@ -1261,6 +1380,8 @@
     }
   ],
   "streak": 1,
+  "streakLine": "Your streak is 1 day.",
+  "timer": null,
   "today": "2030-09-03",
   "week": [
     {

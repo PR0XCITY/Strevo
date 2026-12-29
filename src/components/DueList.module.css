@@ -1,0 +1,66 @@
+.row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.row:hover b {
+  color: var(--blue-hover);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.text span,
+.left span {
+  display: block;
+  font-size: 14px;
+}
+
+.left {
+  font-weight: 600;
+  text-align: right;
+}
+
+.calm {
+  color: var(--blue);
+}
+
+.near {
+  color: var(--orange-text);
+}
+
+.late {
+  color: var(--danger-text);
+}
+
+.muted {
+  color: var(--text-2);
+}
+
+.note {
+  padding-top: 6px;
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.more {
+  height: 36px;
+  color: var(--blue);
+  font-size: 14px;
+  font-weight: 600;
+}

@@ -59,8 +59,38 @@
 }
 
 .item .full {
-  border-color: var(--blue);
-  color: var(--blue);
+  border-color: var(--tint);
+  color: var(--tint);
+  font-variant-numeric: tabular-nums;
+}
+
+.day {
+  --tint: var(--blue);
+  --solid: var(--liquid);
+}
+
+.week {
+  --tint: var(--orange);
+  --solid: var(--orange);
+}
+
+.month {
+  --tint: var(--silver);
+  --solid: var(--silver);
+}
+
+.open {
+  height: 46px;
+  margin-top: 14px;
+  padding: 0 24px;
+  border-radius: 23px;
+  background: var(--solid);
+  color: var(--on-liquid);
+  font-weight: 700;
+}
+
+.open:hover {
+  background: color-mix(in srgb, var(--solid) 85%, white);
 }
 
 .enjoy {

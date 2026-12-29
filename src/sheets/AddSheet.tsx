@@ -1,12 +1,22 @@
 import { useState, type ChangeEvent, type SyntheticEvent } from "react";
-import { addGoal, addIdea, addTask, setEnjoy, type When } from "../api";
+import {
+  addGoal,
+  addIdea,
+  addTask,
+  saveDeadline,
+  setEnjoy,
+  type DeadlineDraft,
+  type When,
+} from "../api";
 import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
+import { DeadlineFields } from "../components/DeadlineFields";
 import { Sheet } from "../components/Sheet";
 import { useDesk } from "../desk";
 import styles from "./sheets.module.css";
 
 const KINDS: Record<string, { hint: string; save: string }> = {
+  Deadline: { hint: "", save: "Add deadline" },
   Task: { hint: "What do you want to do?", save: "Add to my plan" },
   Goal: { hint: "What are you aiming for?", save: "Add goal" },
   Reward: { hint: "What would you enjoy?", save: "Add to things I enjoy" },
@@ -26,12 +36,24 @@ const SIZES: Record<string, number> = {
   "30 ml, big": 30,
 };
 
-export function AddSheet() {
+export function AddReward() {
+  return <AddSheet first="Reward" />;
+}
+
+export function AddSheet({ first = "Deadline" }: { first?: string }) {
   const { view, act, close } = useDesk();
-  const [kind, setKind] = useState("Task");
+  const [kind, setKind] = useState(first);
   const [name, setName] = useState("");
   const [when, setWhen] = useState("Every day");
   const [size, setSize] = useState("20 ml, normal");
+  const form = view.deadlineForm;
+  const [draft, setDraft] = useState<DeadlineDraft>({
+    id: null,
+    kind: form.kinds[0] ?? "",
+    name: "",
+    due: form.due,
+    minutes: 120,
+  });
   const date = view.day.date;
 
   function type(e: ChangeEvent<HTMLInputElement>) {
@@ -39,6 +61,7 @@ export function AddSheet() {
   }
 
   function send() {
+    if (kind === "Deadline") return saveDeadline(date, { ...draft, name });
     if (kind === "Goal") return addGoal(date, name);
     if (kind === "Idea") return addIdea(date, name);
     if (kind === "Reward") return setEnjoy(date, [...view.enjoy, name]);
@@ -58,11 +81,12 @@ export function AddSheet() {
           data-first
           className={styles.name}
           aria-label="Name"
-          placeholder={KINDS[kind]?.hint}
+          placeholder={kind === "Deadline" ? form.hint : KINDS[kind]?.hint}
           maxLength={200}
           value={name}
           onChange={type}
         />
+        {kind === "Deadline" && <DeadlineFields draft={draft} onChange={setDraft} />}
         {kind === "Task" && (
           <>
             <div className={styles.group}>

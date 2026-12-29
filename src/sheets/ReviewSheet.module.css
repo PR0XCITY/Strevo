@@ -1,0 +1,33 @@
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.day span {
+  margin-top: 4px;
+  font-size: 13px;
+}
+
+.lines {
+  font-size: 18px;
+  line-height: 1.4;
+}
+
+.fix {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  animation: sheet 0.3s;
+}
+
+.fix b {
+  display: block;
+  color: var(--blue);
+}

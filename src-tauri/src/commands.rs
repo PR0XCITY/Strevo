@@ -1,11 +1,12 @@
 use crate::state::{today, Desk, Problem, Reply};
 use serde::Deserialize;
-use strevo_core::planner::{CustomTask, Pour, When};
+use strevo_core::planner::{CustomTask, Level, Pour, When};
 use strevo_core::store::{
-    new_id, GoalRow, Idea, RewardRow, Tier, WorkoutPlan, AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
+    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, Tier, WorkoutPlan, AT_HOME,
+    SETUP_DONE, WEIGHTS_OPEN,
 };
-use strevo_core::view::View;
-use strevo_core::{Clock, Day, Weekday};
+use strevo_core::view::{VerdictView, View};
+use strevo_core::{Clock, Day, Moment, Weekday};
 use tauri::State;
 
 const TASK_MINUTES: u32 = 30;
@@ -207,4 +208,79 @@ pub fn finish_setup(k: State<Desk>) -> Reply<View> {
     let s = o.store()?;
     k.check(s.set_flag(SETUP_DONE, true, false))?;
     k.view(s, None)
+}
+
+#[tauri::command]
+pub fn judge_deadline(k: State<Desk>, draft: DeadlineDraft) -> Reply<VerdictView> {
+    let mut o = k.open()?;
+    Ok(k.check(o.store()?.judge(today(), &draft))?.into())
+}
+
+#[tauri::command]
+pub fn save_deadline(k: State<Desk>, date: Day, draft: DeadlineDraft) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_deadline(today(), &draft))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn close_deadline(k: State<Desk>, date: Day, id: String, done: bool) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.close_deadline(&id, done))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn delete_deadline(k: State<Desk>, date: Day, id: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.delete_deadline(&id))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn start_focus(
+    k: State<Desk>,
+    task: String,
+    minutes: u32,
+    level: Option<Level>,
+) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.start_focus(today(), Moment::now(), &task, minutes, level))?;
+    k.view(s, None)
+}
+
+#[tauri::command]
+pub fn end_focus(k: State<Desk>, id: String, result: FocusResult) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.end_focus(today(), Moment::now(), &id, result))?;
+    k.view(s, None)
+}
+
+#[tauri::command]
+pub fn claim_reward(k: State<Desk>, date: Day, tier: Tier) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.claim_reward(today(), Moment::now(), date, tier))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn end_reward(k: State<Desk>, date: Day, tier: Tier, period: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.end_reward(tier, &period))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn save_review(k: State<Desk>, date: Day, why: String) -> Reply<View> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_review(today(), date, &why))?;
+    k.view(s, Some(date))
 }

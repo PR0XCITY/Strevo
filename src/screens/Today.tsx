@@ -1,6 +1,8 @@
-import { toggleClass, toggleHoliday, type ClassSlot, type TaskView } from "../api";
+import { claimReward, toggleClass, toggleHoliday, type ClassSlot, type TaskView } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
+import { Countdown } from "../components/Countdown";
+import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { GoalList } from "../components/GoalList";
 import { TaskRow } from "../components/TaskRow";
@@ -56,8 +58,9 @@ function College() {
 }
 
 export function Today() {
-  const { view, drops, parties, isFresh, pour } = useDesk();
+  const { view, drops, parties, isFresh, pour, act, open, focusOn } = useDesk();
   const d = view.day;
+  const b = view.shelf[0];
 
   function renderTask(t: TaskView, i: number) {
     return (
@@ -67,6 +70,7 @@ export function Today() {
         isOpen={d.isOpen}
         freshIndex={isFresh ? i : null}
         onPour={pour}
+        onFocus={focusOn}
       />
     );
   }
@@ -77,16 +81,34 @@ export function Today() {
 
   function pourNext() {
     const t = d.tasks.find(isNext);
-    if (t) pour(t, 1);
+    if (t?.focus) focusOn(t);
+    else if (t) pour(t, 1);
   }
+
+  function claim() {
+    void act(claimReward(d.date, "day"));
+  }
+
+  function lookBack() {
+    open("review");
+  }
+
+  const canClaim = b?.isFull && !b.isOpen;
+  const hasButton = d.isOpen && (d.nextTask !== null || canClaim || Boolean(b?.ends));
 
   return (
     <>
       <div className={styles.columns}>
         <div className={styles.tasks}>
           <h1>{d.headline}</h1>
+          {view.review.isDue && (
+            <button className={styles.lookBack} onClick={lookBack}>
+              Sunday. Take 2 minutes to look back at the week
+            </button>
+          )}
           {d.newLine && <div className={styles.new}>{d.newLine}</div>}
           {d.tasks.map(renderTask)}
+          {d.dropLine && <div className={styles.dropped}>{d.dropLine}</div>}
           {!d.tasks.length && (
             <div className={styles.empty}>Nothing planned. Add something with + Add.</div>
           )}
@@ -107,17 +129,24 @@ export function Today() {
               {d.nextTask.label}
             </button>
           )}
+          {!d.nextTask && canClaim && (
+            <button className={styles.next} onClick={claim}>
+              {b.isTimed ? "Start" : "Open"}: {b.name}
+            </button>
+          )}
+          {!d.nextTask && b?.ends && (
+            <div className={styles.running}>
+              <Countdown key={b.ends} ends={b.ends} />
+            </div>
+          )}
           <div className={styles.reward}>
             {d.isOpen ? d.rewardLine : "This day has not started yet."}
           </div>
-          {!(d.nextTask && d.isOpen) && <div className={styles.still} />}
+          {!hasButton && <div className={styles.still} />}
         </div>
         <div className={styles.side}>
           <College />
-          <section>
-            <h2>Still due</h2>
-            <div className={styles.muted}>Nothing hanging over you.</div>
-          </section>
+          <DueList />
           <section>
             <h2>If you leave it for tomorrow</h2>
             <div>{d.cost}</div>

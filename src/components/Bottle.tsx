@@ -13,10 +13,11 @@ const MIST = [
 ] as const;
 
 interface Props {
-  size: "today" | "setup" | "rounded" | "round" | "square" | "mini";
+  size: "today" | "setup" | "rounded" | "round" | "square" | "mini" | "tiny" | "focus";
   tint?: "glassy" | "picked" | "blue" | "orange" | "silver";
   percent: number;
   label: string;
+  text?: string;
   poured?: number;
   total?: number;
   drops?: number;
@@ -34,6 +35,7 @@ export function Bottle({
   tint = "glassy",
   percent,
   label,
+  text,
   poured,
   total,
   drops = 0,
@@ -41,7 +43,7 @@ export function Bottle({
   isLifted = false,
 }: Props) {
   const c = [styles.bottle, styles[size], styles[tint], isLifted ? styles.lifted : ""];
-  const l = [styles.liquid, percent > 0 ? "" : styles.empty];
+  const l = [styles.liquid, percent > 0 || size === "focus" ? "" : styles.empty];
   return (
     <div className={c.join(" ")} role="img" aria-label={label}>
       {parties > 0 && (
@@ -54,7 +56,7 @@ export function Bottle({
       <div className={styles.glass}>
         <div className={styles.inside}>
           <div className={l.join(" ")} style={{ height: `${percent}%` }}>
-            {size !== "mini" && (
+            {size !== "mini" && size !== "tiny" && (
               <svg className={styles.wave} viewBox="0 0 240 16" preserveAspectRatio="none">
                 <path
                   d="M0 8 Q30 -2 60 8 T120 8 T180 8 T240 8 V16 H0Z"
@@ -64,6 +66,7 @@ export function Bottle({
             )}
           </div>
           {drops > 0 && <span key={drops} className={styles.drop} />}
+          {text && <div className={styles.text}>{text}</div>}
           {total !== undefined && (
             <div className={styles.label}>
               <span

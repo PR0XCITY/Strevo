@@ -19,6 +19,24 @@ export interface ExamSlot {
   hasPaper: boolean;
 }
 
+export type Level = "easy" | "medium" | "hard";
+
+export interface FocusOption {
+  name: string;
+  detail: string;
+  minutes: number;
+  level: Level | null;
+}
+
+export interface FocusPlan {
+  ask: string;
+  minutes: number;
+  least: number;
+  most: number;
+  step: number;
+  options: FocusOption[];
+}
+
 export interface TaskView {
   id: string;
   name: string;
@@ -28,6 +46,21 @@ export interface TaskView {
   value: Pour;
   status: string;
   isNew: boolean;
+  focus: FocusPlan | null;
+}
+
+export interface DueView {
+  id: string;
+  name: string;
+  when: string;
+  left: string;
+  logged: string;
+  short: string | null;
+  tone: "calm" | "near" | "late";
+  kind: string;
+  title: string;
+  due: string;
+  minutes: number;
 }
 
 export interface DayView {
@@ -52,6 +85,8 @@ export interface DayView {
   percent: number;
   isFull: boolean;
   newLine: string | null;
+  dropLine: string | null;
+  due: DueView[];
   cost: string;
   nextTask: { id: string; label: string } | null;
   rewardLine: string;
@@ -134,6 +169,49 @@ export interface BottleView {
   when: string;
   percent: number;
   isFull: boolean;
+  isOpen: boolean;
+  isTimed: boolean;
+  ends: number | null;
+}
+
+export interface FocusView {
+  id: string;
+  date: string;
+  task: string;
+  name: string;
+  doneLabel: string;
+  started: number;
+  halfAt: number;
+  ends: number;
+}
+
+export interface TimerView {
+  tier: string;
+  period: string;
+  name: string;
+  ends: number;
+}
+
+export interface ReviewView {
+  isDue: boolean;
+  line: string;
+  skipped: string;
+  why: string | null;
+  whys: { name: string; fix: string }[];
+}
+
+export interface DeadlineDraft {
+  id: string | null;
+  kind: string;
+  name: string;
+  due: string;
+  minutes: number;
+}
+
+export interface VerdictView {
+  fit: "fits" | "moves" | "short";
+  title: string;
+  detail: string;
 }
 
 export interface RewardNames {
@@ -171,6 +249,11 @@ export interface View {
   year: YearView;
   goals: GoalView[];
   streak: number;
+  streakLine: string;
+  focus: FocusView | null;
+  timer: TimerView | null;
+  review: ReviewView;
+  deadlineForm: { kinds: string[]; hint: string; first: string; due: string };
   workout: WorkoutView | null;
   shelf: BottleView[];
   rewards: Partial<RewardNames>;
@@ -303,4 +386,40 @@ export function backUpNow() {
 
 export function readDataStatus() {
   return invoke<DataStatus>("data_status");
+}
+
+export function judgeDeadline(draft: DeadlineDraft) {
+  return invoke<VerdictView>("judge_deadline", { draft });
+}
+
+export function saveDeadline(date: string, draft: DeadlineDraft) {
+  return invoke<View>("save_deadline", { date, draft });
+}
+
+export function closeDeadline(date: string, id: string, done: boolean) {
+  return invoke<View>("close_deadline", { date, id, done });
+}
+
+export function deleteDeadline(date: string, id: string) {
+  return invoke<View>("delete_deadline", { date, id });
+}
+
+export function startFocus(task: string, minutes: number, level: Level | null) {
+  return invoke<View>("start_focus", { task, minutes, level });
+}
+
+export function endFocus(id: string, result: "full" | "half" | "left") {
+  return invoke<View>("end_focus", { id, result });
+}
+
+export function claimReward(date: string, tier: BottleView["tier"]) {
+  return invoke<View>("claim_reward", { date, tier });
+}
+
+export function endReward(date: string, tier: string, period: string) {
+  return invoke<View>("end_reward", { date, tier, period });
+}
+
+export function saveReview(date: string, why: string) {
+  return invoke<View>("save_review", { date, why });
 }

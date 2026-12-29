@@ -64,10 +64,14 @@ function renderDay(d: WeekDay) {
 }
 
 export function Missed() {
-  const { view } = useDesk();
+  const { view, open } = useDesk();
   const d = view.day;
   const l = d.tasks.filter(isStillOpen);
-  const n = view.streak;
+
+  function lookBack() {
+    open("review");
+  }
+
   return (
     <div className={split.split}>
       <div>
@@ -75,7 +79,12 @@ export function Missed() {
         <p className={split.lead}>What's still open, and what leaving it does.</p>
         {l.map(renderRow)}
         {!l.length && <div className={styles.empty}>Everything here is poured.</div>}
-        <h2 className={styles.title}>This week</h2>
+        <div className={styles.title}>
+          <h2>This week</h2>
+          <Button size="small" onClick={lookBack}>
+            Look back
+          </Button>
+        </div>
         <div className={styles.week}>{view.week.map(renderDay)}</div>
       </div>
       <div className={split.side}>
@@ -84,11 +93,7 @@ export function Missed() {
           <div>
             One dry day keeps your streak. Two in a row empties it and you start from zero.
           </div>
-          {n > 0 && (
-            <div className={split.muted}>
-              Your streak is {n} {n === 1 ? "day" : "days"}.
-            </div>
-          )}
+          {view.streakLine && <div className={split.muted}>{view.streakLine}</div>}
         </section>
         <section>
           <h2>Can't do the full thing?</h2>
