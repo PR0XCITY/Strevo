@@ -3,6 +3,8 @@ PROMPTS.md
 .claude/
 personal/
 docs/STATUS.md
+docs/design/
+/reference/
 
 node_modules/
 dist/
