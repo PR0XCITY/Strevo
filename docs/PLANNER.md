@@ -26,7 +26,12 @@ Each task has id, name, detail, ml, minutes, order, dropRank, cost, isNew. Add t
 | `wrk` exam day walk | always | 10 | 20 | 8 |
 
 **B. Every other day**, in this sequence:
-1. Series habit (`lit`), until every part is done. Next part = parts done + 1, shown as `{group}.{part}`. Golden data assumes one part finished per day. In the app use the real count, and when parts left is more than days left, say how many today needs.
+1. Series habit (`lit`), until every part is done. Next part = parts done + 1, shown as `{group}.{part}`. Golden data assumes one part finished per day. In the app use the real count, and when parts left is more than days left, today asks for parts left / days left, rounded up, never more than are left.
+   - The row names them: `3.3 and 3.4` for two, `3.3 to 4.1` for more, with "2 parts today" in the detail.
+   - A tick counts all the parts the row asked for. Did half counts half of them, rounded down.
+   - The number is saved on the log as `parts`. Progress is the sum of saved numbers, so changing the plan never changes past days, and unticking removes exactly what that log added.
+   - Logs from before `parts` existed count 1 when full and 0 when half.
+   - Days ahead assume each day is done in full.
 2. Workout for the weekday, 20 ml, 45 min, order 8. Skip if Rest.
 3. LeetCode, 30 ml, 40 min, order 3.
 4. **Exam preparation.** If the first real paper is N days away and N is at most the number of real papers: revise paper `(N - 1) mod count`, so papers are covered backwards and the first paper is revised the night before. 40 ml, 180 min on a free day, 120 on a class day, order 2. Stop.

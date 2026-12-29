@@ -60,7 +60,7 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | task_custom | id, name, ml, minutes, when, date |
 | habit_state | habit_id, done_count, paused |
 | deadline | id, name, type, start, due, minutes_needed, minutes_done, status |
-| log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode) |
+| log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode), parts (series parts this log added) |
 | focus_session | id, date, task_id, minutes, started, ends, result |
 | workout_plan | weekday, name, detail |
 | workout_log | date, name, value, km, minutes, note |

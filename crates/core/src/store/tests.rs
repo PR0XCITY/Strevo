@@ -18,6 +18,7 @@ fn sample_log(id: &str, v: Pour) -> Log {
         minutes: 40,
         day_total: 80,
         source: LogSource::User,
+        parts: 3,
     }
 }
 
@@ -333,6 +334,40 @@ fn upgrade_backs_up_first_and_keeps_logs() {
         .query_row("SELECT count(*) FROM log", params![], first_number)
         .unwrap();
     assert_eq!(n, 1);
+}
+
+#[test]
+fn logs_from_before_parts_count_one_or_none() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("strevo.db");
+    let mut c = Connection::open(&p).unwrap();
+    migrate::migrate(&mut c, None, &migrate::MIGRATIONS[..1]).unwrap();
+    c.execute_batch(
+        "INSERT INTO log VALUES ('2030-09-02', 'a', 1, 30, 0, 80, 'user', 'x', 'y', 0);
+         INSERT INTO log VALUES ('2030-09-02', 'b', 0.5, 30, 0, 80, 'user', 'x', 'y', 0);",
+    )
+    .unwrap();
+    drop(c);
+    let s = Store::open(&p).unwrap();
+    assert_eq!(
+        s.find::<Log>(&["2030-09-02", "a"]).unwrap().unwrap().parts,
+        1
+    );
+    assert_eq!(
+        s.find::<Log>(&["2030-09-02", "b"]).unwrap().unwrap().parts,
+        0
+    );
+    assert!(migrate::backup_path(&p, 1).exists());
+}
+
+#[test]
+fn saved_rows_without_parts_can_still_be_read() {
+    for (v, n) in [(Pour::Full, 1), (Pour::Half, 0)] {
+        let mut j = serde_json::to_value(sample_log("a", v)).unwrap();
+        j.as_object_mut().unwrap().remove("parts");
+        let l: Log = serde_json::from_value(j).unwrap();
+        assert_eq!(l.parts, n);
+    }
 }
 
 #[test]

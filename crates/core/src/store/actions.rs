@@ -113,6 +113,11 @@ impl Store {
             minutes: if x.is_deadline { x.minutes } else { 0 },
             day_total: n,
             source: LogSource::User,
+            parts: match v {
+                Pour::Full => x.parts,
+                Pour::Half => x.parts / 2,
+                Pour::Nothing => 0,
+            },
         };
         let t = self.c.transaction()?;
         write(&t, &self.device, &r, false)?;

@@ -3,6 +3,7 @@ use crate::{Day, Error, Result, Weekday};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 
+const MAX_PARTS: u32 = 10_000;
 const MAX_NAME: usize = 200;
 const MAX_MINUTES: u32 = 60_000;
 const MAX_ML: u32 = 100;
@@ -291,6 +292,9 @@ impl Record for Log {
     const KEYS: &'static [&'static str] = &["date", "task_id"];
 
     fn check(&self) -> Result<()> {
+        if self.parts > MAX_PARTS {
+            return Err(Error::Invalid("That is too many parts.".into()));
+        }
         check_amounts(self.ml, self.minutes)
     }
 }

@@ -174,6 +174,7 @@ pub enum LogSource {
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(from = "SavedLog")]
 pub struct Log {
     pub date: Day,
     pub task_id: String,
@@ -182,6 +183,34 @@ pub struct Log {
     pub minutes: u32,
     pub day_total: u32,
     pub source: LogSource,
+    pub parts: u32,
+}
+
+#[derive(Deserialize)]
+struct SavedLog {
+    date: Day,
+    task_id: String,
+    value: Pour,
+    ml: u32,
+    minutes: u32,
+    day_total: u32,
+    source: LogSource,
+    parts: Option<u32>,
+}
+
+impl From<SavedLog> for Log {
+    fn from(l: SavedLog) -> Log {
+        Log {
+            date: l.date,
+            task_id: l.task_id,
+            value: l.value,
+            ml: l.ml,
+            minutes: l.minutes,
+            day_total: l.day_total,
+            source: l.source,
+            parts: l.parts.unwrap_or(u32::from(l.value == Pour::Full)),
+        }
+    }
 }
 
 impl Input {
@@ -245,22 +274,42 @@ impl Input {
         q.minutes_needed.saturating_sub(n / 2)
     }
 
-    pub fn parts_done_before(&self, id: &str, first: (u32, Day), d: Day) -> u32 {
+    pub fn parts_done_before(&self, id: &str, first: (u32, Day), end: (u32, Day), d: Day) -> u32 {
         let (mut n, mut e) = first;
+        let (total, due) = end;
         if let Some(h) = self.habits.get(id) {
             if let Some(a) = h.as_of {
                 (n, e) = (h.done_count, a);
             }
         }
-        let s = e.plus(1);
-        let t = self.today.max(s);
-        for (_, l) in self.logs.range(s..d.min(t).max(s)) {
-            for x in l {
-                if x.task_id == id && x.value == Pour::Full {
-                    n += 1;
-                }
-            }
+        let mut x = d;
+        while x <= e && n > 0 {
+            n = n.saturating_sub(self.parts_logged(x, id));
+            x = x.plus(1);
         }
-        n + d.days_since(t).max(0) as u32
+        x = e.plus(1);
+        while x < d && n < total {
+            n += match self.log(x, id) {
+                Some(l) if x < self.today || l.value == Pour::Full => l.parts,
+                None if x < self.today => 0,
+                _ => parts_asked(total - n, due, x),
+            };
+            x = x.plus(1);
+        }
+        n
+    }
+
+    pub fn parts_logged(&self, d: Day, id: &str) -> u32 {
+        match self.log(d, id) {
+            Some(l) => l.parts,
+            None => 0,
+        }
+    }
+}
+
+pub(super) fn parts_asked(left: u32, due: Day, d: Day) -> u32 {
+    match u32::try_from(due.days_since(d) + 1) {
+        Ok(n) if n > 0 => left.div_ceil(n),
+        _ => left.min(1),
     }
 }

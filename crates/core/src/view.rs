@@ -613,6 +613,7 @@ fn habit_goal(p: &Profile, i: &Input, id: &str, d: Day) -> Option<String> {
             per_group,
             done_at_import,
             done_as_of,
+            due,
             ..
         } = h
         else {
@@ -620,8 +621,8 @@ fn habit_goal(p: &Profile, i: &Input, id: &str, d: Day) -> Option<String> {
         };
         if k == id {
             let n = groups * per_group;
-            let mut x = i.parts_done_before(id, (*done_at_import, *done_as_of), d);
-            x += u32::from(value_of(i, d, id) == Pour::Full);
+            let x = i.parts_done_before(id, (*done_at_import, *done_as_of), (n, *due), d)
+                + i.parts_logged(d, id);
             return Some(format!("{} of {n}", x.min(n)));
         }
     }

@@ -28,6 +28,7 @@ pub struct Task {
     pub detail: String,
     pub ml: u32,
     pub minutes: u32,
+    pub parts: u32,
     pub order: u8,
     pub drop_rank: u8,
     pub cost: String,

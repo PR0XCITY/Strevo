@@ -265,3 +265,66 @@ fn the_year_strip_counts_down_before_it_starts() {
     let v = build_view(&s, day("2030-01-01"), None).unwrap();
     assert_eq!(v.year.title, "2030, day 1 of 365");
 }
+
+fn pour_course(s: &mut Store, d: &str, v: Pour) -> View {
+    s.pour(day(d), day(d), "course", v).unwrap();
+    build_view(s, day(d), None).unwrap()
+}
+
+#[test]
+fn behind_by_one_asks_for_two_and_counts_two() {
+    let mut s = sample_store();
+    let v = build_view(&s, day("2030-09-07"), None).unwrap();
+    assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
+    assert_eq!(v.day.tasks[0].detail, "2 parts today to finish by 15 Sep");
+    let v = pour_course(&mut s, "2030-09-07", Pour::Full);
+    assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
+    assert_eq!(v.goals[0].value, "4 of 12");
+    let v = build_view(&s, day("2030-09-08"), None).unwrap();
+    assert_eq!(v.day.tasks[0].name, "Online course 2.1");
+}
+
+#[test]
+fn half_a_pour_counts_half_the_parts() {
+    let mut s = sample_store();
+    let v = pour_course(&mut s, "2030-09-07", Pour::Half);
+    assert_eq!(v.goals[0].value, "3 of 12");
+    let mut s = sample_store();
+    let v = pour_course(&mut s, "2030-09-03", Pour::Half);
+    assert_eq!(v.goals[0].value, "2 of 12");
+}
+
+#[test]
+fn unticking_removes_the_parts_it_added() {
+    let mut s = sample_store();
+    pour_course(&mut s, "2030-09-07", Pour::Full);
+    let v = pour_course(&mut s, "2030-09-07", Pour::Nothing);
+    assert_eq!(v.goals[0].value, "2 of 12");
+    assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
+}
+
+#[test]
+fn the_last_day_asks_for_all_that_is_left() {
+    let mut s = sample_store();
+    let v = build_view(&s, day("2030-09-15"), None).unwrap();
+    assert_eq!(v.day.tasks[0].name, "Online course 1.3 to 3.4");
+    let v = pour_course(&mut s, "2030-09-15", Pour::Full);
+    assert_eq!(v.goals[0].value, "12 of 12");
+}
+
+#[test]
+fn changing_the_plan_keeps_past_days() {
+    let mut s = sample_store();
+    pour_course(&mut s, "2030-09-07", Pour::Full);
+    let f = String::from_utf8(sample_file()).unwrap();
+    let f = f.replace("\"due\": \"2030-09-15\"", "\"due\": \"2030-10-30\"");
+    let t = day("2030-09-08");
+    let p = BTreeMap::from([("course".to_string(), 4)]);
+    s.import_profile(f.as_bytes(), &p, t).unwrap();
+    let v = build_view(&s, t, Some(day("2030-09-07"))).unwrap();
+    assert_eq!(v.day.tasks[0].name, "Online course 1.3 and 1.4");
+    assert_eq!(v.goals[0].value, "4 of 12");
+    let v = build_view(&s, t, None).unwrap();
+    assert_eq!(v.day.tasks[0].name, "Online course 2.1");
+    assert_eq!(s.all::<Log>().unwrap()[0].parts, 2);
+}

@@ -1,5 +1,6 @@
+use super::input::parts_asked;
 use super::words::{count_of, lower_first};
-use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Task, When};
+use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Pour, Task, When};
 use crate::profile::{Class, Exam, Habit, LabExam, OffKind, Paper, Profile, ShortVersion};
 use crate::{Day, Weekday};
 
@@ -465,25 +466,48 @@ fn series_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
         return None;
     };
     let n = groups * per_group;
-    let k = i.parts_done_before(id, (*done_at_import, *done_as_of), d);
+    let k = i.parts_done_before(id, (*done_at_import, *done_as_of), (n, *due), d);
     if k >= n || i.is_paused(id) {
         return None;
     }
-    let g = (k / per_group + 1).to_string();
-    let q = (k % per_group + 1).to_string();
+    let m = match i.log(d, id) {
+        Some(l) if l.value == Pour::Full => l.parts.clamp(1, n - k),
+        _ => parts_asked(n - k, *due, d),
+    };
     Some(Task {
         id: id.clone(),
-        name: name.replace("{group}", &g).replace("{part}", &q),
-        detail: series_detail(i64::from(n - k), *due, d),
+        name: series_name(name, k, m, *per_group),
+        detail: series_detail(i64::from(n - k), m, *due, d),
         ml: *ml,
         minutes: *minutes,
+        parts: m,
         order: *order,
         cost: series_cost(i64::from(n - k), *due, d, why.as_deref()),
         ..Task::default()
     })
 }
 
-fn series_detail(parts: i64, due: Day, d: Day) -> String {
+fn series_name(name: &str, done: u32, count: u32, per_group: u32) -> String {
+    let a = part_name(name, done, per_group);
+    if count < 2 {
+        return a;
+    }
+    let b = part_name(name, done + count - 1, per_group);
+    let (Some(s), Some(e)) = (name.find('{'), name.rfind('}')) else {
+        return a;
+    };
+    let w = if count == 2 { "and" } else { "to" };
+    let t = &name[e + 1..];
+    format!("{} {w} {}", &a[..a.len() - t.len()], &b[s..])
+}
+
+fn part_name(name: &str, done: u32, per_group: u32) -> String {
+    let g = (done / per_group + 1).to_string();
+    let q = (done % per_group + 1).to_string();
+    name.replace("{group}", &g).replace("{part}", &q)
+}
+
+fn series_detail(parts: i64, asked: u32, due: Day, d: Day) -> String {
     let days = due.days_since(d) + 1;
     if days < 1 {
         return format!(
@@ -492,9 +516,8 @@ fn series_detail(parts: i64, due: Day, d: Day) -> String {
             count_of(parts, "part")
         );
     }
-    if parts > days {
-        let n = (parts + days - 1) / days;
-        return format!("{n} parts today to finish by {}", due.short_label());
+    if asked > 1 {
+        return format!("{asked} parts today to finish by {}", due.short_label());
     }
     match (parts, days) {
         (1, 1) => "The last one. Due tonight.".into(),

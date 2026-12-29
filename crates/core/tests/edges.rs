@@ -49,6 +49,7 @@ fn add_log(i: &mut Input, d: Day, id: &str, v: Pour, ml: u32, minutes: u32, tota
         minutes,
         day_total: total,
         source: LogSource::User,
+        parts: 0,
     });
 }
 
@@ -186,9 +187,11 @@ fn series_uses_the_real_count_and_says_when_it_is_behind() {
     i.habits.insert("course".into(), h);
     add_log(&mut i, day("2030-09-08"), "course", Pour::Full, 30, 60, 100);
     add_log(&mut i, day("2030-09-09"), "course", Pour::Half, 30, 60, 100);
+    i.logs.get_mut(&day("2030-09-08")).unwrap()[0].parts = 2;
+    i.logs.get_mut(&day("2030-09-09")).unwrap()[0].parts = 1;
     let p = plan_day(&i, i.today);
     let t = find_task(&p, "course");
-    assert_eq!(t.name, "Online course 1.4");
+    assert_eq!(t.name, "Online course 2.2 and 2.3");
     assert_eq!(t.detail, "2 parts today to finish by 15 Sep");
     i.habits.get_mut("course").unwrap().paused = true;
     assert!(!task_ids(&plan_day(&i, i.today)).contains(&"course"));
