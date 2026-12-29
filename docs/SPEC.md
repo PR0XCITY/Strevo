@@ -1,0 +1,81 @@
+# Strevo product spec
+
+## Why it exists
+The user forgets things and pushes them to tomorrow. Strevo shows a short list for today, says what leaving it costs, and makes the reward wait for the work. It must feel calm, quick and never like punishment.
+
+## Principles
+- Today first. The next thing to do is one button.
+- Honest, short sentences. No guilt, no exclamation marks, no emoji.
+- The app plans, the user decides. It never hides or deletes something without saying so.
+- No clock times on tasks. Class times are shown, because classes have times.
+- Works offline, always.
+
+## Two versions, one app
+With a profile imported it knows classes, holidays, exams and personal habits. Without one it is the public version: setup asks what the user enjoys, what they get, which habits they want and which days are busy. The code has no special build for the owner.
+
+## Features
+**Setup.** What do you enjoy, what do you get for it, then either habits and week (public) or a check of the imported timetable. Everything is editable later.
+
+**Today.** Headline, task list, bottle, next button, classes or kind of day, Still due, cost of leaving the next thing, 365 day strip, goals. Exam days show the paper and a "No paper for this one" button.
+
+**Timetable.** Week view with each class. Tap a class to cancel it, Holiday to clear a day, "This day runs as" to follow another weekday, on any date. New tasks fill freed time and are tagged New. Semester view shows classes, papers and lab exams.
+
+**+ Add.** Deadline, Task, Goal, Reward, Idea.
+
+**Deadlines.** See PLANNER.md. One reminder a day until done.
+
+**Focus.** The user picks the length. LeetCode: Easy 20, Medium 40, Hard 60. Others: 15, 25, 45, 60. Adjustable by 5 minutes, 5 to 180. The last level is remembered. The bottle fills with time. "Stop, count it as half" unlocks at half the chosen time, "Solved it" or "Finished it" is always there. Leaving early changes nothing.
+
+**Shelf.** Three bottles: after a full day, after 5 full days in a week, after 20 full days in a month. The day reward can differ at home. A full bottle can be opened once. A reward with minutes starts a countdown and says when time is up.
+
+**Workout.** Seven day plan, log with one tap. Weights stay locked until the user unlocks them, after a confirm that says the doctor should have cleared it. Nothing else, Claude included, can unlock them.
+
+**Missed.** What is open today and what leaving it does. Did half and Did it. Never miss twice. The week in small bottles.
+
+**Sunday look back.** Full days, the most skipped thing, one question (what got in the way), one change for next week.
+
+**Parked.** New ideas wait here until a date the user sets, so they do not eat the current plan.
+
+**Inbox.** Finds from Claude or Duet. Nothing enters the plan until the user adds it. See CONNECTIONS.md.
+
+**Start-up (Windows).** Starts with Windows in the tray with no window. First nudge 5, 10 or 15 minutes after login: "Hi {name}, we have work to do", the first task already picked, Start and In 30 min. If ignored, once more in the evening after the last class, then silent. Waits while something is full screen. No nudge after a full day. Pause until tomorrow in the tray menu.
+
+**Phone.** Same data, own database, works alone. Syncs when both are on the same network. See SYNC.md.
+
+**Your data.** Export to one JSON file, import it, automatic daily backup of the database keeping the last 7, delete everything.
+
+## Out of scope
+Attendance, college portal login, calendar sync, social features, accounts, cloud, AI calls from the app, a Focus mode that blocks other apps.
+
+## Data model (SQLite)
+All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock text), `device`, `deleted`.
+
+| table | key columns |
+|---|---|
+| meta | key, value (schema version, device id, clock) |
+| profile_doc | id, json, imported_at |
+| day_override | date, runs_as (`off`, mon to fri) or kind (busy, free, light) |
+| class_cancel | date, start, course |
+| paper_override | date, has_paper |
+| task_custom | id, name, ml, minutes, when, date |
+| habit_state | habit_id, done_count, paused |
+| deadline | id, name, type, start, due, minutes_needed, minutes_done, status |
+| log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode) |
+| focus_session | id, date, task_id, minutes, started, ends, result |
+| workout_plan | weekday, name, detail |
+| workout_log | date, name, value, km, minutes, note |
+| reward | tier (day, day_home, week, month), name, timer_minutes |
+| reward_claim | tier, period, claimed_at |
+| goal | id, name, value, track, due |
+| idea | id, name, detail, parked_at |
+| find | id, kind, title, detail, source, link, due, hours, state (new, added, hidden) |
+| proposal | id, kind, json, state (open, accepted, rejected) |
+| review | week, why |
+| setting | key, value |
+| change | seq, hlc, device, table_name, row_id, json |
+| peer | device_id, name, key_ref, last_seen_hlc |
+
+Primary keys: `log` is (date, task_id), `reward_claim` is (tier, period), day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
+
+## Profile file
+`personal/seed.json` is the shape. Validate it fully before writing anything: known schema number, real dates, times in order, unique ids, text lengths, file under 1 MB. A bad file changes nothing and names the first problem. On import, ask how many parts of a series are already done, starting from the value in the file. Importing again replaces the profile, never the logs.

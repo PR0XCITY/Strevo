@@ -1,0 +1,5 @@
+#!/bin/sh
+if grep -qiE 'co-authored-by|generated with|noreply@anthropic' "$1"; then
+  echo "Commit message carries tool attribution. Remove it."
+  exit 1
+fi

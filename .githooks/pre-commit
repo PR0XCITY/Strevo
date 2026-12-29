@@ -1,0 +1,13 @@
+#!/bin/sh
+b=$(git diff --cached --name-only | grep -E '^(CLAUDE\.md|PROMPTS\.md|personal/|\.claude/|docs/STATUS\.md)|\.(jks|keystore|db)$')
+if [ -n "$b" ]; then
+  echo "These files must stay private:"
+  echo "$b"
+  exit 1
+fi
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --staged --redact --no-banner || exit 1
+else
+  echo "gitleaks is missing, install it before committing"
+  exit 1
+fi
