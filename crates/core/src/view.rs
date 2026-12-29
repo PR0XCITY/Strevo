@@ -303,6 +303,7 @@ pub struct VerdictView {
     pub fit: Fit,
     pub title: &'static str,
     pub detail: String,
+    pub already: Option<String>,
 }
 
 impl From<Verdict> for VerdictView {
@@ -311,6 +312,7 @@ impl From<Verdict> for VerdictView {
             title: v.fit.title(),
             fit: v.fit,
             detail: v.detail,
+            already: v.already,
         }
     }
 }

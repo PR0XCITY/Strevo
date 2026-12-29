@@ -8,7 +8,7 @@ const STEP: u32 = 15;
 const SMALLEST_SHARE: u32 = 30;
 const DROP_RANKS: [u8; 4] = [1, 2, 3, 4];
 const LISTED_DAYS: usize = 5;
-const LISTED_DROPS: usize = 3;
+const LISTED_NAMES: usize = 3;
 
 #[derive(Default)]
 pub struct Allocation {
@@ -40,6 +40,7 @@ impl Fit {
 pub struct Verdict {
     pub fit: Fit,
     pub detail: String,
+    pub already: Option<String>,
 }
 
 impl Allocation {
@@ -61,6 +62,14 @@ impl Allocation {
             }
         }
         false
+    }
+
+    fn short_for(&self, id: &str) -> u32 {
+        self.short.get(id).copied().unwrap_or(0)
+    }
+
+    fn total_short(&self) -> u32 {
+        self.short.values().sum()
     }
 
     fn minutes_for(&self, d: Day, id: &str) -> u32 {
@@ -285,40 +294,70 @@ pub fn judge_deadline(i: &Input, q: &Deadline) -> Verdict {
     let mut l = o.clone();
     l.push(q.clone());
     let n = allocate(i, &l, &mut b);
-    let s = n.short.values().sum();
-    if s > 0 {
-        return Verdict {
-            fit: Fit::Short,
-            detail: format!(
-                "You are {} short even after clearing the extras. Start with the hardest part today, or cut the scope.",
-                hours_and_minutes(s)
-            ),
-        };
-    }
-    let p = list_days(&n, &q.id);
-    if p.is_empty() {
-        return Verdict {
-            fit: Fit::Fits,
-            detail: "Every hour of it is already logged.".into(),
-        };
-    }
-    let o = list_new_drops(&a, &n);
-    if o.is_empty() {
-        return Verdict {
-            fit: Fit::Fits,
-            detail: format!("{p}. Nothing gets dropped."),
-        };
-    }
-    let s = o[..o.len().min(LISTED_DROPS)].join(", ");
-    let e = if o.len() > LISTED_DROPS {
-        format!(" and {} more", o.len() - LISTED_DROPS)
+    let s = n.total_short().saturating_sub(a.total_short());
+    let (fit, detail) = if s > 0 {
+        (Fit::Short, shortage_text(&o, &a, &n, &q.id, s))
     } else {
-        String::new()
+        describe_room(&a, &n, &q.id)
     };
     Verdict {
-        fit: Fit::Moves,
-        detail: format!("{p}. Makes room by dropping {s}{e}."),
+        fit,
+        detail,
+        already: already_short_text(&o, &a),
     }
+}
+
+fn shortage_text(o: &[Deadline], old: &Allocation, new: &Allocation, id: &str, m: u32) -> String {
+    let h = hours_and_minutes(m);
+    let mut l = Vec::new();
+    for x in o {
+        if new.short_for(&x.id) > old.short_for(&x.id) {
+            l.push(x.name.clone());
+        }
+    }
+    if new.short_for(id) > 0 || l.is_empty() {
+        return format!(
+            "You are {h} short even after clearing the extras. Start with the hardest part today, or cut the scope."
+        );
+    }
+    let n = l.len();
+    let e = if n > 1 { " in total" } else { "" };
+    format!("This leaves {} {h} short{e}.", join_some(&l, " and "))
+}
+
+fn already_short_text(o: &[Deadline], a: &Allocation) -> Option<String> {
+    let mut l = Vec::new();
+    for x in o {
+        let m = a.short_for(&x.id);
+        if m > 0 {
+            l.push(format!("{}, {}", x.name, hours_and_minutes(m)));
+        }
+    }
+    if l.is_empty() {
+        return None;
+    }
+    Some(format!("Already short: {}.", join_some(&l, "; ")))
+}
+
+fn describe_room(old: &Allocation, new: &Allocation, id: &str) -> (Fit, String) {
+    let p = list_days(new, id);
+    if p.is_empty() {
+        return (Fit::Fits, "Every hour of it is already logged.".into());
+    }
+    let o = list_new_drops(old, new);
+    if o.is_empty() {
+        return (Fit::Fits, format!("{p}. Nothing gets dropped."));
+    }
+    let s = join_some(&o, ", ");
+    (Fit::Moves, format!("{p}. Makes room by dropping {s}."))
+}
+
+fn join_some(l: &[String], sep: &str) -> String {
+    let s = l[..l.len().min(LISTED_NAMES)].join(sep);
+    if l.len() > LISTED_NAMES {
+        return format!("{s} and {} more", l.len() - LISTED_NAMES);
+    }
+    s
 }
 
 fn list_days(a: &Allocation, id: &str) -> String {

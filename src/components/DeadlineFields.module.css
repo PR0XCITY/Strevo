@@ -40,6 +40,13 @@
   font-size: 14px;
 }
 
+.already {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
 .fits {
   color: var(--blue);
 }

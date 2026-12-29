@@ -286,7 +286,12 @@ test("a running focus follows the clock, not the ticks", async function run() {
 
 test("a deadline shows its verdict and is saved", async function run() {
   replies.judge_deadline = function judge() {
-    return { fit: "fits", title: "Fits", detail: "Tue 1h. Nothing gets dropped." };
+    return {
+      fit: "fits",
+      title: "Fits",
+      detail: "Tue 1h. Nothing gets dropped.",
+      already: "Already short: Lab report, Optics, 4h.",
+    };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
@@ -295,6 +300,7 @@ test("a deadline shows its verdict and is saved", async function run() {
   await userEvent.click(d.getByRole("button", { name: "Quiz" }));
   await userEvent.click(d.getByRole("button", { name: "4 h" }));
   expect(await d.findByText("Fits")).toBeTruthy();
+  expect(d.getByText("Already short: Lab report, Optics, 4h.")).toBeTruthy();
   await userEvent.click(d.getByRole("button", { name: "Add deadline" }));
   const draft = {
     id: null,

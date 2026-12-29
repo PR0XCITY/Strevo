@@ -29,7 +29,7 @@ export function DeadlineFields({ draft, onChange }: Props) {
         if (!isOld) setVerdict(v);
       }
       function fail(e: unknown) {
-        show({ fit: "short", title: "Not yet", detail: errorText(e) });
+        show({ fit: "short", title: "Not yet", detail: errorText(e), already: null });
       }
       function ask() {
         judgeDeadline(draft).then(show, fail);
@@ -84,6 +84,7 @@ export function DeadlineFields({ draft, onChange }: Props) {
       <div className={styles.verdict} role="status">
         <b className={verdict ? styles[verdict.fit] : ""}>{verdict?.title}</b>
         <span>{verdict?.detail}</span>
+        {verdict?.already && <p className={styles.already}>{verdict.already}</p>}
       </div>
     </>
   );

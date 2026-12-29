@@ -75,9 +75,11 @@ Tasks with dropRank 0 are never dropped. Later deadlines see what earlier ones a
 A deadline's daily task has order 1, ml = minutes / 30 rounded, times 10, between 10 and 40.
 
 **Verdict** for a new deadline, computed with the existing ones:
-- shortfall above 0: `Doesn't fit`, say how much is short.
+- Allocate without it and with it. Added shortage = total short after minus total short before, never below 0. When editing, "without it" leaves out the deadline being edited.
+- added shortage above 0: `Doesn't fit`, say only that amount. If the new one gets all its time and an older one loses some, name the older one: `This leaves DA, Physics 1h short.`
 - any task dropped that was not already dropped: `Fits, if something moves`, list up to 3 drops.
 - else `Fits`, list minutes per day.
+- Deadlines that were short before get one separate line under the verdict, `Already short: Lab report, Maths, 4h.` It never changes the verdict. Still due shows each deadline's own full shortage.
 
 It never blocks. The user can add it anyway. Unfinished minutes roll forward because the plan is computed again from what is left. A tick or a focus logs that day's share, half logs half of it. Editing judges the deadline without its old self. The deadline stays in Still due every day until its hours are logged or it is marked done.
 

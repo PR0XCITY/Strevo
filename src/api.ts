@@ -212,6 +212,7 @@ export interface VerdictView {
   fit: "fits" | "moves" | "short";
   title: string;
   detail: string;
+  already: string | null;
 }
 
 export interface RewardNames {

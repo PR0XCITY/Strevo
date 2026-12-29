@@ -299,3 +299,51 @@ fn a_year_is_fast() {
     assert_eq!(plan_days(&i, i.today, i.today.plus(364)).len(), 365);
     assert!(t.elapsed().as_millis() < 100);
 }
+
+#[test]
+fn an_old_shortage_does_not_change_the_verdict() {
+    let mut i = week_input("2030-09-03");
+    i.deadlines
+        .push(deadline("old", day("2030-08-30"), day("2030-09-01"), 4));
+    let v = judge_deadline(&i, &deadline("new", i.today, day("2030-09-06"), 2));
+    assert_eq!(v.fit, Fit::Fits);
+    assert_eq!(v.detail, "Wed 1h, Thu 1h. Nothing gets dropped.");
+    assert_eq!(v.already.unwrap(), "Already short: Deadline old, 1h.");
+    assert_eq!(list_due(&i, i.today)[0].short.as_deref(), Some("1h over"));
+}
+
+#[test]
+fn an_older_deadline_pushed_short_is_named() {
+    let mut i = week_input("2030-09-03");
+    i.deadlines
+        .push(deadline("old", i.today, day("2030-09-05"), 5));
+    let v = judge_deadline(&i, &deadline("new", i.today, day("2030-09-04"), 2));
+    assert_eq!(v.fit, Fit::Short);
+    assert_eq!(v.detail, "This leaves Deadline old 1h short.");
+    assert_eq!(v.already, None);
+}
+
+#[test]
+fn a_new_deadline_short_by_itself_shows_only_its_own_amount() {
+    let mut i = week_input("2030-09-03");
+    i.deadlines
+        .push(deadline("old", day("2030-08-30"), day("2030-09-01"), 4));
+    let v = judge_deadline(&i, &deadline("new", i.today, day("2030-09-05"), 6));
+    assert_eq!(v.fit, Fit::Short);
+    assert_eq!(v.detail, "You are 3h short even after clearing the extras. Start with the hardest part today, or cut the scope.");
+    assert_eq!(v.already.unwrap(), "Already short: Deadline old, 1h.");
+}
+
+#[test]
+fn an_edit_is_compared_with_the_plan_without_it() {
+    let mut i = week_input("2030-09-03");
+    i.deadlines
+        .push(deadline("old", i.today, day("2030-09-04"), 9));
+    let v = judge_deadline(&i, &deadline("old", i.today, day("2030-09-04"), 1));
+    assert_eq!(v.fit, Fit::Fits);
+    assert_eq!(v.already, None);
+    let v = judge_deadline(&i, &deadline("old", i.today, day("2030-09-04"), 5));
+    assert_eq!(v.fit, Fit::Short);
+    assert_eq!(v.detail, "You are 2h short even after clearing the extras. Start with the hardest part today, or cut the scope.");
+    assert_eq!(v.already, None);
+}
