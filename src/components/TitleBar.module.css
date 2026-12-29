@@ -1,0 +1,39 @@
+.bar {
+  position: relative;
+  flex: none;
+  min-height: var(--bar);
+}
+
+.buttons {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: flex;
+  height: var(--bar);
+}
+
+.button {
+  width: 46px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+  color: var(--text-2);
+}
+
+.button:hover {
+  background: rgb(255 255 255 / 0.08);
+}
+
+.button:active:not(:disabled) {
+  transform: none;
+}
+
+.button:focus-visible {
+  outline-offset: -3px;
+}
+
+.close:hover {
+  background: var(--close);
+  color: #fff;
+}

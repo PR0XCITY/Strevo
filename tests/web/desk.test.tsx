@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { clearMocks, mockIPC } from "@tauri-apps/api/mocks";
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test } from "vitest";
 import { App } from "../../src/App";
@@ -15,6 +15,7 @@ let replies: Record<string, (a: Args) => unknown>;
 
 function answer(c: string, a: unknown) {
   calls.push([c, (a ?? {}) as Args]);
+  if (c.startsWith("plugin:window")) return false;
   const f = replies[c];
   return f ? f((a ?? {}) as Args) : view;
 }
@@ -32,6 +33,7 @@ beforeEach(function start() {
   view = structuredClone(sample) as View;
   calls = [];
   replies = {};
+  mockWindows("main");
   mockIPC(answer);
   HTMLDialogElement.prototype.showModal = function open(this: HTMLDialogElement) {
     this.open = true;
@@ -189,4 +191,33 @@ test("setup picks rewards, asks about parts and imports the file", async functio
   expect(sent("set_enjoy")[0]?.items).toEqual(["Music"]);
   expect(sent("set_rewards")[0]?.rewards).toMatchObject({ day: "One album, no skipping" });
   expect(sent("import_file")[0]).toEqual({ date: null, parts: { course: 3 } });
+});
+
+test("the header drags the window but its buttons do not", async function run() {
+  render(<App />);
+  const t = await screen.findByRole("button", { name: "Timetable" });
+  fireEvent.mouseDown(t, { detail: 1 });
+  expect(sent("plugin:window|start_dragging")).toHaveLength(0);
+  fireEvent.mouseDown(screen.getByText("Strevo"), { detail: 1 });
+  expect(sent("plugin:window|start_dragging")).toHaveLength(1);
+  fireEvent.mouseDown(screen.getByText("Strevo"), { detail: 2 });
+  expect(sent("plugin:window|toggle_maximize")).toHaveLength(1);
+});
+
+test("window buttons work in the header, in a sheet and in setup", async function run() {
+  view.isReady = false;
+  const r = render(<App />);
+  await screen.findByText("Step 1 of 3");
+  await userEvent.click(await screen.findByRole("button", { name: "Close window" }));
+  expect(sent("plugin:window|close")).toHaveLength(1);
+  r.unmount();
+  view.isReady = true;
+  render(<App />);
+  await screen.findByRole("button", { name: "Settings" });
+  await userEvent.click(await screen.findByRole("button", { name: "Minimize window" }));
+  expect(sent("plugin:window|minimize")).toHaveLength(1);
+  await userEvent.click(screen.getByRole("button", { name: "Settings" }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: "Close window" }));
+  expect(sent("plugin:window|close")).toHaveLength(2);
 });

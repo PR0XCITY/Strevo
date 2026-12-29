@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 import { Button } from "./Button";
 import styles from "./Sheet.module.css";
+import { WindowButtons } from "./WindowButtons";
 
 function readFocus() {
   return document.activeElement;
@@ -41,19 +49,22 @@ export function Sheet({ title, closeLabel = "Close", width = 540, onClose, child
     <dialog
       ref={r}
       tabIndex={-1}
-      className={styles.sheet}
+      className={styles.layer}
       style={{ "--sheet-width": `${width}px` } as CSSProperties}
       aria-label={title}
       onClose={onClose}
       onMouseDown={closeOutside}
     >
-      <div className={styles.top}>
-        <h2>{title}</h2>
-        <Button kind="plain" onClick={onClose}>
-          {closeLabel}
-        </Button>
+      <div className={styles.sheet}>
+        <div className={styles.top}>
+          <h2>{title}</h2>
+          <Button kind="plain" onClick={onClose}>
+            {closeLabel}
+          </Button>
+        </div>
+        <div className={styles.body}>{children}</div>
       </div>
-      <div className={styles.body}>{children}</div>
+      <WindowButtons />
     </dialog>
   );
 }

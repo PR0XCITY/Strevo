@@ -13,6 +13,7 @@ import { Button } from "../components/Button";
 import { EnjoyPicker } from "../components/EnjoyPicker";
 import { ImportPreview, startingParts } from "../components/ImportPreview";
 import { RewardForm } from "../components/RewardForm";
+import { TitleBar } from "../components/TitleBar";
 import { errorText, useDesk } from "../desk";
 import styles from "./Setup.module.css";
 
@@ -91,84 +92,89 @@ export function Setup() {
   const hasFile = file !== null;
 
   return (
-    <main className={styles.setup}>
-      <div key={step} className={styles.step}>
-        <div className={styles.top}>
-          <b>Strevo</b>
-          <span>
-            Step {step + 1} of {STEPS}
-          </span>
-        </div>
-        <h1>{HEADS[step]}</h1>
-        {step === 0 && (
-          <>
-            <p className={styles.lead}>
-              Pick anything you look forward to after a long day. Your rewards come from here.
-            </p>
-            <EnjoyPicker picked={enjoy} onChange={setLiked} />
-            <button className={styles.link} disabled={isBusy} onClick={choose}>
-              {hasFile ? "Your file is ready. Choose another" : "I have a Strevo file"}
-            </button>
-          </>
-        )}
-        {step === 1 && (
-          <>
-            <p className={styles.lead}>
-              Something small for one good day, something bigger for keeping it up.
-            </p>
-            <RewardForm names={rewards} enjoy={enjoy} onChange={setNames} />
-          </>
-        )}
-        {step === 2 && (
-          <>
-            <p className={styles.lead}>
-              {hasFile || view.hasProfile
-                ? "Your calendar is in too, so holidays, exams and lab exams already change the plan."
-                : "Choose your Strevo file. It holds your timetable, holidays, exams and habits, and it stays on this computer."}
-            </p>
-            {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
-            {hasFile ? (
-              <button className={styles.link} disabled={isBusy} onClick={choose}>
-                Choose another file
-              </button>
-            ) : (
+    <div className={styles.page}>
+      <TitleBar />
+      <div className={styles.scroll}>
+        <main className={styles.setup}>
+          <div key={step} className={styles.step}>
+            <div className={styles.top}>
+              <b>Strevo</b>
               <span>
-                <Button disabled={isBusy} onClick={choose}>
-                  Choose file
-                </Button>
+                Step {step + 1} of {STEPS}
               </span>
+            </div>
+            <h1>{HEADS[step]}</h1>
+            {step === 0 && (
+              <>
+                <p className={styles.lead}>
+                  Pick anything you look forward to after a long day. Your rewards come from here.
+                </p>
+                <EnjoyPicker picked={enjoy} onChange={setLiked} />
+                <button className={styles.link} disabled={isBusy} onClick={choose}>
+                  {hasFile ? "Your file is ready. Choose another" : "I have a Strevo file"}
+                </button>
+              </>
             )}
-          </>
-        )}
-        {error && (
-          <p role="alert" className={styles.error}>
-            {error}
-          </p>
-        )}
-        <div className={styles.buttons}>
-          {step > 0 && (
-            <Button size="large" onClick={goBack}>
-              Back
-            </Button>
-          )}
-          {isRestoring && step < STEPS - 1 ? (
-            <Button kind="primary" size="large" disabled={isBusy} onClick={finish}>
-              Bring my data back
-            </Button>
-          ) : (
-            <Button kind="primary" size="large" disabled={isStuck || isBusy} onClick={goOn}>
-              {step < STEPS - 1 ? "Next" : "Start"}
-            </Button>
-          )}
-        </div>
+            {step === 1 && (
+              <>
+                <p className={styles.lead}>
+                  Something small for one good day, something bigger for keeping it up.
+                </p>
+                <RewardForm names={rewards} enjoy={enjoy} onChange={setNames} />
+              </>
+            )}
+            {step === 2 && (
+              <>
+                <p className={styles.lead}>
+                  {hasFile || view.hasProfile
+                    ? "Your calendar is in too, so holidays, exams and lab exams already change the plan."
+                    : "Choose your Strevo file. It holds your timetable, holidays, exams and habits, and it stays on this computer."}
+                </p>
+                {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
+                {hasFile ? (
+                  <button className={styles.link} disabled={isBusy} onClick={choose}>
+                    Choose another file
+                  </button>
+                ) : (
+                  <span>
+                    <Button disabled={isBusy} onClick={choose}>
+                      Choose file
+                    </Button>
+                  </span>
+                )}
+              </>
+            )}
+            {error && (
+              <p role="alert" className={styles.error}>
+                {error}
+              </p>
+            )}
+            <div className={styles.buttons}>
+              {step > 0 && (
+                <Button size="large" onClick={goBack}>
+                  Back
+                </Button>
+              )}
+              {isRestoring && step < STEPS - 1 ? (
+                <Button kind="primary" size="large" disabled={isBusy} onClick={finish}>
+                  Bring my data back
+                </Button>
+              ) : (
+                <Button kind="primary" size="large" disabled={isStuck || isBusy} onClick={goOn}>
+                  {step < STEPS - 1 ? "Next" : "Start"}
+                </Button>
+              )}
+            </div>
+          </div>
+          <div className={styles.bottle}>
+            <Bottle
+              size="setup"
+              percent={Math.round(((step + 1) / STEPS) * 100)}
+              label={`Step ${step + 1} of ${STEPS}`}
+            />
+          </div>
+        </main>
       </div>
-      <div className={styles.bottle}>
-        <Bottle
-          size="setup"
-          percent={Math.round(((step + 1) / STEPS) * 100)}
-          label={`Step ${step + 1} of ${STEPS}`}
-        />
-      </div>
-    </main>
+    </div>
   );
 }

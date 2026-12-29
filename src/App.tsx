@@ -3,6 +3,7 @@ import styles from "./App.module.css";
 import { loadView, pourTask, type TaskView, type View } from "./api";
 import { Button } from "./components/Button";
 import { Chevron } from "./components/Chevron";
+import { TitleBar } from "./components/TitleBar";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
 import { Missed } from "./screens/Missed";
 import { Parked } from "./screens/Parked";
@@ -109,17 +110,20 @@ export function App() {
 
   if (!view) {
     return (
-      <div className={styles.center}>
-        {error ? (
-          <>
-            <p role="alert">{error}</p>
-            <Button kind="primary" onClick={refresh}>
-              Try again
-            </Button>
-          </>
-        ) : (
-          <p className={styles.late}>Opening your day</p>
-        )}
+      <div className={styles.app}>
+        <TitleBar />
+        <div className={styles.center}>
+          {error ? (
+            <>
+              <p role="alert">{error}</p>
+              <Button kind="primary" onClick={refresh}>
+                Try again
+              </Button>
+            </>
+          ) : (
+            <p className={styles.late}>Opening your day</p>
+          )}
+        </div>
       </div>
     );
   }
@@ -231,7 +235,7 @@ export function App() {
     <DeskContext value={desk}>
       {view.isReady ? (
         <div className={styles.app}>
-          <header className={styles.header}>
+          <TitleBar className={styles.header}>
             <b className={styles.brand}>Strevo</b>
             <nav className={styles.nav} aria-label="Screens">
               {TABS.map(renderTab)}
@@ -254,7 +258,7 @@ export function App() {
             <Button kind="primary" size="small" onClick={openAdd}>
               + Add
             </Button>
-          </header>
+          </TitleBar>
           <main key={tab} className={styles.body}>
             <Screen />
           </main>

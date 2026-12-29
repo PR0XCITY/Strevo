@@ -1,24 +1,36 @@
-.sheet {
-  width: min(var(--sheet-width), calc(100vw - 40px));
+.layer {
+  width: 100vw;
+  height: 100vh;
   max-width: none;
-  max-height: calc(100vh - 40px);
-  margin: auto;
+  max-height: none;
+  margin: 0;
+  padding: var(--bar) 20px 20px;
+  overflow: hidden;
+  border: 0;
+  background: rgb(0 0 0 / 0.82);
+  color: var(--text);
+  outline: 0;
+}
+
+.layer[open] {
+  display: grid;
+  place-items: center;
+  animation: fade 0.2s;
+}
+
+.layer::backdrop {
+  background: none;
+}
+
+.sheet {
+  width: min(var(--sheet-width), 100%);
+  max-height: calc(100vh - var(--bar) - 20px);
   padding: 28px;
   overflow: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-sheet);
   background: var(--panel);
-  color: var(--text);
-  outline: 0;
-}
-
-.sheet[open] {
   animation: sheet 0.3s var(--ease-sheet);
-}
-
-.sheet::backdrop {
-  background: rgb(0 0 0 / 0.82);
-  animation: fade 0.2s;
 }
 
 .top {

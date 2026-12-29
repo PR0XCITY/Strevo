@@ -24,8 +24,24 @@
   --font: 'Red Hat Display Variable', sans-serif;
   --text-soft: #c9d8de;
   --on-liquid: #04141a;
+  --close: #c42b1c;
+  --bar: 76px;
+  --edge: 36px;
   --radius-sheet: 28px;
   --ease-pour: cubic-bezier(0.3, 0.7, 0.3, 1);
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
   --radius-pill: 999px;
+}
+
+@media (max-width: 1120px) {
+  :root {
+    --bar: 68px;
+    --edge: 28px;
+  }
+}
+
+@media (max-height: 780px) {
+  :root {
+    --bar: 60px;
+  }
 }

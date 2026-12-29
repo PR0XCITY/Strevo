@@ -16,6 +16,12 @@ Font Red Hat Display 400, 500, 600, 700. Body 15 px on desktop, smallest 13 px. 
 ## Layout
 - Desktop minimum 1024x700, three columns on Today, year strip at the bottom. Between 700 and 1024 wide, stack to two columns. No horizontal scroll, ever.
 - Scrollbars are thin and dark.
+- Desktop has no Windows title bar. The header is the title bar, one row with nothing above it: Strevo, tabs, date, Settings, + Add, then minimize, maximize and close touching the top and right edges. It stays in place while the screen below scrolls.
+- Window buttons: 46 px wide, full header height, square, 1 px line icons in the muted text colour. Hover is a faint lighter background, close turns `#c42b1c` with a white icon. Maximize becomes restore when maximized.
+- Empty parts of the header drag the window, a double click maximizes. Buttons never drag.
+- Under 1016 px wide the tabs move to a second line below the bar, so they never reach the window buttons.
+- Setup and the loading screen have the same buttons on an empty bar. Sheets show them above the dim layer, and a sheet never covers the bar.
+- Every close goes through `closeWindow` in `src/window.ts`. It raises the same close request as Alt + F4. The phone shows none of this.
 
 ## Phone
 Quiet and compact, never a stretched desktop screen. Sizes at 390 px wide, in CSS px:
