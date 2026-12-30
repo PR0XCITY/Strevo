@@ -20,6 +20,7 @@ import { Sheet } from "../components/Sheet";
 import { errorText, useDesk } from "../desk";
 import { isDesktop, thisDevice } from "../window";
 import { ConnectionList } from "./ConnectionRows";
+import { AboutSection } from "./AboutSection";
 import { ColourRow } from "./ColourRow";
 import { HabitList } from "./HabitList";
 import { LinkSection } from "./LinkSection";
@@ -262,9 +263,10 @@ export function SettingsSheet() {
           </Button>
         </div>
         {view.added.map(renderAdded)}
+        <AboutSection version={status?.version ?? ""} />
       </div>
       <span className={styles.muted}>
-        Strevo {status?.version}. Everything stays on {thisDevice}.
+        Your plan stays on {thisDevice}.
       </span>
     </Sheet>
   );

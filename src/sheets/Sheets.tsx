@@ -1,13 +1,17 @@
 import { useDesk, type SheetName } from "../desk";
 import { AddReward, AddSheet } from "./AddSheet";
 import { ClaudeSheet } from "./ClaudeSheet";
+import { CountSheet } from "./CountSheet";
 import { DeadlineSheet } from "./DeadlineSheet";
 import { EnjoySheet } from "./EnjoySheet";
+import { EraseSheet } from "./EraseSheet";
 import { ExerciseSheet } from "./ExerciseSheet";
+import { FeedbackSheet } from "./FeedbackSheet";
 import { FindSheet, LinkSheet } from "./FindSheet";
 import { GymSheet } from "./GymSheet";
 import { HabitsSheet } from "./HabitsSheet";
 import { ImportSheet, MadeSheet } from "./ImportSheet";
+import { LicencesSheet } from "./LicencesSheet";
 import { PackSheet } from "./PackSheet";
 import { PairSheet } from "./PairSheet";
 import { RemoveSheet } from "./RemoveSheet";
@@ -44,6 +48,10 @@ const SHEETS = {
   suggestion: SuggestionSheet,
   weight: WeightSheet,
   gym: GymSheet,
+  count: CountSheet,
+  feedback: FeedbackSheet,
+  licences: LicencesSheet,
+  erase: EraseSheet,
 };
 
 export function Sheets({ name }: { name: SheetName }) {

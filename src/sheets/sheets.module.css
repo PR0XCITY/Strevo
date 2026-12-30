@@ -129,6 +129,44 @@
   user-select: text;
 }
 
+.wrapped {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.part {
+  width: 100%;
+  min-height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.part span:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.part span:last-child {
+  max-width: 45%;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  text-align: right;
+}
+
+.part:hover {
+  color: var(--accent);
+}
+
 .link {
   overflow-wrap: anywhere;
   user-select: text;
@@ -165,4 +203,8 @@
 :global([data-phone]) .swatch {
   width: 44px;
   height: 44px;
+}
+
+:global([data-phone]) .part {
+  min-height: 48px;
 }

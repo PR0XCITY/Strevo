@@ -8,6 +8,8 @@ import {
   pourTask,
   startFocus,
   takeAsk,
+  takeCountQuestion,
+  readUpdates,
   type BottleView,
   type DayView,
   type DueView,
@@ -165,6 +167,26 @@ export function App() {
       return followAsks(look);
     },
     [isLoaded, answerAsk],
+  );
+
+  useEffect(
+    function lookForNews() {
+      if (!isReady) return;
+      async function look() {
+        if (await takeCountQuestion()) {
+          setSheet(showFirst);
+          return;
+        }
+        if (!isDesktop) return;
+        const { found } = await readUpdates();
+        if (found) setToast({ text: `Strevo ${found} is out. You can install it in Settings.`, undo: null });
+      }
+      function showFirst(s: SheetName | null) {
+        return s ?? "count";
+      }
+      look().catch(ignore);
+    },
+    [isReady],
   );
 
   useEffect(

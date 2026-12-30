@@ -37,7 +37,7 @@ function sent(c: string) {
 beforeEach(function start() {
   view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body, ...setup }) as View;
   calls = [];
-  replies = { take_ask: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
+  replies = { take_ask: nothing, take_count_question: no, read_updates: updates, read_count: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
   mockWindows("main");
   mockIPC(answer, { shouldMockEvents: true });
   HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
@@ -86,6 +86,14 @@ function find(change: Partial<FindView>): FindView {
     minutes: 90,
     ...change,
   };
+}
+
+function no() {
+  return false;
+}
+
+function updates() {
+  return { found: null, isWeekly: false };
 }
 
 function nothing() {
@@ -923,4 +931,88 @@ test("the exercise list can grow, move, rename and shrink", async function run()
   await pick("Remove");
   expect(sent("remove_exercise")).toEqual([{ date: "2030-09-03", id: "chest press" }]);
   expect(screen.getByText(/Its sets are kept/)).toBeTruthy();
+});
+
+test("the counting question gives both answers the same weight and closing means no", async function run() {
+  replies.take_count_question = function ask() {
+    return true;
+  };
+  render(<App />);
+  const d = within(await screen.findByRole("dialog", { name: "Can Strevo count you?" }));
+  const yes = d.getByRole("button", { name: "Yes" });
+  expect(yes.className).toBe(d.getByRole("button", { name: "No" }).className);
+  expect(sent("set_count")).toEqual([]);
+  await userEvent.click(d.getByRole("button", { name: "Close" }));
+  expect(sent("set_count")).toEqual([{ on: false }]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+async function openSettings() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+}
+
+test("without a counter address nothing about counting shows", async function run() {
+  await openSettings();
+  await screen.findByRole("button", { name: "Check for updates" });
+  expect(screen.queryByText("Count me")).toBeNull();
+});
+
+test("settings shows the exact counting message", async function run() {
+  const message = '{"version":"1.0.0"}';
+  replies.read_count = function read() {
+    return { isOn: false, message };
+  };
+  replies.set_count = function set(a) {
+    return { isOn: a.on, message };
+  };
+  await openSettings();
+  expect(await screen.findByText(message)).toBeTruthy();
+  const g = within(screen.getByRole("group", { name: /^Count me/ }));
+  await userEvent.click(g.getByRole("button", { name: "Off" }));
+  expect(sent("set_count")).toEqual([{ on: true }]);
+  expect(await g.findByRole("button", { name: "On" })).toBeTruthy();
+});
+
+test("updates are asked for only by the user", async function run() {
+  replies.check_updates = function check() {
+    return { found: "1.1.0", isWeekly: false };
+  };
+  await openSettings();
+  const b = await screen.findByRole("button", { name: "Check for updates" });
+  expect(sent("check_updates")).toEqual([]);
+  await userEvent.click(b);
+  expect(await screen.findByText("Strevo 1.1.0 is ready to install.")).toBeTruthy();
+  expect(sent("install_update")).toEqual([]);
+  await userEvent.click(screen.getByRole("button", { name: "Install" }));
+  expect(sent("install_update")).toHaveLength(1);
+});
+
+test("deleting everything waits for its own button", async function run() {
+  await openSettings();
+  await userEvent.click(await screen.findByRole("button", { name: "Delete everything" }));
+  const d = within(await screen.findByRole("dialog", { name: "Delete everything?" }));
+  expect(document.activeElement).toBe(d.getByRole("button", { name: "Keep it" }));
+  expect(sent("erase_everything")).toEqual([]);
+  await userEvent.click(d.getByRole("button", { name: "Delete everything" }));
+  expect(sent("erase_everything")).toHaveLength(1);
+});
+
+test("feedback shows the details and sends nothing", async function run() {
+  replies.read_details = function read() {
+    return "Strevo 1.0.0, windows";
+  };
+  await openSettings();
+  await userEvent.click(await screen.findByRole("button", { name: "Send feedback" }));
+  expect(await screen.findByText("Strevo 1.0.0, windows")).toBeTruthy();
+  expect(sent("open_page")).toEqual([]);
+  await userEvent.click(screen.getByRole("button", { name: "Open GitHub" }));
+  expect(sent("open_page")).toEqual([{ page: "feedback" }]);
+});
+
+test("licences open with their text", async function run() {
+  await openSettings();
+  await userEvent.click(await screen.findByRole("button", { name: "Licences" }));
+  await userEvent.click(await screen.findByText(/^react 19/, {}, { timeout: 4000 }));
+  expect(await screen.findByText(/Permission is hereby granted/)).toBeTruthy();
 });

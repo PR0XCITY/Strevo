@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
 import type { BottleView, DueView, FindView, TaskForm, TaskView, View, WishList } from "./api";
 
-export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "reward" | "wishes" | "workout" | "unlock" | "import" | "habits" | "pair" | "actions" | "runs" | "week" | "leave" | "pack" | "made" | "claude" | "find" | "link" | "suggestion" | "weight" | "gym" | "exercise";
+export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "reward" | "wishes" | "workout" | "unlock" | "import" | "habits" | "pair" | "actions" | "runs" | "week" | "leave" | "pack" | "made" | "claude" | "find" | "link" | "suggestion" | "weight" | "gym" | "exercise" | "count" | "feedback" | "licences" | "erase";
 
 export interface Desk {
   view: View;

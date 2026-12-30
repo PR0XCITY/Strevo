@@ -931,3 +931,55 @@ export function openFindLink(id: string) {
 export function answerProposal(date: string, id: string, accept: boolean) {
   return invoke<View>("answer_proposal", { date, id, accept });
 }
+
+export interface UpdateState {
+  found: string | null;
+  isWeekly: boolean;
+}
+
+export interface CountState {
+  isOn: boolean;
+  message: string;
+}
+
+export type Page = "feedback" | "downloads" | "privacy";
+
+export function readUpdates() {
+  return invoke<UpdateState>("read_updates");
+}
+
+export function setWeeklyCheck(on: boolean) {
+  return invoke<UpdateState>("set_weekly_check", { on });
+}
+
+export function checkUpdates() {
+  return invoke<UpdateState>("check_updates");
+}
+
+export function installUpdate() {
+  return invoke<UpdateState>("install_update");
+}
+
+export function readCount() {
+  return invoke<CountState | null>("read_count");
+}
+
+export function setCount(on: boolean) {
+  return invoke<CountState | null>("set_count", { on });
+}
+
+export function takeCountQuestion() {
+  return invoke<boolean>("take_count_question");
+}
+
+export function openPage(page: Page) {
+  return invoke<null>("open_page", { page });
+}
+
+export function readDetails() {
+  return invoke<string>("read_details");
+}
+
+export function eraseEverything() {
+  return invoke<View>("erase_everything");
+}
