@@ -34,7 +34,7 @@ export function ClaudeSheet() {
         <div className={styles.section}>
           <span id="claude">
             <b>Let Claude read Strevo</b>
-            <span>It can read your plan and leave suggestions. It cannot change anything.</span>
+            <span>It can read your plan, your weight and your gym sets, and leave suggestions. It cannot change anything.</span>
           </span>
           <div role="group" aria-labelledby="claude">
             <Chip name={k?.isOn ? "On" : "Off"} isOn={k?.isOn ?? false} onPick={flip} />

@@ -39,7 +39,7 @@
 }
 
 .text span,
-.part span,
+.part > span,
 .part p {
   color: var(--text-2);
   font-size: var(--size-detail);
@@ -54,19 +54,15 @@
 }
 
 .part {
-  margin-bottom: 22px;
+  margin-bottom: 26px;
 }
 
-.part span,
+.part > span,
 .part p {
   display: block;
   margin-top: 2px;
 }
 
-.part .mark {
-  color: var(--mark);
-}
-
-.part button {
+.part .gap {
   margin-top: 12px;
 }

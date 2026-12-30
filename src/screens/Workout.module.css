@@ -45,14 +45,15 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 40px;
+  gap: 48px;
   margin-top: 40px;
   padding: 0 20px;
 }
 
 .parts section {
   flex: 1 1 0;
-  max-width: calc(270px * var(--grow));
+  min-width: 0;
+  max-width: calc(300px * var(--grow));
 }
 
 .parts p {
@@ -60,12 +61,12 @@
   color: var(--text-2);
 }
 
-.parts .mark {
-  color: var(--mark);
+.parts section:last-child h2 {
+  line-height: 28px;
 }
 
-.parts button {
-  margin-top: 14px;
+.parts section:last-child p {
+  margin-bottom: 14px;
 }
 
 .bar {

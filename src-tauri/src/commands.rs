@@ -4,8 +4,8 @@ use serde::Deserialize;
 use strevo_core::full::FullView;
 use strevo_core::planner::{CustomTask, Level, Pour, TaskEdit, TaskState, When};
 use strevo_core::store::{
-    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, Tier, WishDraft, WorkoutPlan,
-    AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
+    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, SetDraft, Tier, WishDraft,
+    WorkoutPlan, AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
 };
 use strevo_core::view::VerdictView;
 use strevo_core::{Clock, Day, Moment, Weekday};
@@ -263,6 +263,70 @@ pub fn set_workout_week(k: State<Desk>, date: Day, week: Vec<WorkoutPlan>) -> Re
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_workout_week(&week))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn save_weight(k: State<Desk>, date: Day, on: Day, kg: f64) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_weight(today(), on, kg))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn delete_weight(k: State<Desk>, date: Day, on: Day) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.delete_weight(on))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn add_exercise(k: State<Desk>, date: Day, name: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.add_exercise(&name))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn rename_exercise(k: State<Desk>, date: Day, id: String, name: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.rename_exercise(&id, &name))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn move_exercise(k: State<Desk>, date: Day, id: String, up: bool) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.move_exercise(&id, up))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn remove_exercise(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.remove_exercise(&id))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn save_set(k: State<Desk>, date: Day, draft: SetDraft) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_set(today(), &draft))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn delete_set(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.delete_set(&id))?;
     k.view(s, Some(date))
 }
 

@@ -68,6 +68,7 @@ export function App() {
   const [edited, setEdited] = useState<DueView | null>(null);
   const [found, setFound] = useState<FindView | null>(null);
   const [bottle, setBottle] = useState<BottleView["tier"]>("day");
+  const [exercise, setExercise] = useState("");
   const [form, setForm] = useState<TaskForm | null>(null);
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
   const [held, setHeld] = useState<TaskView | null>(null);
@@ -300,6 +301,11 @@ export function App() {
     setSheet("reward");
   }
 
+  function openExercise(id: string) {
+    setExercise(id);
+    setSheet("exercise");
+  }
+
   function editTask(f: TaskForm, from: SheetName | null) {
     setForm(f);
     setFormFrom(from);
@@ -375,6 +381,8 @@ export function App() {
     bottle,
     openWishes,
     addWish,
+    exercise,
+    openExercise,
     held,
     hold,
     form,

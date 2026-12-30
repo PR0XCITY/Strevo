@@ -1,4 +1,5 @@
-import { setWeightsOpen, type SessionView } from "../api";
+import { type SessionView } from "../api";
+import { GymPart, WeightPart } from "../components/BodyParts";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { Head } from "../components/Head";
@@ -46,7 +47,7 @@ function Session({ session: s, shape }: { session: SessionView; shape: ShapeName
 }
 
 export function PhoneWorkout() {
-  const { view, act, open } = useDesk();
+  const { view, open } = useDesk();
   const w = view.workout;
   if (!w) return <Head title="No workout plan yet" />;
 
@@ -60,36 +61,27 @@ export function PhoneWorkout() {
     open("workout");
   }
 
-  function openUnlock() {
-    open("unlock");
-  }
-
-  function lock() {
-    void act(setWeightsOpen(view.day.date, false));
-  }
-
   return (
     <>
       <Head title={w.title} />
       {w.sessions.map(renderSession)}
       <Plank className={styles.plank} />
-      {w.target && (
+      {w.target && !view.weight.goal && (
         <div className={styles.part}>
           <h2>{w.target.title}</h2>
           <span>{w.target.left}</span>
         </div>
       )}
       <div className={styles.part}>
-        <h2>{w.isLocked ? "Weights are locked" : "Weights are open"}</h2>
-        {w.isLocked && w.lockNote && <span className={styles.mark}>{w.lockNote}</span>}
-        <Button onClick={w.isLocked ? openUnlock : lock}>
-          {w.isLocked ? "My doctor cleared me" : "Lock them again"}
-        </Button>
+        <WeightPart />
+      </div>
+      <div className={styles.part}>
+        <GymPart />
       </div>
       <div className={styles.part}>
         <h2>Your own week</h2>
-        <span>Swap any session. Rest counts too.</span>
-        <Button onClick={openWeek}>Change my week</Button>
+        <p>Swap any session. Rest counts too.</p>
+        <Button className={styles.gap} onClick={openWeek}>Change my week</Button>
       </div>
       {view.suggestion && (
         <div className={styles.part}>

@@ -1,4 +1,5 @@
-import { pourTask, setWeightsOpen, type SessionView } from "../api";
+import { pourTask, type SessionView } from "../api";
+import { GymPart, WeightPart } from "../components/BodyParts";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { Head } from "../components/Head";
@@ -52,7 +53,7 @@ function SessionBottle({ session: s, shape }: { session: SessionView; shape: Sha
 }
 
 export function Workout() {
-  const { view, act, open } = useDesk();
+  const { view } = useDesk();
   const log = useLog();
   const w = view.workout;
   if (!w) return <Head title="No workout plan yet" />;
@@ -73,18 +74,6 @@ export function Workout() {
     if (next) void log(next);
   }
 
-  function openWeek() {
-    open("workout");
-  }
-
-  function openUnlock() {
-    open("unlock");
-  }
-
-  function lock() {
-    void act(setWeightsOpen(view.day.date, false));
-  }
-
   return (
     <>
       <Head
@@ -101,7 +90,7 @@ export function Workout() {
         {w.sessions.map(renderSession)}
       </Rack>
       <div className={styles.parts}>
-        {w.target && (
+        {w.target && !view.weight.goal && (
           <section>
             <h2>{w.target.title}</h2>
             <p>{w.target.left}</p>
@@ -113,25 +102,13 @@ export function Workout() {
           </section>
         )}
         <section>
-          <h2>{w.isLocked ? "Weights are locked" : "Weights are open"}</h2>
-          {w.isLocked && w.lockNote && <p className={styles.mark}>{w.lockNote}</p>}
-          {w.avoid.length > 0 && (
-            <p>
-              {w.isLocked ? "When it opens, start light." : "Start light."} Still off the list:{" "}
-              {w.avoid.join(", ")}.
-            </p>
-          )}
-          <Button onClick={w.isLocked ? openUnlock : lock}>
-            {w.isLocked ? "My doctor cleared me" : "Lock them again"}
-          </Button>
+          <WeightPart />
         </section>
         <section>
-          <h2>Your own week</h2>
-          <p>Swap any session for something you would rather do. Rest counts too.</p>
-          <Button onClick={openWeek}>Change my week</Button>
+          <GymPart />
         </section>
         <section>
-          <PlanWithClaude />
+          <PlanWithClaude hasEdit />
         </section>
       </div>
     </>

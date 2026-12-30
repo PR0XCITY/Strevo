@@ -4,6 +4,10 @@ import { Sheet } from "../components/Sheet";
 import { useDesk } from "../desk";
 import styles from "./Suggestion.module.css";
 
+function renderLine(s: string) {
+  return <span key={s}>{s}</span>;
+}
+
 function renderRow(r: SuggestedDay) {
   return (
     <tr key={r.short} className={r.isChanged ? styles.changed : ""}>
@@ -11,10 +15,12 @@ function renderRow(r: SuggestedDay) {
       <td>
         <b>{r.before}</b>
         <span>{r.beforeDetail}</span>
+        {r.beforeExercises.map(renderLine)}
       </td>
       <td>
         <b>{r.isChanged ? r.after : "Same"}</b>
         <span>{r.isChanged && r.afterDetail}</span>
+        {r.isChanged && r.afterExercises.map(renderLine)}
       </td>
     </tr>
   );
@@ -38,6 +44,10 @@ export function SuggestionSheet() {
     void answer(false);
   }
 
+  function hasExercises(r: SuggestedDay) {
+    return r.isChanged && r.afterExercises.length > 0;
+  }
+
   if (!s) {
     return (
       <Sheet title="A week from Claude" onClose={close}>
@@ -58,6 +68,9 @@ export function SuggestionSheet() {
         </thead>
         <tbody>{s.rows.map(renderRow)}</tbody>
       </table>
+      {s.rows.some(hasExercises) && (
+        <span className={styles.note}>Exercises you do not have yet join your list.</span>
+      )}
       <div className={styles.buttons}>
         <Button kind="main" onClick={accept}>
           Use this week

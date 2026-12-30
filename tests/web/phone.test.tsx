@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { View } from "../../src/api";
+import body from "../fixtures/body.json";
 import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
@@ -51,7 +52,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body }) as View;
   calls = [];
   replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null, read_connections: { leetcode: { username: null, line: "Pours by itself when you solve one." } } };
   mockWindows("main");
@@ -136,4 +137,14 @@ test("the inbox sits under More, and only LeetCode connects on a phone", async f
   await userEvent.click(screen.getByRole("button", { name: /^Settings/ }));
   expect(await screen.findByRole("button", { name: "Connect LeetCode" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Connect Claude" })).toBeNull();
+});
+
+test("weight and the gym log are on the phone too", async function run() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Workout" }));
+  await userEvent.click(screen.getByRole("button", { name: "Log weight" }));
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(sent("save_weight")).toEqual([{ date: "2030-09-03", on: "2030-09-03", kg: 79.4 }]);
+  await userEvent.click(screen.getByRole("button", { name: /^Leg press/ }));
+  expect(screen.getByText("No sets yet.")).toBeTruthy();
 });

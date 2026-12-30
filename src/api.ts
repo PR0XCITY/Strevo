@@ -351,6 +351,8 @@ export interface View {
   wishes: WishList[];
   inbox: { isShown: boolean; finds: FindView[] };
   suggestion: SuggestionView | null;
+  weight: WeightView;
+  gym: GymView;
 }
 
 export interface SeriesLine {
@@ -420,7 +422,78 @@ export interface SuggestedDay {
   beforeDetail: string;
   after: string;
   afterDetail: string;
+  beforeExercises: string[];
+  afterExercises: string[];
   isChanged: boolean;
+}
+
+export interface ChartPoint {
+  x: number;
+  y: number;
+  label: string;
+  text: string;
+}
+
+export interface ChartView {
+  points: ChartPoint[];
+  goal: [number, number][];
+}
+
+export interface WeightEntry {
+  date: string;
+  label: string;
+  kg: number;
+  text: string;
+}
+
+export interface WeightView {
+  now: string | null;
+  goal: string | null;
+  quiet: string | null;
+  pace: string | null;
+  chart: ChartView | null;
+  entries: WeightEntry[];
+  first: string;
+}
+
+export interface GymDay {
+  label: string;
+  text: string;
+}
+
+export interface SetView {
+  id: string;
+  kg: number;
+  reps: number;
+  text: string;
+}
+
+export interface ExerciseView {
+  id: string;
+  name: string;
+  line: string;
+  plan: string | null;
+  last: GymDay | null;
+  sets: SetView[];
+  nextKg: number | null;
+  nextReps: number | null;
+  history: GymDay[];
+}
+
+export interface GymView {
+  isLocked: boolean;
+  isOpen: boolean;
+  note: string | null;
+  day: string;
+  exercises: ExerciseView[];
+}
+
+export interface SetDraft {
+  id: string | null;
+  date: string;
+  exercise: string;
+  kg: number;
+  reps: number;
 }
 
 export interface SuggestionView {
@@ -559,6 +632,38 @@ export function setWeightsOpen(date: string, on: boolean) {
 
 export function setWorkoutWeek(date: string, week: WorkoutPlan[]) {
   return invoke<View>("set_workout_week", { date, week });
+}
+
+export function saveWeight(date: string, on: string, kg: number) {
+  return invoke<View>("save_weight", { date, on, kg });
+}
+
+export function deleteWeight(date: string, on: string) {
+  return invoke<View>("delete_weight", { date, on });
+}
+
+export function addExercise(date: string, name: string) {
+  return invoke<View>("add_exercise", { date, name });
+}
+
+export function renameExercise(date: string, id: string, name: string) {
+  return invoke<View>("rename_exercise", { date, id, name });
+}
+
+export function moveExercise(date: string, id: string, up: boolean) {
+  return invoke<View>("move_exercise", { date, id, up });
+}
+
+export function removeExercise(date: string, id: string) {
+  return invoke<View>("remove_exercise", { date, id });
+}
+
+export function saveSet(date: string, draft: SetDraft) {
+  return invoke<View>("save_set", { date, draft });
+}
+
+export function deleteSet(date: string, id: string) {
+  return invoke<View>("delete_set", { date, id });
 }
 
 export function finishSetup() {

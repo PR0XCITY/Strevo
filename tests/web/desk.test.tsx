@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
 import type { FindView, ProfilePreview, TaskView, View } from "../../src/api";
+import body from "../fixtures/body.json";
 import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
@@ -33,7 +34,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body }) as View;
   calls = [];
   replies = { take_ask: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
   mockWindows("main");
@@ -797,13 +798,14 @@ test("a suggested week shows before and after", async function run() {
     id: "p1",
     more: 0,
     rows: [
-      { short: "Mon", before: "Rest", beforeDetail: "", after: "Easy swim", afterDetail: "20 min", isChanged: true },
-      { short: "Tue", before: "Walk", beforeDetail: "Any pace", after: "Walk", afterDetail: "Any pace", isChanged: false },
+      { short: "Mon", before: "Rest", beforeDetail: "", after: "Easy swim", afterDetail: "20 min", beforeExercises: [], afterExercises: ["Row, 3 x 10 at 40 kg"], isChanged: true },
+      { short: "Tue", before: "Walk", beforeDetail: "Any pace", after: "Walk", afterDetail: "Any pace", beforeExercises: [], afterExercises: [], isChanged: false },
     ],
   };
   await openTab("Workout");
   await userEvent.click(screen.getByRole("button", { name: "See the week" }));
   expect(screen.getByRole("row", { name: /^Mon ?Rest ?Easy swim ?20 min/ })).toBeTruthy();
+  expect(screen.getByText("Row, 3 x 10 at 40 kg")).toBeTruthy();
   expect(screen.getByRole("row", { name: /^Tue ?Walk ?Any pace ?Same/ })).toBeTruthy();
   await userEvent.click(screen.getByRole("button", { name: "Use this week" }));
   expect(sent("answer_proposal")).toEqual([{ date: "2030-09-03", id: "p1", accept: true }]);
@@ -826,4 +828,93 @@ test("connections are off until asked for in Settings", async function run() {
   };
   await userEvent.click(await screen.findByRole("button", { name: "Off" }));
   expect(await screen.findByText("{ block }")).toBeTruthy();
+});
+
+test("a weight is saved for the picked day, edited and deleted with undo", async function run() {
+  await openTab("Workout");
+  expect(screen.getByRole("img", { name: /^6 weights, 79.4 kg now/ })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Log weight" }));
+  let d = within(screen.getByRole("dialog"));
+  const box = d.getByRole<HTMLInputElement>("textbox", { name: /^Weight today/ });
+  expect(box.value).toBe("79.4");
+  await userEvent.clear(box);
+  await userEvent.type(box, "abc");
+  expect(d.getByRole<HTMLButtonElement>("button", { name: "Save" }).disabled).toBe(true);
+  await userEvent.clear(box);
+  await userEvent.type(box, "79,1");
+  await userEvent.click(d.getByRole("button", { name: "Save" }));
+  expect(sent("save_weight")).toEqual([{ date: "2030-09-03", on: "2030-09-03", kg: 79.1 }]);
+  await userEvent.click(screen.getByRole("button", { name: "Log weight" }));
+  d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: "Edit Tue 27 Aug" }));
+  expect(d.getByRole<HTMLInputElement>("textbox").value).toBe("79.6");
+  await userEvent.click(d.getByRole("button", { name: "Delete Tue 27 Aug" }));
+  expect(sent("delete_weight")).toEqual([{ date: "2030-09-03", on: "2030-08-27" }]);
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(sent("save_weight")[1]).toEqual({ date: "2030-09-03", on: "2030-08-27", kg: 79.6 });
+});
+
+test("one weight shows a quiet line and no chart", async function run() {
+  view.weight = { ...view.weight, chart: null, pace: null, quiet: "One more on another day." };
+  await openTab("Workout");
+  expect(screen.getByText("One more on another day.")).toBeTruthy();
+  expect(screen.queryByRole("img", { name: /weights/ })).toBeNull();
+});
+
+test("logging a set shows last time and starts from it", async function run() {
+  await openTab("Workout");
+  await userEvent.click(screen.getByRole("button", { name: /^Chest press/ }));
+  const d = within(screen.getByRole("dialog"));
+  expect(d.getByText(/^Last time, Tue 27 Aug/).textContent).toContain("35 kg x 10, 8");
+  expect(d.getByRole<HTMLInputElement>("textbox", { name: /^Weight/ }).value).toBe("37.5");
+  const reps = d.getByRole("textbox", { name: "Reps" });
+  await userEvent.clear(reps);
+  await userEvent.type(reps, "9");
+  await userEvent.click(d.getByRole("button", { name: "Add set" }));
+  expect(sent("save_set")).toEqual([
+    { date: "2030-09-03", draft: { id: null, date: "2030-09-03", exercise: "chest press", kg: 37.5, reps: 9 } },
+  ]);
+  await userEvent.click(d.getByRole("button", { name: "Edit set 1" }));
+  await userEvent.click(d.getByRole("button", { name: "Save set" }));
+  expect(sent("save_set")[1]).toMatchObject({ draft: { id: "set-0", kg: 37.5, reps: 8 } });
+  await userEvent.click(d.getByRole("button", { name: "Delete set 1" }));
+  expect(sent("delete_set")).toEqual([{ date: "2030-09-03", id: "set-0" }]);
+});
+
+test("a locked gym log shows history and takes no sets", async function run() {
+  view.gym = { ...view.gym, isLocked: true, isOpen: false, note: "Locked until your doctor clears you" };
+  await openTab("Workout");
+  expect(screen.getByText("Locked until your doctor clears you")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: /^Chest press/ }));
+  const d = within(screen.getByRole("dialog"));
+  expect(d.queryByRole("textbox")).toBeNull();
+  expect(d.queryByRole("button", { name: "Edit set 1" })).toBeNull();
+  expect(d.getByText("35 kg x 10, 8")).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "My doctor cleared me" }));
+  expect(sent("set_weights_open")).toEqual([]);
+  await userEvent.click(screen.getByRole("button", { name: "Yes, my doctor cleared me" }));
+  expect(sent("set_weights_open")).toEqual([{ date: "2030-09-03", on: true }]);
+});
+
+test("the exercise list can grow, move, rename and shrink", async function run() {
+  await openTab("Workout");
+  await userEvent.click(screen.getByRole("button", { name: "Exercises" }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.type(d.getByRole("textbox", { name: "New exercise" }), "Row{Enter}");
+  expect(sent("add_exercise")).toEqual([{ date: "2030-09-03", name: "Row" }]);
+  async function pick(name: string) {
+    await userEvent.click(d.getByRole("button", { name: "More for Chest press" }));
+    await userEvent.click(d.getByRole("menuitem", { name }));
+  }
+  await pick("Move up");
+  expect(sent("move_exercise")).toEqual([{ date: "2030-09-03", id: "chest press", up: true }]);
+  await pick("Rename");
+  await userEvent.type(d.getByRole("textbox", { name: "New name for Chest press" }), " machine{Enter}");
+  expect(sent("rename_exercise")).toEqual([
+    { date: "2030-09-03", id: "chest press", name: "Chest press machine" },
+  ]);
+  await pick("Remove");
+  expect(sent("remove_exercise")).toEqual([{ date: "2030-09-03", id: "chest press" }]);
+  expect(screen.getByText(/Its sets are kept/)).toBeTruthy();
 });

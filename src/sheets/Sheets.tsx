@@ -3,7 +3,9 @@ import { AddReward, AddSheet } from "./AddSheet";
 import { ClaudeSheet } from "./ClaudeSheet";
 import { DeadlineSheet } from "./DeadlineSheet";
 import { EnjoySheet } from "./EnjoySheet";
+import { ExerciseSheet } from "./ExerciseSheet";
 import { FindSheet, LinkSheet } from "./FindSheet";
+import { GymSheet } from "./GymSheet";
 import { HabitsSheet } from "./HabitsSheet";
 import { ImportSheet } from "./ImportSheet";
 import { PairSheet } from "./PairSheet";
@@ -15,6 +17,7 @@ import { SuggestionSheet } from "./SuggestionSheet";
 import { TaskActions } from "./TaskActions";
 import { TaskSheet } from "./TaskSheet";
 import { UnlockSheet } from "./UnlockSheet";
+import { WeightSheet } from "./WeightSheet";
 import { WishesSheet } from "./WishesSheet";
 import { WorkoutSheet } from "./WorkoutSheet";
 
@@ -33,14 +36,17 @@ const SHEETS = {
   runs: RunsSheet,
   claude: ClaudeSheet,
   suggestion: SuggestionSheet,
+  weight: WeightSheet,
+  gym: GymSheet,
 };
 
 export function Sheets({ name }: { name: SheetName }) {
-  const { edited, found, form, formFrom, bottle, open, close } = useDesk();
+  const { edited, found, form, formFrom, bottle, exercise, open, close } = useDesk();
   function leaveForm() {
     if (formFrom) open(formFrom);
     else close();
   }
+  if (name === "exercise") return <ExerciseSheet key={exercise} id={exercise} />;
   if (name === "wishes") return <WishesSheet key={bottle} tier={bottle} />;
   if (name === "task") return form && <TaskSheet key={form.key} form={form} onDone={leaveForm} />;
   if (name === "remove") return form && <RemoveSheet form={form} />;
