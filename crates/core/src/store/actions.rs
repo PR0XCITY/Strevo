@@ -17,7 +17,7 @@ const WORKOUT_ID: &str = "wrk";
 const MAX_ENJOY: usize = 50;
 const MAX_NAME: usize = 200;
 const BACKUPS_KEPT: usize = 7;
-const BACKUP_PREFIX: &str = "strevo-";
+pub(super) const BACKUP_PREFIX: &str = "strevo-";
 
 pub(super) struct Poured {
     log: Log,

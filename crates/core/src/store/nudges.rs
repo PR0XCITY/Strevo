@@ -80,7 +80,7 @@ impl Store {
         Ok(self.find::<Setting>(&[STARTUP])?.is_none() || self.flag(STARTUP)?)
     }
 
-    fn save_local(&mut self, k: &str, value: String) -> Result<()> {
+    pub(crate) fn save_local(&mut self, k: &str, value: String) -> Result<()> {
         self.save(&Setting {
             key: k.into(),
             value,

@@ -1,5 +1,6 @@
 pub mod body;
 pub mod claude;
+pub mod count;
 mod day;
 mod error;
 pub mod full;

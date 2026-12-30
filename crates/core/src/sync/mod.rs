@@ -18,6 +18,7 @@ pub use qr::{draw_qr, read_qr};
 pub use round::{answer_round, run_round, Book, Outcome, StoreBook};
 pub use status::{status_line, Side};
 
+use crate::error::trace_io;
 use crate::Error;
 
 pub const PORT: u16 = 47613;
@@ -55,4 +56,14 @@ pub enum SyncError {
     NotOurs,
     #[error("{0}")]
     Store(#[from] Error),
+}
+
+impl SyncError {
+    pub fn trace(&self) -> String {
+        match self {
+            SyncError::Store(e) => format!("sync {}", e.trace()),
+            SyncError::Io(e) => format!("sync {}", trace_io(e)),
+            e => format!("sync {e:?}"),
+        }
+    }
 }
