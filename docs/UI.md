@@ -79,7 +79,10 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
   - The main button is the next task, then Open or Start for a full bottle, then the countdown.
   - Clicking a reward bottle opens its wishes.
 - **Timetable, week**: day names on the plank, classes hang from it as tags, the chosen day in accent. The panel on the right as in the picture. **Semester**: four months, class days as brown blocks, papers in accent with the slot letter, lab exams outlined in mark, free days plain numbers.
-- **Workout**: seven bottles for the week, label under each. Plan with Claude is there since phase 6. The weight and gym parts in the picture come later. Until they exist leave them out, no placeholders.
+- **Workout**: seven bottles for the week, label under each. Below it three parts in a row: Your weight, Gym log, Plan with Claude.
+  - Weight: line 1.8 px in the accent, last point as a dot, goal line dashed in `--line-strong`, no axes. Pointing at the line shows that day. Under two entries one quiet line takes the place of the chart.
+  - Gym log: one row per exercise with today's sets in the accent, or the last ones. While locked the rows are faded and the line under the title is in mark. A row opens its sheet: plan, last time, new set, sets of the day, then the days before.
+  - Unlocking and locking are plain buttons under the gym log, both with a confirm.
 - **Shelf**: three large bottles with their wish lists below. The first four wishes show, then See all, which opens the wishes sheet. A round mark picks the wish. Things you enjoy sit at the bottom as chips.
 - **Missed**: small bottle, name and cost per row, then Half and Did it. This week as a shelf of seven small bottles. Goals on the right.
 - **Parked**: ideas as empty corked bottles, three to a shelf.

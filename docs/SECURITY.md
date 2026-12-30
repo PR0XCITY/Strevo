@@ -11,6 +11,7 @@ Personal data on personal devices. The realistic risks are other people on the s
 | Repudiation | which device changed this | device id and clock on every change |
 | Information disclosure | hotel or college Wi-Fi watcher | encrypted sync, silent discovery, listener only when paired |
 | Information disclosure | logs or exports | no task text or keys in logs, export only on request to a chosen file |
+| Information disclosure | body weight seen by others | never in logs, notifications, error text or the tray panel, tested in core. It leaves the devices only in an export, or when Claude asks while its switch is on |
 | Information disclosure | personal data in the repo | personal/ ignored, pre-commit guard, history check in phase 7 |
 | Denial of service | flood on the sync port | frame, round and rate limits, timeouts |
 | Tampering | fake update or installer | signed updater, SHA-256 published, keys only in the release job |

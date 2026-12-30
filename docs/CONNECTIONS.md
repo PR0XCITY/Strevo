@@ -19,13 +19,15 @@ The app makes no AI calls and needs no API key. It uses the Claude plan the user
 |---|---|
 | `get_today` | plan, fill, still due |
 | `get_week` | seven days, workouts, logs |
-| `get_workouts` | plan and last 8 weeks of logs, lock state |
-| `propose_workout_week` | saves a proposal, max 7 sessions |
+| `get_workouts` | plan, exercise list, lock state, and the last 8 weeks of logs, weight and gym sets |
+| `propose_workout_week` | saves a proposal, max 7 sessions, up to 12 exercises each with an optional kg, sets and reps |
 | `propose_deadline` | saves a find in the inbox |
 | `propose_idea` | saves a find in the inbox |
 
 - No tool can tick a task, open a reward, unlock weights, delete anything or change settings.
-- While weights are locked, core refuses a session that contains lifting and returns why.
+- While weights are locked, core refuses a session that contains lifting, or any exercise at all, and returns why.
+- Accepting a week adds exercises the user does not have yet to their list. The sheet says so first.
+- Weight and gym sets are read only through `get_workouts`, only while the switch is on, and the switch says so.
 - Max 20 open proposals. Same length and type checks as the UI.
 - Settings, Connect Claude: a switch, the config block to copy, and which file it goes in. Look up the current file path and format in the Claude Desktop docs when building this. Do not edit Claude's config silently.
 - The block names `strevo-mcp.exe` next to the app and the data folder as its only argument. The server opens an existing database only, and refuses one that needs a migration.

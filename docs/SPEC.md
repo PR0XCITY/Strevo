@@ -40,6 +40,9 @@ Every task row has a small menu, on the dots or a right click. "Not today" hides
 A full bottle can be opened once. Home and away share the day bottle, so only one of them can be opened. A reward with minutes starts a countdown and says when time is up. The minutes come from the profile, or from the name, like "Reels, 30 minutes".
 
 **Workout.** Seven day plan, log with one tap. Weights stay locked until the user unlocks them, after a confirm that says the doctor should have cleared it. Nothing else, Claude included, can unlock them.
+- **Weight.** One entry a day in kg, one decimal, 20 to 400, for any day up to today. It can be edited and deleted. Two entries draw a line, with the goal line from `target` in the profile when its unit is kg. The goal line runs from the first entry day and the starting weight to the target date, then stays flat. The pace uses the last 8 weeks and needs 7 days. Weight is private: never in logs, notifications, error text or the tray panel.
+- **Gym log.** The user's own exercise list, then sets of weight and reps per day. 0 kg means no weight. Logging shows the sets of the last day before. The list can be made ready while weights are locked, but no set can be added, changed or deleted until the user unlocks them. History stays readable. Removing an exercise keeps its sets, and adding the same name again brings them back.
+- A day in the week can hold exercises with an optional weight, sets and reps. They come only from a suggestion the user accepted, and show in the gym log on that day while weights are open. Renaming the session drops them.
 
 **Missed.** What is open today and what leaving it does. Did half and Did it. Never miss twice. The week in small bottles.
 
@@ -86,8 +89,11 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | deadline | id, name, type, start, due, minutes_needed, minutes_done, status |
 | log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode), parts (series parts this log added) |
 | focus_session | id, date, task_id, minutes, started, ends, result (full, half, left) |
-| workout_plan | weekday, name, detail |
+| workout_plan | weekday, name, detail, exercises (list of name, kg, sets, reps) |
 | workout_log | date, name, value, km, minutes, note |
+| weight | date, kg |
+| exercise | id (the name in small letters when it was added), name, position |
+| gym_set | id, date, exercise_id, position, kg, reps |
 | wish | id, tier (day, week, month), name, place (any, away, home), timer_minutes, once, position, enjoyed (date) |
 | wish_pick | slot (day, day_home, week, month), since, wish_id |
 | reward | old rewards, only read to move them into `wish` |
