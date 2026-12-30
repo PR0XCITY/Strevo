@@ -5,6 +5,7 @@ mod clock;
 mod deadlines;
 mod export;
 mod focus;
+mod merge;
 mod migrate;
 mod nudges;
 mod rows;
@@ -12,9 +13,10 @@ mod wishes;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
 pub use claims::{claim_period, find_claim};
-pub use clock::new_id;
+pub use clock::{new_id, wall_millis};
 pub use deadlines::DeadlineDraft;
 pub use export::{read_export, Export, MAX_EXPORT_BYTES};
+pub use merge::{Batch, Change, Peer, Seen};
 pub use nudges::{NUDGE_CHOICES, STARTUP};
 pub use rows::*;
 pub use wishes::{find_wish, has_places, live_wishes, named_reward, WishDraft};
@@ -272,6 +274,8 @@ fn write<R: Record>(c: &Connection, device: &str, r: &R, deleted: bool) -> Resul
     f.insert("deleted".into(), u8::from(deleted).into());
     upsert(c, R::TABLE, R::KEYS, &f)?;
     if r.is_shared() {
+        let row = Value::Array(k).to_string();
+        let replaced = merge::replaced_by_next(c, R::TABLE, &row, old)?;
         c.execute(
             "INSERT INTO change (hlc, device, table_name, row_id, json, replaced)
              VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -279,11 +283,12 @@ fn write<R: Record>(c: &Connection, device: &str, r: &R, deleted: bool) -> Resul
                 h,
                 device,
                 R::TABLE,
-                Value::Array(k).to_string(),
+                row,
                 Value::Object(f).to_string(),
-                old
+                replaced
             ],
         )?;
+        merge::settle_row::<R>(c, &row)?;
     }
     Ok(())
 }
@@ -373,3 +378,6 @@ fn read_cells(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<Fields>> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod merge_tests;

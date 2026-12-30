@@ -11,7 +11,7 @@ use std::collections::BTreeMap;
 pub const MAX_EXPORT_BYTES: usize = 20_000_000;
 const FORMAT: &str = "strevo-export";
 const VERSION: u32 = 2;
-const STAMPS: [&str; 3] = ["updated", "device", "deleted"];
+pub(super) const STAMPS: [&str; 3] = ["updated", "device", "deleted"];
 
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -80,21 +80,23 @@ pub fn read_export(b: &[u8]) -> Result<Export> {
 
 fn check_table<R: Record>(m: &BTreeMap<String, Vec<Fields>>) -> Result<()> {
     for f in m.get(R::TABLE).into_iter().flatten() {
-        parse_row::<R>(f)?;
+        parse_row::<R>(f, true)?;
     }
     Ok(())
 }
 
-fn parse_row<R: Record>(f: &Fields) -> Result<R> {
+pub(super) fn parse_row<R: Record>(f: &Fields, is_live: bool) -> Result<R> {
     let mut f = f.clone();
     for k in STAMPS {
         f.remove(k);
     }
     let Ok(r) = serde_json::from_value::<R>(Value::Object(f)) else {
-        let m = format!("The export has a damaged {} row.", R::TABLE);
+        let m = format!("There is a damaged {} row.", R::TABLE);
         return Err(Error::Invalid(m));
     };
-    r.check()?;
+    if is_live {
+        r.check()?;
+    }
     Ok(r)
 }
 
@@ -146,7 +148,7 @@ fn restore_table<R: Record>(
         key_filter(R::KEYS)
     );
     for f in m.get(R::TABLE).into_iter().flatten() {
-        let r = parse_row::<R>(f)?;
+        let r = parse_row::<R>(f, true)?;
         if !r.is_shared() {
             continue;
         }

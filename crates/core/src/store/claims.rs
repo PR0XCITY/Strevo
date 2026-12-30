@@ -16,12 +16,17 @@ pub fn claim_period(t: Tier, d: Day) -> String {
 
 pub fn find_claim(l: &[RewardClaim], t: Tier, d: Day) -> Option<&RewardClaim> {
     let p = claim_period(t, d);
+    let mut b: Option<&RewardClaim> = None;
     for c in l {
-        if c.period == p && same_bottle(c.tier) == same_bottle(t) {
-            return Some(c);
+        if c.period != p || same_bottle(c.tier) != same_bottle(t) {
+            continue;
+        }
+        match b {
+            Some(x) if x.claimed_at <= c.claimed_at => {}
+            _ => b = Some(c),
         }
     }
-    None
+    b
 }
 
 pub(super) fn same_bottle(t: Tier) -> Tier {
