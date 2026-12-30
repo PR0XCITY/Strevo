@@ -27,6 +27,11 @@ struct Reminders<'a> {
     list: &'a [Reminder],
 }
 
+#[derive(Serialize)]
+struct Address<'a> {
+    address: &'a str,
+}
+
 pub fn plugin() -> TauriPlugin<Wry> {
     Builder::new("phone")
         .setup(|a, api| {
@@ -74,6 +79,10 @@ pub fn set_reminders(a: &AppHandle, list: &[Reminder]) -> Asked<()> {
 
 pub fn ask_network(a: &AppHandle) -> Asked<bool> {
     ask(a, "askNetwork", ())
+}
+
+pub fn open_address(a: &AppHandle, address: &str) -> bool {
+    ask(a, "openAddress", Address { address }).unwrap_or(false)
 }
 
 #[derive(Serialize)]

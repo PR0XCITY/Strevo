@@ -26,7 +26,7 @@ pub enum Staged {
 }
 
 pub struct Desk {
-    data: PathBuf,
+    pub data: PathBuf,
     log: LogFile,
     store: Mutex<Option<Store>>,
     pub staged: Mutex<Option<Staged>>,

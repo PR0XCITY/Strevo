@@ -2,6 +2,9 @@ package io.github.pr0xcity.strevo
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.webkit.WebView
@@ -24,6 +27,11 @@ private const val NETWORK_SDK = 37
 class SecretArgs {
   var name: String = ""
   var value: String = ""
+}
+
+@InvokeArg
+class AddressArgs {
+  var address: String = ""
 }
 
 @InvokeArg
@@ -97,6 +105,18 @@ class PhonePlugin(private val activity: Activity) : Plugin(activity) {
   fun leave(invoke: Invoke) {
     activity.moveTaskToBack(true)
     answer(invoke, true)
+  }
+
+  @Command
+  fun openAddress(invoke: Invoke) {
+    val a = Uri.parse(invoke.parseArgs(AddressArgs::class.java).address)
+    val i = Intent(Intent.ACTION_VIEW, a).addCategory(Intent.CATEGORY_BROWSABLE)
+    try {
+      activity.startActivity(i)
+      answer(invoke, a.scheme == "https")
+    } catch (_: ActivityNotFoundException) {
+      answer(invoke, false)
+    }
   }
 
   @Command

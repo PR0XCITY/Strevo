@@ -1,3 +1,4 @@
+use crate::connect::Connections;
 use crate::state::{today, Desk, Problem, Reply};
 use serde::Deserialize;
 use strevo_core::full::FullView;
@@ -8,7 +9,7 @@ use strevo_core::store::{
 };
 use strevo_core::view::VerdictView;
 use strevo_core::{Clock, Day, Moment, Weekday};
-use tauri::State;
+use tauri::{AppHandle, State};
 
 const TASK_MINUTES: u32 = 30;
 const TASK_SIZES: [u32; 3] = [10, 20, 30];
@@ -317,10 +318,19 @@ pub fn start_focus(
 }
 
 #[tauri::command]
-pub fn end_focus(k: State<Desk>, id: String, result: FocusResult) -> Reply<FullView> {
+pub fn end_focus(
+    k: State<Desk>,
+    c: State<Connections>,
+    id: String,
+    result: FocusResult,
+) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
+    let is_leetcode = k.check(s.is_leetcode_focus(today(), &id))?;
     k.check(s.end_focus(today(), Moment::now(), &id, result))?;
+    if is_leetcode {
+        c.check_now();
+    }
     k.view(s, None)
 }
 
@@ -346,4 +356,60 @@ pub fn save_review(k: State<Desk>, date: Day, why: String) -> Reply<FullView> {
     let s = o.store()?;
     k.check(s.save_review(today(), date, &why))?;
     k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn add_find(k: State<Desk>, date: Day, id: String, draft: DeadlineDraft) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.add_find(today(), &id, &draft))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn park_find(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.park_find(today(), &id))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn hide_find(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.hide_find(&id))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn answer_proposal(k: State<Desk>, date: Day, id: String, accept: bool) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.answer_proposal(&id, accept))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command(async)]
+pub fn open_find_link(a: AppHandle, k: State<Desk>, id: String) -> Reply<()> {
+    let l = k.check(k.open()?.store()?.find_link(&id))?;
+    if open_link(&a, &l) {
+        return Ok(());
+    }
+    Err(Problem("The browser did not open.".into()))
+}
+
+#[cfg(windows)]
+fn open_link(_a: &AppHandle, l: &str) -> bool {
+    crate::system::open_address(l)
+}
+
+#[cfg(target_os = "android")]
+fn open_link(a: &AppHandle, l: &str) -> bool {
+    crate::phone::open_address(a, l)
+}
+
+#[cfg(not(any(windows, target_os = "android")))]
+fn open_link(_a: &AppHandle, _l: &str) -> bool {
+    false
 }

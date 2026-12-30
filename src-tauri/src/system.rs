@@ -60,16 +60,12 @@ pub fn has_startup_entry(name: &str) -> bool {
 }
 
 pub fn open_notification_page() -> bool {
-    let r = unsafe {
-        ShellExecuteW(
-            None,
-            w!("open"),
-            w!("ms-settings:notifications"),
-            None,
-            None,
-            SW_SHOWNORMAL,
-        )
-    };
+    open_address("ms-settings:notifications")
+}
+
+pub fn open_address(s: &str) -> bool {
+    let s = HSTRING::from(s);
+    let r = unsafe { ShellExecuteW(None, w!("open"), &s, None, None, SW_SHOWNORMAL) };
     r.0 as usize > LAUNCHED
 }
 

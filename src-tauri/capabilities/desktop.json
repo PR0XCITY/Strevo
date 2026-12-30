@@ -17,6 +17,9 @@
     "core:window:allow-is-maximized",
     "core:window:allow-start-dragging",
     "core:window:allow-request-user-attention",
+    "allow-set-claude",
+    "allow-pick-inbox",
+    "allow-stop-inbox",
     "allow-offer-pairing",
     "allow-cancel-pairing",
     "allow-answer-pairing"

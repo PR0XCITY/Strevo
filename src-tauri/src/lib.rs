@@ -1,4 +1,7 @@
+#[cfg(desktop)]
+mod claude;
 mod commands;
+mod connect;
 mod files;
 mod jobs;
 mod link;
@@ -79,6 +82,19 @@ pub fn run() -> tauri::Result<()> {
             commands::claim_reward,
             commands::end_reward,
             commands::save_review,
+            commands::add_find,
+            commands::park_find,
+            commands::hide_find,
+            commands::open_find_link,
+            commands::answer_proposal,
+            connect::read_connections,
+            connect::set_leetcode,
+            #[cfg(desktop)]
+            connect::folder::set_claude,
+            #[cfg(desktop)]
+            connect::folder::pick_inbox,
+            #[cfg(desktop)]
+            connect::folder::stop_inbox,
             files::pick_file,
             files::import_file,
             files::export_file,
@@ -137,6 +153,12 @@ fn prepare(a: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let p = a.path();
     let d = state::data_folder(p.app_data_dir()?);
     a.manage(Desk::new(d, p.app_log_dir()?, line));
+    let (bell, rings) = channel();
+    a.manage(connect::Connections::new(bell));
+    let h = a.handle().clone();
+    std::thread::Builder::new()
+        .name("connections".into())
+        .spawn(move || connect::work(&h, &rings))?;
     #[cfg(windows)]
     {
         let t = tray::Tray::build(a)?;

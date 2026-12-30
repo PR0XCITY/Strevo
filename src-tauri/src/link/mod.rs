@@ -18,7 +18,7 @@ const SIDE: Side = Side::Pc;
 const SIDE: Side = Side::Phone;
 
 const LINKED: &str = "linked";
-const SYNCED: &str = "synced";
+pub const SYNCED: &str = "synced";
 const MOST_NAME: usize = 60;
 
 #[derive(Default)]
