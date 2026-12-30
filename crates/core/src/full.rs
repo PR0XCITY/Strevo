@@ -1,3 +1,4 @@
+use crate::claude::{inbox_view, suggestion_view, InboxView, SuggestionView};
 use crate::planner::{
     is_open_on, list_known, plan_day, task_form, DayPlan, Input, Known, KnownKind, TaskForm,
     TaskState,
@@ -19,6 +20,8 @@ pub struct FullView {
     pub ahead: Option<String>,
     pub has_places: bool,
     pub wishes: Vec<WishList>,
+    pub inbox: InboxView,
+    pub suggestion: Option<SuggestionView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -101,8 +104,11 @@ fn next_exam(i: &Input, from: Day) -> Option<String> {
 
 pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Result<FullView> {
     let i = s.planner_input(today)?;
+    let view = build_view(s, today, date, now)?;
     Ok(FullView {
-        view: build_view(s, today, date, now)?,
+        inbox: inbox_view(s, today)?,
+        suggestion: suggestion_view(s, view.workout.as_ref())?,
+        view,
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
         ahead: next_exam(&i, date.unwrap_or(today)),
         has_places: has_places(&s.all()?),

@@ -46,7 +46,7 @@
     },
     {
       "id": "code", "kind": "daily", "name": "One coding problem", "detail": "Any difficulty counts",
-      "ml": 30, "minutes": 40, "order": 3, "goalDate": "2030-12-31",
+      "ml": 30, "minutes": 40, "order": 3, "source": "leetcode", "goalDate": "2030-12-31",
       "examVersion": { "id": "codemin", "name": "One easy problem", "detail": "Keep the habit", "ml": 10, "minutes": 20 }
     },
     {

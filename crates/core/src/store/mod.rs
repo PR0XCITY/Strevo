@@ -4,6 +4,7 @@ mod claims;
 mod clock;
 mod deadlines;
 mod export;
+mod finds;
 mod focus;
 mod merge;
 mod migrate;
@@ -16,6 +17,7 @@ pub use claims::{claim_period, find_claim};
 pub use clock::{new_id, wall_millis};
 pub use deadlines::DeadlineDraft;
 pub use export::{read_export, Export, MAX_EXPORT_BYTES};
+pub use finds::{Kept, CLAUDE};
 pub use merge::{Batch, Change, Peer, Seen};
 pub use nudges::{NUDGE_CHOICES, STARTUP};
 pub use rows::*;
@@ -23,10 +25,10 @@ pub use wishes::{find_wish, has_places, live_wishes, named_reward, WishDraft};
 
 use crate::planner::{Cancel, CustomTask, HabitState, Input, Log, Override, Setup};
 use crate::profile::{read_profile, Habit, Profile};
-use crate::{Day, Result};
+use crate::{Day, Error, Result};
 use clock::{ensure_device, next_stamp};
 use rusqlite::types::{Value as Cell, ValueRef};
-use rusqlite::{params_from_iter, Connection, OptionalExtension};
+use rusqlite::{params_from_iter, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use serde_json::{Map, Value};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -56,6 +58,7 @@ impl Store {
 
     fn prepare(mut c: Connection, p: Option<&Path>) -> Result<Store> {
         c.busy_timeout(Duration::from_secs(5))?;
+        c.set_transaction_behavior(TransactionBehavior::Immediate);
         c.pragma_update(None, "journal_mode", "WAL")?;
         c.pragma_update(None, "synchronous", "FULL")?;
         migrate::migrate(&mut c, p, migrate::MIGRATIONS)?;
@@ -66,6 +69,28 @@ impl Store {
         Ok(Store { c, device })
     }
 
+    pub fn open_existing(p: &Path) -> Result<Store> {
+        let mut c = Connection::open_with_flags(p, OpenFlags::SQLITE_OPEN_READ_WRITE)?;
+        c.busy_timeout(Duration::from_secs(5))?;
+        c.set_transaction_behavior(TransactionBehavior::Immediate);
+        c.pragma_update(None, "synchronous", "FULL")?;
+        if migrate::read_version(&c)? != migrate::MIGRATIONS.len() {
+            return Err(Error::Invalid(
+                "Open Strevo once, so it can update its data.".into(),
+            ));
+        }
+        let Some(device) = clock::read_meta(&c, "device")? else {
+            return Err(Error::Invalid("Open Strevo once first.".into()));
+        };
+        Ok(Store { c, device })
+    }
+
+    pub fn outside_changes(&self) -> Result<i64> {
+        Ok(self
+            .c
+            .pragma_query_value(None, "data_version", first_number)?)
+    }
+
     pub fn device(&self) -> &str {
         &self.device
     }
@@ -73,6 +98,15 @@ impl Store {
     pub fn save<R: Record>(&mut self, r: &R) -> Result<()> {
         let t = self.c.transaction()?;
         write(&t, &self.device, r, false)?;
+        t.commit()?;
+        Ok(())
+    }
+
+    pub(crate) fn save_all<R: Record>(&mut self, l: &[R]) -> Result<()> {
+        let t = self.c.transaction()?;
+        for r in l {
+            write(&t, &self.device, r, false)?;
+        }
         t.commit()?;
         Ok(())
     }
@@ -294,6 +328,10 @@ fn write<R: Record>(c: &Connection, device: &str, r: &R, deleted: bool) -> Resul
 }
 
 fn first_text(r: &rusqlite::Row) -> rusqlite::Result<String> {
+    r.get(0)
+}
+
+fn first_number(r: &rusqlite::Row) -> rusqlite::Result<i64> {
     r.get(0)
 }
 

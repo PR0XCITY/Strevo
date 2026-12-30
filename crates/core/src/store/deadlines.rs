@@ -60,7 +60,7 @@ impl Store {
         }
     }
 
-    fn draft_row(&self, today: Day, x: &DeadlineDraft) -> Result<DeadlineRow> {
+    pub(super) fn draft_row(&self, today: Day, x: &DeadlineDraft) -> Result<DeadlineRow> {
         let old = match &x.id {
             Some(k) => Some(self.known_deadline(k)?),
             None => None,

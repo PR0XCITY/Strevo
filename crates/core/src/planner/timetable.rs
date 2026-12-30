@@ -3,7 +3,7 @@ use super::input::parts_asked;
 use super::words::{count_of, lower_first};
 use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Pour, Task, When};
 use crate::profile::{
-    Class, Exam, ExamVersion, Habit, LabExam, OffKind, Paper, Profile, ShortVersion,
+    Class, Exam, ExamVersion, Habit, LabExam, OffKind, Paper, Profile, ShortVersion, Source,
 };
 use crate::{Day, Weekday};
 
@@ -368,10 +368,30 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
     r
 }
 
+pub fn leetcode_keys(p: &Profile) -> Vec<String> {
+    let mut r = Vec::new();
+    for h in &p.habits {
+        if let Habit::Daily {
+            id,
+            source: Some(Source::Leetcode),
+            ..
+        } = h
+        {
+            r.push(id.clone());
+            r.push(exam_key(id));
+        }
+    }
+    r
+}
+
+fn exam_key(id: &str) -> String {
+    format!("{id}:exam")
+}
+
 fn exam_version_task(id: &str, e: &ExamVersion, levels: bool) -> Task {
     Task {
         id: e.id.clone(),
-        key: format!("{id}:exam"),
+        key: exam_key(id),
         name: e.name.clone(),
         detail: e.detail.clone(),
         ml: e.ml,

@@ -8,7 +8,7 @@ const FREE_DAY_MINUTES: i64 = 570;
 const LIGHT_DAY_MINUTES: i64 = 60;
 const BUSY_REST: i64 = 90;
 const HABIT_ORDER: u8 = 3;
-const LEVELLED: &str = "Coding practice";
+pub const LEVELLED: &str = "Coding practice";
 const WORKOUT: &str = "Work out";
 
 struct Habit {

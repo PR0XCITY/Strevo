@@ -196,8 +196,8 @@ fn every_table_round_trips() {
     round_trip(
         &mut s,
         Find {
-            id: id.clone(),
-            kind: e.clone(),
+            id: "0f".repeat(32),
+            kind: "job".into(),
             title: e.clone(),
             detail: e.clone(),
             source: e.clone(),
@@ -211,8 +211,8 @@ fn every_table_round_trips() {
         &mut s,
         Proposal {
             id,
-            kind: e.clone(),
-            json: "{}".into(),
+            kind: "workout_week".into(),
+            json: r#"[{"weekday":"mon","name":"Walk","detail":""}]"#.into(),
             state: ProposalState::Open,
         },
     );

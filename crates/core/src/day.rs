@@ -268,6 +268,13 @@ pub fn current_day(t: NaiveDateTime) -> Day {
     Day((t - TimeDelta::hours(ROLLOVER_HOURS)).date())
 }
 
+pub fn current_day_at(t: Moment) -> Day {
+    match DateTime::from_timestamp_millis(t.0) {
+        Some(x) => current_day(x.with_timezone(&chrono::Local).naive_local()),
+        None => Day::default(),
+    }
+}
+
 pub fn minute_of_day(t: NaiveDateTime) -> i64 {
     (t - current_day(t).0.and_time(NaiveTime::MIN)).num_minutes()
 }

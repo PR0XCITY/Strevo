@@ -81,7 +81,18 @@ impl Store {
     }
 
     pub fn pour(&mut self, today: Day, d: Day, id: &str, v: Pour) -> Result<()> {
-        let l = self.plan_pour(today, d, id, v, LogSource::User)?;
+        self.pour_from(today, d, id, v, LogSource::User)
+    }
+
+    pub(crate) fn pour_from(
+        &mut self,
+        today: Day,
+        d: Day,
+        id: &str,
+        v: Pour,
+        source: LogSource,
+    ) -> Result<()> {
+        let l = self.plan_pour(today, d, id, v, source)?;
         let t = self.c.transaction()?;
         l.write(&t, &self.device)?;
         t.commit()?;
@@ -337,7 +348,7 @@ fn tier_text(t: Tier) -> Result<String> {
     Ok(serde_json::from_value(serde_json::to_value(t)?)?)
 }
 
-fn all_ever<R: Record>(c: &Connection, k: &str, v: &str) -> Result<Vec<R>> {
+pub(super) fn all_ever<R: Record>(c: &Connection, k: &str, v: &str) -> Result<Vec<R>> {
     let q = format!("SELECT * FROM \"{}\" WHERE \"{k}\" = ?1", R::TABLE);
     read_rows(c, &q, &[super::Cell::Text(v.into())])
 }

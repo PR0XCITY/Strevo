@@ -24,6 +24,7 @@ pub struct Glance {
     pub text: String,
     pub classes_end: Option<i64>,
     pub alarms: Vec<Alarm>,
+    pub inbox: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq, Serialize)]
@@ -69,7 +70,16 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
         text: work_text(&l),
         classes_end: last_class_end(&p),
         alarms: list_alarms(s, &i, now)?,
+        inbox: inbox_line(s.new_finds()?.len()),
     })
+}
+
+fn inbox_line(n: usize) -> Option<String> {
+    match n {
+        0 => None,
+        1 => Some("1 find in your inbox".into()),
+        n => Some(format!("{n} finds in your inbox")),
+    }
 }
 
 pub(crate) fn greeting_title(p: Option<&Profile>) -> String {

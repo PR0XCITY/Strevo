@@ -54,6 +54,19 @@ pub struct Task {
     pub writes_detail: bool,
 }
 
+pub fn leetcode_task(i: &Input, p: &DayPlan) -> Option<String> {
+    let l = match &i.setup {
+        Setup::Timetable(x) => timetable::leetcode_keys(x),
+        Setup::Week(_) => vec![week::LEVELLED.into()],
+    };
+    for t in &p.tasks {
+        if l.contains(&t.key) {
+            return Some(t.id.clone());
+        }
+    }
+    None
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct ClassSlot {

@@ -273,12 +273,9 @@ record!(TaskSkip, "task_skip", ["date", "task_id"]);
 record!(Cancel, "class_cancel", ["date", "start", "course"]);
 record!(PaperOverride, "paper_override", ["date"]);
 record!(HabitRow, "habit_state", ["habit_id"]);
-record!(WorkoutPlan, "workout_plan", ["weekday"]);
 record!(WorkoutLog, "workout_log", ["date", "name"]);
 record!(WishPick, "wish_pick", ["slot", "since"]);
 record!(RewardClaim, "reward_claim", ["tier", "period"]);
-record!(Find, "find", ["id"]);
-record!(Proposal, "proposal", ["id"]);
 record!(Review, "review", ["week"]);
 
 impl Record for FocusSession {
@@ -290,6 +287,36 @@ impl Record for FocusSession {
             return Err(Error::Invalid("That focus has a wrong end.".into()));
         }
         check_amounts(0, self.minutes)
+    }
+}
+
+impl Record for WorkoutPlan {
+    const TABLE: &'static str = "workout_plan";
+    const KEYS: &'static [&'static str] = &["weekday"];
+
+    fn check(&self) -> Result<()> {
+        if is_long(&self.detail) {
+            return Err(Error::Invalid("That detail is too long.".into()));
+        }
+        check_name(&self.name)
+    }
+}
+
+impl Record for Find {
+    const TABLE: &'static str = "find";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        crate::inbox::check_find(self)
+    }
+}
+
+impl Record for Proposal {
+    const TABLE: &'static str = "proposal";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        crate::claude::check_proposal(self)
     }
 }
 
