@@ -162,11 +162,10 @@ export function Today() {
         </div>
         <div className={styles.middle}>
           <Bottle
-            size="today"
+            shape="rounded"
+            scale={1.8}
             percent={d.percent}
             label={`${d.poured} of ${d.total} ml`}
-            poured={d.poured}
-            total={d.total}
             drops={drops}
             parties={parties}
             isLifted={d.isFull}

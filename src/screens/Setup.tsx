@@ -168,7 +168,8 @@ export function Setup() {
           </div>
           <div className={styles.bottle}>
             <Bottle
-              size="setup"
+              shape="round"
+              scale={1.8}
               percent={Math.round(((step + 1) / STEPS) * 100)}
               label={`Step ${step + 1} of ${STEPS}`}
             />

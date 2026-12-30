@@ -9,7 +9,7 @@ import styles from "./ReviewSheet.module.css";
 function renderDay(d: WeekDay) {
   return (
     <div key={d.date} className={styles.day}>
-      <Bottle size="tiny" percent={d.percent} label={`${d.short}, ${d.percent}% full`} />
+      <Bottle shape="rounded" scale={0.4} percent={d.percent} label={`${d.short}, ${d.percent}% full`} />
       <span>{d.name}</span>
     </div>
   );

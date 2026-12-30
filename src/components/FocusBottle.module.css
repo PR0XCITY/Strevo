@@ -1,0 +1,42 @@
+.bottle {
+  position: relative;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  padding-top: 41%;
+  clip-path: inset(0 0 calc(100% - var(--surface)));
+}
+
+.time {
+  display: flex;
+  justify-content: center;
+  font-size: 37px;
+  line-height: 1.2;
+}
+
+.digit {
+  width: 0.66em;
+  text-align: center;
+}
+
+.colon {
+  width: 0.32em;
+  text-align: center;
+}
+
+.line {
+  color: var(--accent);
+  font-size: 10.5px;
+  text-align: center;
+}
+
+.wet {
+  color: var(--on-accent);
+  clip-path: inset(var(--surface) 0 0);
+}
+
+.wet .line {
+  color: var(--on-accent);
+}

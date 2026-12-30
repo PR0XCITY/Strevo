@@ -7,9 +7,9 @@ import { hasNoWish, useDesk } from "../desk";
 import styles from "./Shelf.module.css";
 
 const SHAPES = {
-  day: { size: "rounded", tint: "blue" },
-  week: { size: "round", tint: "orange" },
-  month: { size: "square", tint: "silver" },
+  day: { shape: "rounded", scale: 1.36 },
+  week: { shape: "round", scale: 1.42 },
+  month: { shape: "tall", scale: 1.2 },
 } as const;
 
 const PLACES = ["Away from home", "At home"];

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState, type SyntheticEvent } from "react";
 import type { FocusOption, FocusPlan, FocusView, Level } from "../api";
 import { clockText, secondsLeft, useNow } from "../countdown";
 import { askForAttention } from "../window";
-import { Bottle } from "./Bottle";
 import { Button } from "./Button";
+import { FocusBottle } from "./FocusBottle";
 import styles from "./FocusLayer.module.css";
+import { Plank } from "./Plank";
 import { Stepper } from "./Stepper";
 import { TitleBar } from "./TitleBar";
 
@@ -44,8 +45,9 @@ function Pick({ name, plan: p, onStart, onQuit }: PickProps) {
 
   return (
     <>
-      <Bottle size="focus" percent={0} label={`${minutes} minutes`} text={`${minutes}:00`} />
-      <h2 className={styles.name}>{name}</h2>
+      <FocusBottle percent={0} text={`${minutes}:00`} line="ready when you are" />
+      <Plank className={styles.plank} />
+      <h1 className={styles.name}>{name}</h1>
       <p className={styles.line}>{p.ask}</p>
       <div className={styles.options} role="group" aria-label={p.ask}>
         {p.options.map(renderOption)}
@@ -62,7 +64,7 @@ function Pick({ name, plan: p, onStart, onQuit }: PickProps) {
         />
       </div>
       <div className={styles.buttons}>
-        <Button kind="main" isWide data-first onClick={start}>
+        <Button kind="main" className={styles.main} data-first onClick={start}>
           Start
         </Button>
         <Button kind="plain" onClick={onQuit}>
@@ -110,21 +112,22 @@ function Run({ focus: f, onEnd }: RunProps) {
 
   return (
     <>
-      <Bottle
-        size="focus"
+      <FocusBottle
         percent={(1 - left / total) * 100}
-        label={`${Math.ceil(left / 60)} minutes left`}
         text={clockText(left)}
+        line={`left of ${Math.round(total / 60)} min`}
+        isWaving={!isOver}
       />
-      <h2 className={styles.name}>{f.name}</h2>
+      <Plank className={styles.plank} />
+      <h1 className={styles.name}>{f.name}</h1>
       <p className={styles.line} role="status">
         {line}
       </p>
       <div className={styles.buttons}>
-        <Button kind="main" isWide onClick={finish}>
+        <Button kind="main" className={styles.main} onClick={finish}>
           {f.doneLabel}
         </Button>
-        <Button disabled={!isHalf} onClick={stopHalf}>
+        <Button kind="plain" disabled={!isHalf} onClick={stopHalf}>
           {isOver ? "Stop here, count it as half" : "Stop, count it as half"}
         </Button>
         <Button kind="plain" onClick={leave}>
@@ -176,7 +179,9 @@ export function FocusLayer({ name, plan, focus, onStart, onQuit, onEnd }: Props)
       onCancel={hold}
       onClose={closed}
     >
-      <TitleBar />
+      <TitleBar>
+        <span className={styles.brand}>Strevo</span>
+      </TitleBar>
       <div className={styles.body}>
         {focus ? (
           <Run key={focus.id} focus={focus} onEnd={onEnd} />

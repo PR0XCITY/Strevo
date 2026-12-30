@@ -48,8 +48,9 @@ function DayBottle({ day: d }: { day: WeekDay }) {
   return (
     <button className={styles.day} aria-pressed={d.isPicked} onClick={pick}>
       <Bottle
-        size="mini"
-        tint={d.isPicked ? "picked" : "glassy"}
+        shape="rounded"
+        scale={0.52}
+        isLit={d.isPicked}
         percent={d.percent}
         label={d.short}
       />

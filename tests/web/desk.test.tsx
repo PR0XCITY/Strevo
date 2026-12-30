@@ -273,7 +273,7 @@ test("the main button asks for a length, then starts the timer", async function 
   expect(sent("start_focus")).toEqual([
     { task: view.day.nextTask?.id, minutes: 50, level: null },
   ]);
-  expect(await d.findByText("50:00")).toBeTruthy();
+  expect(await d.findByRole("timer", { name: "50:00" })).toBeTruthy();
   expect(d.getByRole("button", { name: "Stop, count it as half" })).toHaveProperty(
     "disabled",
     true,
@@ -284,13 +284,13 @@ test("a running focus follows the clock, not the ticks", async function run() {
   runFocus(30, 50);
   render(<App />);
   const d = within(await screen.findByRole("dialog"));
-  expect(d.getByText(/^(20:00|19:59)$/)).toBeTruthy();
+  expect(d.getByRole("timer", { name: /^(20:00|19:59)$/ })).toBeTruthy();
   const b = d.getByRole("button", { name: "Stop, count it as half" });
   expect(b).toHaveProperty("disabled", false);
   const wake = Date.now() + 40 * 60000;
   vi.spyOn(Date, "now").mockReturnValue(wake);
   fireEvent(document, new Event("visibilitychange"));
-  expect(await d.findByText("0:00")).toBeTruthy();
+  expect(await d.findByRole("timer", { name: "0:00" })).toBeTruthy();
   expect(d.getByText("Time. Stop here or keep going, both count.")).toBeTruthy();
   vi.restoreAllMocks();
   await userEvent.click(d.getByRole("button", { name: "Stop here, count it as half" }));
