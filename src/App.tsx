@@ -30,6 +30,7 @@ import { Setup } from "./screens/Setup";
 import { Shelf } from "./screens/Shelf";
 import { Timetable } from "./screens/Timetable";
 import { Today } from "./screens/Today";
+import { Week } from "./screens/Week";
 import { Workout } from "./screens/Workout";
 import { Sheets } from "./sheets/Sheets";
 import { TimeUpSheet } from "./sheets/TimeUpSheet";
@@ -402,7 +403,7 @@ export function App() {
         aria-current={t.id === tab ? "page" : undefined}
         onClick={pick}
       >
-        {t.name}{" "}
+        {t.id === "timetable" && view?.kinds ? "Week" : t.name}{" "}
         {t.id === "inbox" && finds > 0 && <span className={styles.count}>{finds}</span>}
       </button>
     );
@@ -424,7 +425,8 @@ export function App() {
 
   const picked = day.tasks.find(isFocused);
 
-  const Screen = TABS.find(isCurrent)?.Screen ?? Today;
+  const Screen =
+    tab === "timetable" && view.kinds ? Week : (TABS.find(isCurrent)?.Screen ?? Today);
 
   return (
     <DeskContext value={desk}>

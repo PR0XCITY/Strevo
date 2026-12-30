@@ -5,7 +5,9 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { View } from "../../src/api";
 import body from "../fixtures/body.json";
+import own from "../fixtures/public.json";
 import plan from "../fixtures/plan-menu.json";
+import setup from "../fixtures/setup.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
 
@@ -52,7 +54,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body, ...setup }) as View;
   calls = [];
   replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null, read_connections: { leetcode: { username: null, line: "Pours by itself when you solve one." } } };
   mockWindows("main");
@@ -103,6 +105,18 @@ test("the bottom bar reaches every screen", async function run() {
     await userEvent.click(await screen.findByRole("button", { name: n }));
     expect(await screen.findByText(text)).toBeTruthy();
   }
+});
+
+test("without a timetable the phone asks for the kind of day and has no semester", async function run() {
+  view = structuredClone<unknown>(own) as View;
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Light" }));
+  expect(sent("set_kind")).toEqual([{ date: "2030-09-03", kind: "light" }]);
+  await userEvent.click(screen.getByRole("button", { name: "Week" }));
+  expect(await screen.findByText("What kind of day is it?")).toBeTruthy();
+  expect(screen.queryByText(/class|holiday/i)).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: "More" }));
+  expect(screen.queryByRole("button", { name: /^Semester/ })).toBeNull();
 });
 
 test("choosing a reminder asks for notifications only when they are off", async function run() {

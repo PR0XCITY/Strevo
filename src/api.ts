@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 export type Weekday = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 export type Pour = 0 | 0.5 | 1;
+export type DayKind = "busy" | "free" | "light";
 export type When = "every_day" | "work_days" | "free_days" | "just_this_day";
 
 export interface ClassSlot {
@@ -353,6 +354,48 @@ export interface View {
   suggestion: SuggestionView | null;
   weight: WeightView;
   gym: GymView;
+  setup: SetupView;
+  kinds: KindsView | null;
+}
+
+export interface WeekDraft {
+  habits: string[];
+  busy: Weekday[];
+  freeFrom: string;
+}
+
+export interface SetupView extends WeekDraft {
+  needsHabits: boolean;
+  hasFileHabits: boolean;
+  hasLock: boolean;
+  line: string;
+  choices: string[];
+  times: string[];
+}
+
+export interface KindDay {
+  date: string;
+  kind: DayKind;
+  amount: string;
+  session: string;
+  canChange: boolean;
+}
+
+export interface KindsView {
+  kind: DayKind;
+  line: string;
+  canChange: boolean;
+  week: KindDay[];
+}
+
+export interface SectionLine {
+  when: string;
+  what: string;
+}
+
+export interface Section {
+  title: string;
+  lines: SectionLine[];
 }
 
 export interface SeriesLine {
@@ -369,6 +412,9 @@ export interface ProfilePreview {
   series: SeriesLine[];
   enjoy: string[];
   rewards: Partial<RewardNames>;
+  dates: Section[];
+  isPack: boolean;
+  hasHabits: boolean;
 }
 
 export interface ExportPreview {
@@ -562,6 +608,22 @@ export function setTaskState(date: string, key: string, state: TaskState) {
   return invoke<View>("set_task_state", { date, key, state });
 }
 
+export function setKind(date: string, kind: DayKind) {
+  return invoke<View>("set_kind", { date, kind });
+}
+
+export function saveWeek(date: string, week: WeekDraft) {
+  return invoke<View>("save_week", { date, week });
+}
+
+export function removeTimetable(date: string, week: WeekDraft) {
+  return invoke<View>("remove_timetable", { date, week });
+}
+
+export function putBackTimetable(date: string) {
+  return invoke<View>("put_back_timetable", { date });
+}
+
 export function toggleHoliday(date: string) {
   return invoke<View>("toggle_holiday", { date });
 }
@@ -680,6 +742,18 @@ export function importFile(date: string | null, parts: Record<string, number>) {
 
 export function exportFile() {
   return invoke<string | null>("export_file");
+}
+
+export function showPack() {
+  return invoke<Section[]>("show_pack");
+}
+
+export function exportPack() {
+  return invoke<string | null>("export_pack");
+}
+
+export function readRequest() {
+  return invoke<string>("read_request");
 }
 
 export function backUpNow() {

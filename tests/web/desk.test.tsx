@@ -8,6 +8,7 @@ import { App } from "../../src/App";
 import type { FindView, ProfilePreview, TaskView, View } from "../../src/api";
 import body from "../fixtures/body.json";
 import plan from "../fixtures/plan-menu.json";
+import setup from "../fixtures/setup.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
 
@@ -34,7 +35,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body, ...setup }) as View;
   calls = [];
   replies = { take_ask: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
   mockWindows("main");
@@ -217,6 +218,9 @@ test("setup picks rewards, asks about parts and imports the file", async functio
     series: [{ id: "course", name: "Online course", done: 2, total: 12 }],
     enjoy: [],
     rewards: {},
+    dates: [{ title: "Midterm", lines: [{ when: "Tue 15 Oct", what: "Maths" }] }],
+    isPack: false,
+    hasHabits: true,
   };
   view.isReady = false;
   view.hasProfile = false;
@@ -231,18 +235,20 @@ test("setup picks rewards, asks about parts and imports the file", async functio
   render(<App />);
   const next = await screen.findByRole("button", { name: "Next" });
   expect(next).toHaveProperty("disabled", true);
+  await userEvent.click(screen.getByRole("button", { name: "I have a Strevo file or class pack" }));
   await userEvent.click(screen.getByRole("button", { name: "Music" }));
   await userEvent.click(next);
   await userEvent.click(screen.getByRole("button", { name: "One album, no skipping" }));
   await userEvent.click(screen.getByRole("button", { name: "Next" }));
-  expect(screen.getByRole("button", { name: "Start" })).toHaveProperty("disabled", true);
-  await userEvent.click(screen.getByRole("button", { name: "Choose file" }));
+  expect(screen.getByText("Step 3 of 3")).toBeTruthy();
+  expect(screen.getByText("Tue 15 Oct")).toBeTruthy();
   await userEvent.click(await screen.findByRole("button", { name: "One more, Online course" }));
   await userEvent.click(screen.getByRole("button", { name: "Start" }));
   expect(await screen.findByRole("button", { name: /^One coding problem/ })).toBeTruthy();
   expect(sent("set_enjoy")[0]?.items).toEqual(["Music"]);
   expect(sent("set_rewards")[0]?.rewards).toMatchObject({ day: "One album, no skipping" });
   expect(sent("import_file")[0]).toEqual({ date: null, parts: { course: 3 } });
+  expect(sent("save_week")).toEqual([]);
 });
 
 test("the header drags the window but its buttons do not", async function run() {
@@ -259,7 +265,7 @@ test("the header drags the window but its buttons do not", async function run() 
 test("window buttons work in the header, in a sheet and in setup", async function run() {
   view.isReady = false;
   const r = render(<App />);
-  await screen.findByText("Step 1 of 3");
+  await screen.findByText("Step 1 of 2");
   await userEvent.click(await screen.findByRole("button", { name: "Close window" }));
   expect(sent("plugin:window|close")).toHaveLength(1);
   r.unmount();

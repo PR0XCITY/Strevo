@@ -101,10 +101,7 @@ fn describe(a: &AppHandle) -> Reply<PhoneView> {
     let (name, colour, reminder) = {
         let mut o = k.open()?;
         let s = o.store()?;
-        let name = match k.check(s.profile())? {
-            Some(p) => p.name.trim().to_string(),
-            None => String::new(),
-        };
+        let name = k.check(s.user_name())?;
         (name, k.check(s.colour())?, k.check(s.reminder())?)
     };
     Ok(PhoneView {

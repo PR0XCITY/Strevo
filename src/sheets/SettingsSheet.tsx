@@ -156,6 +156,18 @@ export function SettingsSheet() {
     open("import");
   }
 
+  function openWeek() {
+    open("week");
+  }
+
+  function openPack() {
+    open("pack");
+  }
+
+  function leaveTimetable() {
+    open("leave");
+  }
+
   async function save() {
     try {
       const n = await exportFile();
@@ -181,20 +193,51 @@ export function SettingsSheet() {
         {isDesktop ? <StartupSection /> : <PhoneSection />}
         {isDesktop && <LinkSection />}
         {isDesktop && <HabitList />}
+        {!view.setup.hasFileHabits && (
+          <div className={styles.section}>
+            <span>
+              <b>{view.hasProfile ? "Pick habits" : "Your week"}</b>
+              <span>{view.hasProfile ? "Add one, or let one go." : view.setup.line}</span>
+            </span>
+            <Button
+              kind="plain"
+              aria-label={view.hasProfile ? "Change your habits" : "Change your habits and week"}
+              onClick={openWeek}
+            >
+              Change
+            </Button>
+          </div>
+        )}
         <ConnectionList />
         <div className={styles.section}>
           <span>
             <b>Timetable</b>
             <span>
-              {view.semester
+              {view.hasProfile
                 ? `${view.semester} is loaded.`
-                : "Nothing is loaded."}
+                : "Do your days follow one? Strevo can plan around it."}
             </span>
           </span>
+          {view.hasProfile && (
+            <Button kind="plain" aria-label="Remove your timetable" onClick={leaveTimetable}>
+              Remove
+            </Button>
+          )}
           <Button kind="plain" onClick={openImport}>
-            Import a file
+            {view.hasProfile ? "Import a file" : "Add one"}
           </Button>
         </div>
+        {view.hasProfile && (
+          <div className={styles.section}>
+            <span>
+              <b>Class pack</b>
+              <span>Your classes, holidays and exams for classmates. Nothing personal goes in.</span>
+            </span>
+            <Button kind="plain" onClick={openPack}>
+              Look inside
+            </Button>
+          </div>
+        )}
         <div className={styles.section}>
           <span>
             <b>Your data</b>

@@ -8,8 +8,11 @@ use std::io::Write;
 use std::path::PathBuf;
 use std::sync::PoisonError;
 use strevo_core::full::FullView;
-use strevo_core::profile::{read_profile, Habit, Profile};
-use strevo_core::store::{list_backups, read_export, MAX_EXPORT_BYTES};
+use strevo_core::profile::{
+    describe, describe_dates, pack_of, read_pack, read_profile, timetable_prompt, Habit, Profile,
+    Section,
+};
+use strevo_core::store::{has_habits, list_backups, read_export, MAX_EXPORT_BYTES};
 use strevo_core::{Day, Weekday};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
@@ -29,6 +32,9 @@ pub enum Preview {
         series: Vec<SeriesLine>,
         enjoy: Vec<String>,
         rewards: BTreeMap<String, String>,
+        dates: Vec<Section>,
+        is_pack: bool,
+        has_habits: bool,
     },
     Export {
         made: String,
@@ -125,11 +131,16 @@ fn read_picked(k: &Desk, f: File) -> Reply<(Staged, Preview)> {
         };
         return Ok((Staged::Export(Box::new(e)), v));
     }
-    let v = preview_profile(&k.check(read_profile(&b))?);
+    if let Some(x) = k.check(read_pack(&b))? {
+        let p = Profile::from(x);
+        let b = k.check(serde_json::to_vec(&p).map_err(Into::into))?;
+        return Ok((Staged::Profile(b), preview_profile(&p, true)));
+    }
+    let v = preview_profile(&k.check(read_profile(&b))?, false);
     Ok((Staged::Profile(b), v))
 }
 
-fn preview_profile(p: &Profile) -> Preview {
+fn preview_profile(p: &Profile, is_pack: bool) -> Preview {
     let mut days = Vec::new();
     for w in &Weekday::ALL[..5] {
         let mut l = Vec::new();
@@ -185,6 +196,9 @@ fn preview_profile(p: &Profile) -> Preview {
         series,
         enjoy: p.enjoy.clone(),
         rewards,
+        dates: describe_dates(&pack_of(p)),
+        is_pack,
+        has_habits: has_habits(p),
     }
 }
 
@@ -211,16 +225,47 @@ pub fn import_file(
     k.view(s, date)
 }
 
+fn ask_where(a: &AppHandle, title: &str, name: &str) -> Option<FilePath> {
+    a.dialog()
+        .file()
+        .set_title(title)
+        .add_filter("Strevo file", &["json"])
+        .set_file_name(name)
+        .blocking_save_file()
+}
+
+fn own_timetable(k: &Desk) -> Reply<Profile> {
+    let mut o = k.open()?;
+    match k.check(o.store()?.profile())? {
+        Some(p) => Ok(p),
+        None => Err(Problem("There is no timetable to share yet.".into())),
+    }
+}
+
+#[tauri::command]
+pub fn show_pack(k: State<Desk>) -> Reply<Vec<Section>> {
+    Ok(describe(&pack_of(&own_timetable(&k)?)))
+}
+
+#[tauri::command]
+pub async fn export_pack(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<String>> {
+    let Some(f) = ask_where(&a, "Save the class pack", "strevo-class-pack.json") else {
+        return Ok(None);
+    };
+    let x = pack_of(&own_timetable(&k)?);
+    let t = k.check(serde_json::to_string_pretty(&x).map_err(Into::into))?;
+    save_picked(&a, &k, f, &t).map(Some)
+}
+
+#[tauri::command]
+pub fn read_request() -> String {
+    timetable_prompt()
+}
+
 #[tauri::command]
 pub async fn export_file(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<String>> {
-    let f = a
-        .dialog()
-        .file()
-        .set_title("Save your data")
-        .add_filter("Strevo file", &["json"])
-        .set_file_name(format!("strevo-{}.json", today()))
-        .blocking_save_file();
-    let Some(f) = f else {
+    let n = format!("strevo-{}.json", today());
+    let Some(f) = ask_where(&a, "Save your data", &n) else {
         return Ok(None);
     };
     let t = {

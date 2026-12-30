@@ -7,7 +7,8 @@ import { ExerciseSheet } from "./ExerciseSheet";
 import { FindSheet, LinkSheet } from "./FindSheet";
 import { GymSheet } from "./GymSheet";
 import { HabitsSheet } from "./HabitsSheet";
-import { ImportSheet } from "./ImportSheet";
+import { ImportSheet, MadeSheet } from "./ImportSheet";
+import { PackSheet } from "./PackSheet";
 import { PairSheet } from "./PairSheet";
 import { RemoveSheet } from "./RemoveSheet";
 import { ReviewSheet } from "./ReviewSheet";
@@ -17,6 +18,7 @@ import { SuggestionSheet } from "./SuggestionSheet";
 import { TaskActions } from "./TaskActions";
 import { TaskSheet } from "./TaskSheet";
 import { UnlockSheet } from "./UnlockSheet";
+import { LeaveSheet, WeekSheet } from "./WeekSheet";
 import { WeightSheet } from "./WeightSheet";
 import { WishesSheet } from "./WishesSheet";
 import { WorkoutSheet } from "./WorkoutSheet";
@@ -30,6 +32,10 @@ const SHEETS = {
   workout: WorkoutSheet,
   unlock: UnlockSheet,
   import: ImportSheet,
+  made: MadeSheet,
+  pack: PackSheet,
+  week: WeekSheet,
+  leave: LeaveSheet,
   habits: HabitsSheet,
   pair: PairSheet,
   actions: TaskActions,

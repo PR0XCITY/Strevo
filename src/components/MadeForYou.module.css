@@ -1,0 +1,86 @@
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  max-width: 560px;
+  padding-left: 30px;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--accent);
+  font-size: var(--size-name);
+}
+
+.steps b {
+  font-size: var(--size-name);
+}
+
+.steps p {
+  margin-top: 1px;
+  color: var(--text-2);
+}
+
+.steps .mark {
+  color: var(--mark);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin-top: 9px;
+}
+
+.steps .request {
+  margin: 12px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.edge {
+  margin-left: -8px;
+}
+
+.problem {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.problem p {
+  flex: 1;
+  min-width: 0;
+  max-width: 520px;
+  color: var(--mark);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.problem button {
+  flex: none;
+}
+
+:global([data-phone]) .problem {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+:global([data-phone]) .buttons {
+  gap: 16px;
+  margin-top: 14px;
+}

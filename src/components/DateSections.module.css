@@ -1,0 +1,33 @@
+.section {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  gap: 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+
+.section b {
+  overflow-wrap: anywhere;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.line span {
+  color: var(--text-list);
+  overflow-wrap: anywhere;
+}
+
+.line span:first-child {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  line-height: 1.6;
+}
+
+:global([data-phone]) .section {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}

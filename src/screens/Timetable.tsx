@@ -52,7 +52,7 @@ function hasTags(d: WeekDay) {
   return d.exam !== null || d.classes.length > 0;
 }
 
-function DayHead({ day: d }: { day: WeekDay }) {
+export function DayHead({ day: d }: { day: WeekDay }) {
   const { show } = useDesk();
   function pick() {
     show(d.date);
@@ -93,7 +93,8 @@ function DayColumn({ day: d }: { day: WeekDay }) {
           onClick={pick}
         >
           <span>
-            {d.exam.exam}, slot {d.exam.slot}
+            {d.exam.exam}
+            {d.exam.slot && `, slot ${d.exam.slot}`}
           </span>
           <b>{d.exam.hasPaper ? d.exam.name : "No paper"}</b>
         </button>
@@ -173,7 +174,7 @@ export function renderMonth(m: MonthView) {
   );
 }
 
-function renderTask(t: TaskView) {
+export function renderTask(t: TaskView) {
   return (
     <div key={t.id} className={styles.task}>
       <span title={t.name}>

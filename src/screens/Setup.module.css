@@ -70,8 +70,22 @@
   color: var(--accent-light);
 }
 
-.error {
-  color: var(--mark);
+.ways {
+  margin-top: 10px;
+}
+
+.ways b {
+  font-size: var(--size-name);
+}
+
+.ways p {
+  color: var(--text-2);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 22px;
 }
 
 .buttons {

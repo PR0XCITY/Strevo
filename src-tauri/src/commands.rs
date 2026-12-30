@@ -2,10 +2,10 @@ use crate::connect::Connections;
 use crate::state::{today, Desk, Problem, Reply};
 use serde::Deserialize;
 use strevo_core::full::FullView;
-use strevo_core::planner::{CustomTask, Level, Pour, TaskEdit, TaskState, When};
+use strevo_core::planner::{CustomTask, DayKind, Level, Pour, TaskEdit, TaskState, When};
 use strevo_core::store::{
-    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, SetDraft, Tier, WishDraft,
-    WorkoutPlan, AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
+    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, SetDraft, Tier, WeekDraft,
+    WishDraft, WorkoutPlan, AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
 };
 use strevo_core::view::VerdictView;
 use strevo_core::{Clock, Day, Moment, Weekday};
@@ -73,6 +73,39 @@ pub fn set_task_state(k: State<Desk>, date: Day, key: String, state: TaskState) 
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_task_state(today(), &key, state))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_kind(k: State<Desk>, date: Day, kind: DayKind) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_kind(today(), date, kind))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn save_week(k: State<Desk>, date: Day, week: WeekDraft) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_week(today(), &week))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn remove_timetable(k: State<Desk>, date: Day, week: WeekDraft) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.back_up(&k.backups(), today(), true))?;
+    k.check(s.remove_timetable(today(), &week))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn put_back_timetable(k: State<Desk>, date: Day) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.put_back_timetable(today()))?;
     k.view(s, Some(date))
 }
 

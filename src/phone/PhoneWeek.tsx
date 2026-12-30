@@ -2,6 +2,7 @@ import { toggleClass, toggleHoliday, type ClassSlot, type TaskView, type WeekDay
 import { Button } from "../components/Button";
 import { ExamCard } from "../components/ExamCard";
 import { Head } from "../components/Head";
+import { KindPicker } from "../components/KindPicker";
 import { IconButton } from "../components/IconButton";
 import { Plank } from "../components/Plank";
 import { useDesk } from "../desk";
@@ -55,17 +56,9 @@ function renderTask(t: TaskView) {
   );
 }
 
-export function PhoneWeek() {
-  const { view, act, show, open } = useDesk();
+function Classes() {
+  const { view, act, open } = useDesk();
   const d = view.day;
-
-  function goBack() {
-    show(view.previousWeek);
-  }
-
-  function goOn() {
-    show(view.nextWeek);
-  }
 
   function flip() {
     void act(toggleHoliday(d.date));
@@ -77,14 +70,6 @@ export function PhoneWeek() {
 
   return (
     <>
-      <Head title={view.weekTitle}>
-        <span className={styles.arrows}>
-          <IconButton icon="left" label="Previous week" onClick={goBack} />
-          <IconButton icon="right" label="Next week" onClick={goOn} />
-        </span>
-      </Head>
-      <div className={styles.week}>{view.week.map(renderDay)}</div>
-      <Plank />
       <div className={styles.classes}>
         {d.exam ? <ExamCard /> : d.classes.map(renderClass)}
         {!d.exam && !d.classes.length && <p className={styles.none}>{d.note || "No classes"}</p>}
@@ -97,6 +82,33 @@ export function PhoneWeek() {
           </button>
         </div>
       )}
+    </>
+  );
+}
+
+export function PhoneWeek() {
+  const { view, show } = useDesk();
+  const d = view.day;
+
+  function goBack() {
+    show(view.previousWeek);
+  }
+
+  function goOn() {
+    show(view.nextWeek);
+  }
+
+  return (
+    <>
+      <Head title={view.weekTitle}>
+        <span className={styles.arrows}>
+          <IconButton icon="left" label="Previous week" onClick={goBack} />
+          <IconButton icon="right" label="Next week" onClick={goOn} />
+        </span>
+      </Head>
+      <div className={styles.week}>{view.week.map(renderDay)}</div>
+      <Plank />
+      {view.kinds ? <KindPicker /> : <Classes />}
       <h2 className={styles.title}>On the shelf that day</h2>
       {d.newLine && <p className={styles.mark}>{d.newLine}</p>}
       {d.tasks.map(renderTask)}

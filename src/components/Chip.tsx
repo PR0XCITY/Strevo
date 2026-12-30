@@ -4,15 +4,16 @@ import styles from "./Chip.module.css";
 interface Props {
   name: string;
   isOn: boolean;
+  isDisabled?: boolean;
   onPick: (name: string) => void;
 }
 
-export function Chip({ name, isOn, onPick }: Props) {
+export function Chip({ name, isOn, isDisabled, onPick }: Props) {
   function pick() {
     onPick(name);
   }
   return (
-    <button type="button" className={styles.chip} aria-pressed={isOn} onClick={pick}>
+    <button type="button" className={styles.chip} aria-pressed={isOn} disabled={isDisabled} onClick={pick}>
       {name}
     </button>
   );

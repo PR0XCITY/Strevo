@@ -1,54 +1,84 @@
-import { useState } from "react";
-import { importFile, pickFile, type Preview } from "../api";
+import { importFile } from "../api";
 import { Button } from "../components/Button";
-import { ImportPreview, startingParts } from "../components/ImportPreview";
+import { FileProblem } from "../components/FileProblem";
+import { ImportPreview } from "../components/ImportPreview";
+import { MadeForYou } from "../components/MadeForYou";
 import { Sheet } from "../components/Sheet";
-import { errorText, useDesk } from "../desk";
+import { useDesk } from "../desk";
+import { useFile } from "../file";
 import styles from "./sheets.module.css";
 
-export function ImportSheet() {
+function useImport() {
   const { view, act, close, say } = useDesk();
-  const [file, setFile] = useState<Preview | null>(null);
-  const [parts, setParts] = useState<Record<string, number>>({});
-  const [error, setError] = useState("");
-
-  async function choose() {
-    try {
-      const p = await pickFile();
-      if (!p) return;
-      setFile(p);
-      setParts(p.kind === "profile" ? startingParts(p.series) : {});
-      setError("");
-    } catch (e) {
-      setFile(null);
-      setError(errorText(e));
-    }
-  }
+  const picked = useFile();
 
   async function bringIn() {
-    if (await act(importFile(view.day.date, parts))) {
+    if (await act(importFile(view.day.date, picked.parts))) {
       close();
       say("Imported. Your logs are still here.");
     }
   }
 
+  return { picked, bringIn };
+}
+
+function describeFiles(hasFileHabits: boolean) {
+  if (hasFileHabits) {
+    return "A class pack changes only your classes, holidays and exams. A full file replaces your habits too. An export brings back your own data. Your logs are never removed.";
+  }
+  return "A timetable or a class pack changes how your days are planned and keeps everything you have. An export brings back your own data. Your logs are never removed.";
+}
+
+export function ImportSheet() {
+  const { view, open, close } = useDesk();
+  const { picked: p, bringIn } = useImport();
+
+  function make() {
+    open("made");
+  }
+
   return (
-    <Sheet title="Import a file" closeLabel="Cancel" width={500} onClose={close}>
-      <p className={styles.muted}>
-        A profile replaces your timetable, exams and habits. An export brings back your own data.
-        Your logs are never removed.
-      </p>
-      {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
-      {error && <p role="alert">{error}</p>}
+    <Sheet
+      title={view.hasProfile ? "Import a file" : "Add a timetable"}
+      closeLabel="Cancel"
+      width={500}
+      onClose={close}
+    >
+      <p className={styles.muted}>{describeFiles(view.setup.hasFileHabits)}</p>
+      {p.file && <ImportPreview preview={p.file} parts={p.parts} onParts={p.setParts} />}
+      <FileProblem problem={p.problem} />
       <div className={styles.buttons}>
-        {file && (
-          <Button kind="main" onClick={bringIn}>
+        {p.file && (
+          <Button kind="main" disabled={p.isBusy} onClick={bringIn}>
             Import it
           </Button>
         )}
-        <Button kind={file ? "soft" : "main"} onClick={choose}>
-          {file ? "Choose another" : "Choose file"}
+        <Button kind={p.file ? "soft" : "main"} disabled={p.isBusy} onClick={p.choose}>
+          {p.file ? "Choose another" : "Choose file"}
         </Button>
+        {!p.file && <Button onClick={make}>Make one from photos</Button>}
+      </div>
+    </Sheet>
+  );
+}
+
+export function MadeSheet() {
+  const { open } = useDesk();
+  const { picked: p, bringIn } = useImport();
+
+  function goBack() {
+    open("import");
+  }
+
+  return (
+    <Sheet title="Made for you" closeLabel="Back" width={500} onClose={goBack}>
+      <div className={styles.form}>
+        <MadeForYou picked={p} />
+        {p.file && (
+          <Button kind="main" isWide disabled={p.isBusy} onClick={bringIn}>
+            Import it
+          </Button>
+        )}
       </div>
     </Sheet>
   );

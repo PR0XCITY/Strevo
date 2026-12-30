@@ -75,10 +75,7 @@ fn describe(a: &AppHandle, k: &Desk) -> Reply<Startup> {
         is_muted: toast::is_off(a),
         minutes: k.check(s.nudge_minutes())?,
         choices: NUDGE_CHOICES,
-        name: match k.check(s.profile())? {
-            Some(p) => p.name.trim().into(),
-            None => String::new(),
-        },
+        name: k.check(s.user_name())?,
         colour: k.check(s.colour())?,
     })
 }

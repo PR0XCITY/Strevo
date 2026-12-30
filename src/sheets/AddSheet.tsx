@@ -25,12 +25,14 @@ const KINDS: Record<string, { hint: string; save: string }> = {
   Idea: { hint: "What is the idea?", save: "Park it for later" },
 };
 
-const WHENS: Record<string, When> = {
-  "Every day": "every_day",
-  "Class days": "work_days",
-  "Free days": "free_days",
-  "Just this day": "just_this_day",
-};
+function listWhens(hasProfile: boolean): Record<string, When> {
+  return {
+    "Every day": "every_day",
+    [hasProfile ? "Class days" : "Busy days"]: "work_days",
+    "Free days": "free_days",
+    "Just this day": "just_this_day",
+  };
+}
 
 const SIZES: Record<string, number> = {
   "10 ml, small": 10,
@@ -64,6 +66,7 @@ export function AddSheet({ first = "Deadline", tier = "day" }: Props) {
   });
   const [wish, setWish] = useState(emptyWish(tier));
   const date = view.day.date;
+  const whens = listWhens(view.hasProfile);
 
   function changeWish(w: WishDraft) {
     setWish(w);
@@ -79,7 +82,7 @@ export function AddSheet({ first = "Deadline", tier = "day" }: Props) {
     if (kind === "Goal") return addGoal(date, name);
     if (kind === "Idea") return addIdea(date, name);
     if (kind === "Reward") return saveWish(date, { ...wish, name });
-    return addTask(date, name, WHENS[when] ?? "every_day", SIZES[size] ?? 20);
+    return addTask(date, name, whens[when] ?? "every_day", SIZES[size] ?? 20);
   }
 
   async function save(e: SyntheticEvent) {
@@ -107,7 +110,7 @@ export function AddSheet({ first = "Deadline", tier = "day" }: Props) {
           <>
             <div className={styles.group}>
               <b>When</b>
-              <ChipRow label="When" names={Object.keys(WHENS)} picked={when} onPick={setWhen} />
+              <ChipRow label="When" names={Object.keys(whens)} picked={when} onPick={setWhen} />
             </div>
             <div className={styles.group}>
               <b>How big</b>

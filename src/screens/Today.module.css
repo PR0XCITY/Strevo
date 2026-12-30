@@ -94,6 +94,10 @@
   padding: 12px 40px 0;
 }
 
+.kinds {
+  padding: 14px 40px 0;
+}
+
 .classes {
   flex: 1;
   min-width: 0;

@@ -90,9 +90,11 @@ export function GymPart() {
             ? "Add the exercises you do, then log your sets here."
             : "Tap one to log a set or look back."}
       </p>
-      <Button kind="plain" className={styles.lock} onClick={flip}>
-        {g.isLocked ? "My doctor cleared me" : "Lock weights again"}
-      </Button>
+      {view.setup.hasLock && (
+        <Button kind="plain" className={styles.lock} onClick={flip}>
+          {g.isLocked ? "My doctor cleared me" : "Lock weights again"}
+        </Button>
+      )}
     </>
   );
 }

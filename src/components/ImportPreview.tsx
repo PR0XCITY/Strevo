@@ -1,4 +1,5 @@
 import type { Preview, ProfilePreview, SeriesLine } from "../api";
+import { DateSections } from "./DateSections";
 import { Icon } from "./Icon";
 import { thisDevice } from "../window";
 import styles from "./ImportPreview.module.css";
@@ -70,14 +71,18 @@ export function ImportPreview({ preview, parts, onParts }: Props) {
   if (preview.kind === "export") {
     return (
       <p>
-        This is your own data, saved on {preview.made}, with {preview.logs} logs. Anything newer on
+        This is your own data, saved on {preview.made}, with {preview.logs} logs. Anything newer on{" "}
         {thisDevice} stays.
       </p>
     );
   }
   return (
     <div>
+      {preview.isPack && (
+        <p className={styles.pack}>A class pack. It holds classes, holidays and exams, nothing else.</p>
+      )}
       {preview.days.map(renderDay)}
+      <DateSections sections={preview.dates} />
       {preview.series.map(renderSeries)}
     </div>
   );

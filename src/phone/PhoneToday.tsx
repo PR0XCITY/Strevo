@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { Head } from "../components/Head";
+import { KindPicker } from "../components/KindPicker";
 import { Rack } from "../components/Rack";
 import { SkippedLine } from "../components/SkippedLine";
 import { hasNoWish, useDesk } from "../desk";
@@ -113,6 +114,7 @@ export function PhoneToday() {
       <SkippedLine />
       {d.dropLine && <p className={styles.dropped}>{d.dropLine}</p>}
       <Reward />
+      <KindPicker />
       {d.exam && <ExamCard />}
       {d.due.length > 0 && <DueList />}
     </>

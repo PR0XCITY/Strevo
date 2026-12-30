@@ -17,7 +17,8 @@ export function ExamCard() {
       <div>
         <b className={styles.name}>{exam.hasPaper ? exam.name : "No paper"}</b>
         <span>
-          {exam.exam}, slot {exam.slot}
+          {exam.exam}
+          {exam.slot && `, slot ${exam.slot}`}
         </span>
       </div>
       <Button onClick={flip}>

@@ -6,7 +6,7 @@ import { Head } from "../components/Head";
 import { Plank } from "../components/Plank";
 import { useDesk } from "../desk";
 import { PlanWithClaude } from "../screens/PlanWithClaude";
-import { useLog } from "../screens/Workout";
+import { NoWorkouts, useLog } from "../screens/Workout";
 import { pickSessionShapes, type ShapeName } from "../shapes";
 import styles from "./PhoneWorkout.module.css";
 
@@ -49,7 +49,7 @@ function Session({ session: s, shape }: { session: SessionView; shape: ShapeName
 export function PhoneWorkout() {
   const { view, open } = useDesk();
   const w = view.workout;
-  if (!w) return <Head title="No workout plan yet" />;
+  if (!w) return <NoWorkouts />;
 
   const shapes = pickSessionShapes(w.sessions);
 

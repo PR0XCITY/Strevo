@@ -52,11 +52,38 @@ function SessionBottle({ session: s, shape }: { session: SessionView; shape: Sha
   );
 }
 
+export function NoWorkouts() {
+  const { view, open } = useDesk();
+
+  function openWeek() {
+    open("week");
+  }
+
+  return (
+    <>
+      <Head
+        title="No workouts in your plan"
+        line={view.setup.hasFileHabits ? "" : "Pick Work out as a habit and your week shows up here."}
+      >
+        {!view.setup.hasFileHabits && <Button onClick={openWeek}>Change my habits</Button>}
+      </Head>
+      <div className={styles.parts}>
+        <section>
+          <WeightPart />
+        </section>
+        <section>
+          <GymPart />
+        </section>
+      </div>
+    </>
+  );
+}
+
 export function Workout() {
   const { view } = useDesk();
   const log = useLog();
   const w = view.workout;
-  if (!w) return <Head title="No workout plan yet" />;
+  if (!w) return <NoWorkouts />;
 
   const shapes = pickSessionShapes(w.sessions);
 
@@ -78,7 +105,11 @@ export function Workout() {
     <>
       <Head
         title={w.title}
-        line="Sessions sit after your last class, and shrink to a short walk during exams."
+        line={
+          view.setup.hasFileHabits
+            ? "Sessions sit after your last class, and shrink to a short walk during exams."
+            : "Change any day until it fits your life. Consistent beats impressive."
+        }
       >
         {next && (
           <Button kind="main" onClick={logNext}>

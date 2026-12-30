@@ -15,6 +15,7 @@ import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { GoalList } from "../components/GoalList";
 import { Head } from "../components/Head";
+import { KindPicker } from "../components/KindPicker";
 import { Rack, Stand } from "../components/Rack";
 import { SkippedLine } from "../components/SkippedLine";
 import { TaskBottle } from "../components/TaskBottle";
@@ -56,6 +57,13 @@ function College() {
   const d = view.day;
   function flip() {
     void act(toggleHoliday(d.date));
+  }
+  if (view.kinds) {
+    return (
+      <div className={styles.kinds}>
+        <KindPicker />
+      </div>
+    );
   }
   if (!d.exam && !d.classes.length) return null;
   return (
@@ -167,7 +175,7 @@ function Lines() {
     open("review");
   }
 
-  const isBare = !d.exam && !d.classes.length;
+  const isBare = !d.exam && !d.classes.length && !view.kinds;
   const says = [d.headline, d.nextTask ? `If you leave it: ${d.cost}` : d.cost];
   const about = isBare && !d.headline.startsWith(d.note || " ") ? `${d.note}. ${d.free}.` : "";
   return (
@@ -190,7 +198,7 @@ export function Today() {
     useDesk();
   const d = view.day;
   const isBusy = d.tasks.length > 6;
-  const hasTags = d.classes.length > 0 || d.exam !== null;
+  const hasTags = d.classes.length > 0 || d.exam !== null || view.kinds !== null;
   const scale = TASK_SCALES[isBusy ? "small" : hasTags ? "classes" : "roomy"];
   const rewardScale = REWARD_SCALES[isBusy || hasTags ? "small" : "roomy"];
 

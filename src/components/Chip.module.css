@@ -21,6 +21,10 @@
   font-weight: 600;
 }
 
+.chip:disabled:not([aria-pressed='true']) {
+  opacity: 0.45;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

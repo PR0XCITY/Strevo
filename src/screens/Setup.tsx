@@ -2,31 +2,55 @@ import { useState } from "react";
 import {
   finishSetup,
   importFile,
-  pickFile,
+  saveWeek,
   setEnjoy,
   setRewards,
   type Preview,
   type RewardNames,
+  type WeekDraft,
 } from "../api";
 import { Bottle } from "../components/Bottle";
+import { BusyForm } from "../components/BusyForm";
 import { Button } from "../components/Button";
 import { EnjoyPicker } from "../components/EnjoyPicker";
-import { ImportPreview, startingParts } from "../components/ImportPreview";
+import { FileProblem } from "../components/FileProblem";
+import { HabitPicker } from "../components/HabitPicker";
+import { ImportPreview } from "../components/ImportPreview";
+import { MadeForYou } from "../components/MadeForYou";
 import { Rack, Stand } from "../components/Rack";
 import { RewardForm } from "../components/RewardForm";
 import { TitleBar } from "../components/TitleBar";
-import { errorText, useDesk } from "../desk";
+import { useDesk } from "../desk";
+import { useFile } from "../file";
 import { measureShelf } from "../shapes";
-import { isDesktop, thisDevice } from "../window";
+import { isDesktop } from "../window";
 import styles from "./Setup.module.css";
 
-const STEPS = 3;
+type Step = "enjoy" | "reward" | "file" | "habits" | "week";
+
 const SCALE = 1.5;
-const HEADS = ["What do you actually enjoy?", "What do you get for it?", "Your classes come first"];
+const FILE_STEP = 2;
+const HEADS: Record<Step, string> = {
+  enjoy: "What do you actually enjoy?",
+  reward: "What do you get for it?",
+  file: "Your classes come first",
+  habits: "What do you want to keep up?",
+  week: "What does your week look like?",
+};
+
+function listSteps(file: Preview | null, hasProfile: boolean, needsHabits: boolean): Step[] {
+  if (file) {
+    const isBare = file.kind === "profile" && !file.hasHabits;
+    return ["enjoy", "reward", "file", ...(isBare ? (["habits"] as const) : [])];
+  }
+  if (hasProfile) return ["enjoy", "reward", ...(needsHabits ? (["habits"] as const) : [])];
+  return ["enjoy", "reward", "habits", "week"];
+}
 
 export function Setup() {
   const { view, act, open } = useDesk();
-  const [step, setStep] = useState(0);
+  const [at, setAt] = useState(0);
+  const [isMaking, setMaking] = useState(false);
   const [enjoy, setLiked] = useState(view.enjoy);
   const [rewards, setNames] = useState<RewardNames>({
     day: view.rewards.day ?? "",
@@ -34,70 +58,174 @@ export function Setup() {
     week: view.rewards.week ?? "",
     month: view.rewards.month ?? "",
   });
-  const [file, setFile] = useState<Preview | null>(null);
-  const [parts, setParts] = useState<Record<string, number>>({});
-  const [error, setError] = useState("");
-  const [isBusy, setBusy] = useState(false);
+  const [week, setWeek] = useState<WeekDraft>({
+    habits: view.setup.habits,
+    busy: view.setup.busy,
+    freeFrom: view.setup.freeFrom,
+  });
+  const picked = useFile(takeIdeas);
+  const [isSaving, setSaving] = useState(false);
+  const { file, parts, setParts } = picked;
 
-  async function choose() {
-    setBusy(true);
-    try {
-      const p = await pickFile();
-      if (p) {
-        setFile(p);
-        setError("");
-        if (p.kind === "profile") {
-          setParts(startingParts(p.series));
-          if (!enjoy.length) setLiked(p.enjoy);
-          setNames({
-            day: rewards.day || (p.rewards.day ?? ""),
-            day_home: rewards.day_home || (p.rewards.day_home ?? ""),
-            week: rewards.week || (p.rewards.week ?? ""),
-            month: rewards.month || (p.rewards.month ?? ""),
-          });
-        }
-      }
-    } catch (e) {
-      setError(errorText(e));
-    }
-    setBusy(false);
+  function takeIdeas(p: Preview) {
+    if (p.kind !== "profile") return;
+    if (!enjoy.length) setLiked(p.enjoy);
+    setNames({
+      day: rewards.day || (p.rewards.day ?? ""),
+      day_home: rewards.day_home || (p.rewards.day_home ?? ""),
+      week: rewards.week || (p.rewards.week ?? ""),
+      month: rewards.month || (p.rewards.month ?? ""),
+    });
+  }
+
+  const steps = listSteps(file, view.hasProfile, view.setup.needsHabits);
+  const step = steps[at] ?? "enjoy";
+  const isLast = at === steps.length - 1;
+  const isRestoring = file?.kind === "export";
+  const isBusy = isSaving || picked.isBusy;
+  const isStuck =
+    (step === "enjoy" && !enjoy.length) ||
+    (step === "reward" && !rewards.day.trim()) ||
+    (step === "habits" && !week.habits.length);
+
+  async function save() {
+    const d = view.day.date;
+    if (isRestoring) return act(importFile(null, {}));
+    return (
+      (await act(setEnjoy(d, enjoy))) &&
+      (await act(setRewards(d, rewards))) &&
+      (!file || (await act(importFile(null, parts)))) &&
+      (!steps.includes("habits") || (await act(saveWeek(d, week)))) &&
+      (await act(finishSetup()))
+    );
   }
 
   async function finish() {
-    const d = view.day.date;
-    setBusy(true);
-    if (file?.kind === "export") {
-      await act(importFile(null, {}));
-    } else if (
-      (await act(setEnjoy(d, enjoy))) &&
-      (await act(setRewards(d, rewards))) &&
-      (!file || (await act(importFile(null, parts))))
-    ) {
-      await act(finishSetup());
-    }
-    setBusy(false);
+    setSaving(true);
+    await save();
+    setSaving(false);
   }
 
   function connect() {
     open("pair");
   }
 
+  function make() {
+    setMaking(true);
+  }
+
+  function takeMade() {
+    setMaking(false);
+    if (at > 0) setAt(FILE_STEP);
+  }
+
   function goBack() {
-    setStep(step - 1);
+    if (isMaking) setMaking(false);
+    else setAt(at - 1);
   }
 
   function goOn() {
-    if (step < STEPS - 1) setStep(step + 1);
-    else void finish();
+    if (isLast) void finish();
+    else setAt(at + 1);
   }
 
-  const isRestoring = file?.kind === "export";
-  const isStuck = [
-    !enjoy.length,
-    !rewards.day.trim(),
-    !file && !view.hasProfile,
-  ][step];
-  const hasFile = file !== null;
+  function goWithout() {
+    picked.drop();
+    setAt(FILE_STEP);
+  }
+
+  function pickHabits(habits: string[]) {
+    setWeek({ ...week, habits });
+  }
+
+  function renderStep() {
+    if (step === "enjoy") {
+      return (
+        <>
+          <p className={styles.lead}>
+            Pick anything you look forward to after a long day. Your rewards come from here.
+          </p>
+          {!isDesktop && (
+            <button className={styles.link} onClick={connect}>
+              Strevo is on my PC already. Connect it
+            </button>
+          )}
+          <EnjoyPicker picked={enjoy} onChange={setLiked} />
+          <div className={styles.ways}>
+            <b>{file ? "Your file is ready" : "Do your days follow a timetable?"}</b>
+            <p>
+              {file
+                ? "You see what is inside in a moment."
+                : "Strevo can plan around it. If not, just go on, it takes a minute."}
+            </p>
+            <div className={styles.row}>
+              {!file && (
+                <button className={styles.link} onClick={make}>
+                  Make it from photos
+                </button>
+              )}
+              <button className={styles.link} disabled={isBusy} onClick={picked.choose}>
+                {file ? "Choose another file" : "I have a Strevo file or class pack"}
+              </button>
+            </div>
+          </div>
+          <FileProblem problem={picked.problem} />
+        </>
+      );
+    }
+    if (step === "reward") {
+      return (
+        <>
+          <p className={styles.lead}>
+            Something small for one good day, something bigger for keeping it up.
+          </p>
+          <RewardForm names={rewards} enjoy={enjoy} onChange={setNames} />
+        </>
+      );
+    }
+    if (step === "file") {
+      return (
+        <>
+          <p className={styles.lead}>
+            {isRestoring
+              ? "This file holds everything you saved."
+              : "Check it once. Holidays and exams already change the plan."}
+          </p>
+          {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
+          <div className={styles.row}>
+            <button className={styles.link} disabled={isBusy} onClick={picked.choose}>
+              Choose another file
+            </button>
+            <button className={styles.link} onClick={goWithout}>
+              Go on without it
+            </button>
+          </div>
+          <FileProblem problem={picked.problem} />
+        </>
+      );
+    }
+    if (step === "habits") {
+      return (
+        <>
+          <p className={styles.lead}>
+            Three or four is plenty. You can add more once these feel easy.
+          </p>
+          <HabitPicker choices={view.setup.choices} picked={week.habits} onChange={pickHabits} />
+        </>
+      );
+    }
+    return (
+      <>
+        <p className={styles.lead}>
+          Work, school, kids, shifts, whatever fills your day. Strevo plans around it.
+        </p>
+        <BusyForm week={week} times={view.setup.times} onChange={setWeek} />
+        <button className={styles.link} onClick={make}>
+          My days follow a timetable
+        </button>
+      </>
+    );
+  }
 
   return (
     <div className={styles.page}>
@@ -106,74 +234,38 @@ export function Setup() {
       </TitleBar>
       <div className={styles.scroll}>
         <main className={styles.setup}>
-          <div key={step} className={styles.step}>
+          <div key={isMaking ? "making" : step} className={styles.step}>
             <div className={styles.top}>
-              Step {step + 1} of {STEPS}
+              Step {at + 1} of {steps.length}
             </div>
-            <h1>{HEADS[step]}</h1>
-            {step === 0 && (
+            <h1>{isMaking ? "Made for you" : HEADS[step]}</h1>
+            {isMaking ? (
               <>
                 <p className={styles.lead}>
-                  Pick anything you look forward to after a long day. Your rewards come from here.
+                  {file
+                    ? "This is what Strevo read. Check it against your photos."
+                    : "An AI chat you already use can turn photos of your timetable into a file for Strevo."}
                 </p>
-                {!isDesktop && (
-                  <button className={styles.link} onClick={connect}>
-                    Strevo is on my PC already. Connect it
-                  </button>
-                )}
-                <EnjoyPicker picked={enjoy} onChange={setLiked} />
-                <button className={styles.link} disabled={isBusy} onClick={choose}>
-                  {hasFile ? "Your file is ready. Choose another" : "I have a Strevo file"}
-                </button>
+                <MadeForYou picked={picked} />
               </>
-            )}
-            {step === 1 && (
-              <>
-                <p className={styles.lead}>
-                  Something small for one good day, something bigger for keeping it up.
-                </p>
-                <RewardForm names={rewards} enjoy={enjoy} onChange={setNames} />
-              </>
-            )}
-            {step === 2 && (
-              <>
-                <p className={styles.lead}>
-                  {hasFile || view.hasProfile
-                    ? "Your calendar is in too, so holidays, exams and lab exams already change the plan."
-                    : `Choose your Strevo file. It holds your timetable, holidays, exams and habits, and it stays on ${thisDevice}.`}
-                </p>
-                {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
-                {hasFile ? (
-                  <button className={styles.link} disabled={isBusy} onClick={choose}>
-                    Choose another file
-                  </button>
-                ) : (
-                  <span>
-                    <Button disabled={isBusy} onClick={choose}>
-                      Choose file
-                    </Button>
-                  </span>
-                )}
-              </>
-            )}
-            {error && (
-              <p role="alert" className={styles.error}>
-                {error}
-              </p>
+            ) : (
+              renderStep()
             )}
             <div className={styles.buttons}>
-              {step > 0 && (
-                <Button onClick={goBack}>
-                  Back
-                </Button>
-              )}
-              {isRestoring && step < STEPS - 1 ? (
+              {(at > 0 || isMaking) && <Button onClick={goBack}>Back</Button>}
+              {isMaking ? (
+                file && (
+                  <Button kind="main" disabled={isBusy} onClick={takeMade}>
+                    Use this file
+                  </Button>
+                )
+              ) : isRestoring ? (
                 <Button kind="main" disabled={isBusy} onClick={finish}>
                   Bring my data back
                 </Button>
               ) : (
                 <Button kind="main" disabled={isStuck || isBusy} onClick={goOn}>
-                  {step < STEPS - 1 ? "Next" : "Start"}
+                  {isLast ? "Start" : "Next"}
                 </Button>
               )}
             </div>
@@ -184,8 +276,8 @@ export function Setup() {
                 <Bottle
                   shape="round"
                   scale={SCALE}
-                  percent={Math.round(((step + 1) / STEPS) * 100)}
-                  label={`Step ${step + 1} of ${STEPS}`}
+                  percent={Math.round(((at + 1) / steps.length) * 100)}
+                  label={`Step ${at + 1} of ${steps.length}`}
                   isLit
                 />
               </Stand>
