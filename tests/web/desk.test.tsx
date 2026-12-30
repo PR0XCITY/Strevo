@@ -8,6 +8,7 @@ import { App } from "../../src/App";
 import type { ProfilePreview, View } from "../../src/api";
 import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
+import wishes from "../fixtures/wishes.json";
 
 type Args = Record<string, unknown>;
 
@@ -32,7 +33,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan }) as View;
+  view = structuredClone({ ...sample, plan, wishes, hasPlaces: true }) as View;
   calls = [];
   replies = { take_ask: nothing, read_startup: startup, set_startup: startup };
   mockWindows("main");
@@ -530,4 +531,93 @@ test("settings switch habits, edit them and bring removed ones back", async func
   await userEvent.click(screen.getByRole("button", { name: "Edit One coding problem" }));
   await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
   expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
+});
+
+async function openBottle() {
+  await openTab("Shelf");
+  await userEvent.click(screen.getByRole("button", { name: "Wishes, One episode" }));
+  return within(screen.getByRole("dialog", { name: "After a full day" }));
+}
+
+test("a bottle opens its list, where one wish is picked", async function run() {
+  const d = await openBottle();
+  const a = d.getByRole("button", { name: /^One episode/ });
+  expect(a.getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(d.getByRole("button", { name: /^Game night/ }));
+  expect(sent("pick_wish")).toEqual([{ date: "2030-09-03", id: "wish-0-1" }]);
+});
+
+test("wishes can be moved, edited and deleted after one question", async function run() {
+  const d = await openBottle();
+  await userEvent.click(d.getByRole("button", { name: "More for Game night" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Move up" }));
+  expect(sent("move_wish")).toEqual([{ date: "2030-09-03", id: "wish-0-1", up: true }]);
+  await userEvent.click(d.getByRole("button", { name: "More for Game night" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Delete" }));
+  expect(sent("delete_wish")).toHaveLength(0);
+  await userEvent.click(d.getByRole("button", { name: "Delete it" }));
+  expect(sent("delete_wish")).toEqual([{ date: "2030-09-03", id: "wish-0-1" }]);
+  await userEvent.click(d.getByRole("button", { name: "More for One episode" }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Edit" }));
+  const f = within(screen.getByRole("dialog", { name: "Edit wish" }));
+  await userEvent.click(f.getByRole("button", { name: "Just once" }));
+  await userEvent.click(f.getByRole("button", { name: "Save" }));
+  expect(sent("save_wish")[0]?.draft).toEqual({
+    id: "wish-0-0",
+    tier: "day",
+    name: "One episode",
+    place: "away",
+    timer_minutes: 40,
+    once: true,
+  });
+});
+
+test("a full bottle holds the picked wish", async function run() {
+  const l = view.wishes[0];
+  if (!l?.wishes[0]) throw new Error("no wish");
+  l.lockNote = "This bottle is full. Open it, then you can pick another.";
+  l.wishes[0].isHeld = true;
+  const d = await openBottle();
+  expect(d.getByText(l.lockNote)).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "More for One episode" }));
+  expect(screen.queryByRole("menuitem", { name: "Edit" })).toBeNull();
+  expect(screen.queryByRole("menuitem", { name: "Delete" })).toBeNull();
+});
+
+test("+ Add saves a reward with all its answers", async function run() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
+  const d = within(screen.getByRole("dialog"));
+  await userEvent.click(d.getByRole("button", { name: "Reward" }));
+  await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Concert");
+  await userEvent.click(d.getByRole("button", { name: "At home" }));
+  await userEvent.click(d.getByRole("button", { name: "Just once" }));
+  await userEvent.click(d.getByRole("button", { name: "With a timer" }));
+  await userEvent.click(d.getByRole("button", { name: "5 minutes more" }));
+  await userEvent.click(d.getByRole("button", { name: "Add to my shelf" }));
+  expect(sent("save_wish")[0]?.draft).toEqual({
+    id: null,
+    tier: "day",
+    name: "Concert",
+    place: "home",
+    timer_minutes: 35,
+    once: true,
+  });
+});
+
+test("an empty list asks for a wish and shows no open button", async function run() {
+  const [b, l] = [view.shelf[0], view.wishes[0]];
+  if (!b || !l) throw new Error("no bottle");
+  b.isFull = true;
+  b.name = "Add something worth filling this for";
+  view.day.rewardLine = b.name;
+  l.isEmpty = true;
+  l.wishes = [];
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: b.name }));
+  const d = within(screen.getByRole("dialog", { name: "After a full day" }));
+  expect(d.getByRole("button", { name: "+ Add a wish" })).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "Close" }));
+  await userEvent.click(screen.getByRole("button", { name: "Shelf" }));
+  expect(screen.queryByRole("button", { name: "Open it" })).toBeNull();
 });

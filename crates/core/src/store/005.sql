@@ -1,0 +1,3 @@
+CREATE TABLE wish (id TEXT PRIMARY KEY, tier TEXT NOT NULL, name TEXT NOT NULL, place TEXT NOT NULL, timer_minutes INTEGER, once INTEGER NOT NULL, position INTEGER NOT NULL, enjoyed TEXT, updated TEXT NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL) STRICT;
+CREATE TABLE wish_pick (slot TEXT NOT NULL, since TEXT NOT NULL, wish_id TEXT NOT NULL, updated TEXT NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL, PRIMARY KEY (slot, since)) STRICT;
+ALTER TABLE reward_claim ADD COLUMN wish_id TEXT;

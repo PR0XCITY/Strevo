@@ -2,17 +2,20 @@ use crate::planner::{
     is_open_on, list_known, plan_day, task_form, DayPlan, Input, Known, KnownKind, TaskForm,
     TaskState,
 };
-use crate::store::Store;
+use crate::store::{find_wish, has_places, live_wishes, Place, Store, Tier, Wish, WishPick};
 use crate::view::{build_view, View};
 use crate::{Day, Moment, Result};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
 #[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct FullView {
     #[serde(flatten)]
     pub view: View,
     pub plan: PlanView,
+    pub has_places: bool,
+    pub wishes: Vec<WishList>,
 }
 
 #[derive(Debug, Serialize)]
@@ -48,11 +51,44 @@ pub struct HabitView {
     pub form: TaskForm,
 }
 
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WishList {
+    pub tier: Tier,
+    pub title: &'static str,
+    pub is_empty: bool,
+    pub lock_note: Option<&'static str>,
+    pub wishes: Vec<WishView>,
+    pub enjoyed: Vec<EnjoyedView>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct WishView {
+    pub id: String,
+    pub name: String,
+    pub detail: String,
+    pub place: Place,
+    pub timer_minutes: Option<u32>,
+    pub once: bool,
+    pub picked: Option<&'static str>,
+    pub is_held: bool,
+}
+
+#[derive(Debug, Serialize)]
+pub struct EnjoyedView {
+    pub id: String,
+    pub name: String,
+    pub date: String,
+}
+
 pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Result<FullView> {
     let i = s.planner_input(today)?;
     Ok(FullView {
         view: build_view(s, today, date, now)?,
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
+        has_places: has_places(&s.all()?),
+        wishes: wish_lists(s, today, date.unwrap_or(today))?,
     })
 }
 
@@ -122,4 +158,106 @@ fn habit_view(i: &Input, k: &Known) -> HabitView {
         is_on: k.state == TaskState::On,
         form: task_form(i, t),
     }
+}
+
+fn wish_lists(s: &Store, today: Day, d: Day) -> Result<Vec<WishList>> {
+    let l: Vec<Wish> = s.all()?;
+    let p: Vec<WishPick> = s.all()?;
+    let mut r = Vec::new();
+    for (tier, title) in [
+        (Tier::Day, "After a full day"),
+        (Tier::Week, "After 5 full days"),
+        (Tier::Month, "After 20 full days"),
+    ] {
+        let slot = if tier == Tier::Day {
+            s.day_tier()?
+        } else {
+            tier
+        };
+        let is_locked = s.is_locked(today, tier)?;
+        let mut wishes = Vec::new();
+        for w in live_wishes(&l, tier) {
+            let picked = picked_text(&l, &p, w, today);
+            wishes.push(WishView {
+                id: w.id.clone(),
+                name: w.name.clone(),
+                detail: wish_detail(w),
+                place: w.place,
+                timer_minutes: w.timer_minutes,
+                once: w.once,
+                is_held: is_locked && picked.is_some(),
+                picked,
+            });
+        }
+        r.push(WishList {
+            tier,
+            title,
+            is_empty: find_wish(&l, &p, slot, d).is_none(),
+            lock_note: if is_locked {
+                Some("This bottle is full. Open it, then you can pick another.")
+            } else {
+                None
+            },
+            wishes,
+            enjoyed: enjoyed_views(&l, tier),
+        });
+    }
+    Ok(r)
+}
+
+fn is_picked(l: &[Wish], p: &[WishPick], w: &Wish, slot: Tier, d: Day) -> bool {
+    match find_wish(l, p, slot, d) {
+        Some(x) => x.id == w.id,
+        None => false,
+    }
+}
+
+fn picked_text(l: &[Wish], p: &[WishPick], w: &Wish, d: Day) -> Option<&'static str> {
+    if w.tier != Tier::Day || !has_places(l) {
+        return is_picked(l, p, w, w.tier, d).then_some("Filling for this");
+    }
+    let away = is_picked(l, p, w, Tier::Day, d);
+    match (away, is_picked(l, p, w, Tier::DayHome, d)) {
+        (false, false) => None,
+        (true, true) => Some("Filling for this"),
+        _ if w.place != Place::Any => Some("Filling for this"),
+        (true, false) => Some("Filling for this away from home"),
+        (false, true) => Some("Filling for this at home"),
+    }
+}
+
+fn wish_detail(w: &Wish) -> String {
+    let mut s = String::from(if w.once { "Just once" } else { "Every time" });
+    if let Some(m) = w.timer_minutes {
+        s += &format!(", {m} min");
+    }
+    s + match w.place {
+        Place::Any => "",
+        Place::Away => ", away from home",
+        Place::Home => ", at home",
+    }
+}
+
+fn enjoyed_date(w: &(Day, EnjoyedView)) -> std::cmp::Reverse<Day> {
+    std::cmp::Reverse(w.0)
+}
+
+fn enjoyed_views(l: &[Wish], t: Tier) -> Vec<EnjoyedView> {
+    let mut r = Vec::new();
+    for w in l {
+        if let (true, Some(d)) = (w.tier == t, w.enjoyed) {
+            let v = EnjoyedView {
+                id: w.id.clone(),
+                name: w.name.clone(),
+                date: d.long_label(),
+            };
+            r.push((d, v));
+        }
+    }
+    r.sort_by_key(enjoyed_date);
+    let mut o = Vec::new();
+    for x in r {
+        o.push(x.1);
+    }
+    o
 }

@@ -30,7 +30,14 @@ Every task row has a small menu, on the dots or a right click. "Not today" hides
 
 **Focus.** The user picks the length. LeetCode: Easy 20, Medium 40, Hard 60. Others: 15, 25, 45, 60. Adjustable by 5 minutes, 5 to 180. The last level is remembered. The bottle fills with time. "Stop, count it as half" unlocks at half the chosen time, "Solved it" or "Finished it" is always there. Leaving early changes nothing. The end is a stored time, so sleep, a hidden window or a restart cannot shift it. A focus counts for the day it started on, and is forgotten 12 hours after its end.
 
-**Shelf.** Three bottles: after a full day, after 5 full days in a week, after 20 full days in a month. The day reward can differ at home. A full bottle can be opened once. Home and away share the day bottle, so only one of them can be opened. A reward with minutes starts a countdown and says when time is up. The minutes come from the profile, or from the name, like "Reels, 30 minutes".
+**Shelf.** Three bottles: after a full day, after 5 full days in a week, after 20 full days in a month. Each bottle holds a list of wishes and fills for the picked one, which shows on the Shelf and on Today. Tap a bottle to see its list, add, edit, delete, reorder and pick.
+- A wish has a name, a bottle, every time or just once, and an optional timer. Day wishes can be anywhere, away from home or at home, and each place has its own pick.
+- The first wish in a list is picked by itself. The pick can change until the bottle is full, then the picked wish is fixed until the bottle is opened. A bottle filled on an earlier day keeps the pick of that day.
+- One full bottle opens one wish. "Every time" stays in the list. "Just once" moves to Enjoyed with its date and the next wish in the list is picked.
+- An empty list shows "Add something worth filling this for". The plan and the filling go on as usual, only opening waits for a wish.
+- Importing the profile again never changes wishes. It fills a bottle only when that bottle never had one.
+
+A full bottle can be opened once. Home and away share the day bottle, so only one of them can be opened. A reward with minutes starts a countdown and says when time is up. The minutes come from the profile, or from the name, like "Reels, 30 minutes".
 
 **Workout.** Seven day plan, log with one tap. Weights stay locked until the user unlocks them, after a confirm that says the doctor should have cleared it. Nothing else, Claude included, can unlock them.
 
@@ -79,8 +86,10 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | focus_session | id, date, task_id, minutes, started, ends, result (full, half, left) |
 | workout_plan | weekday, name, detail |
 | workout_log | date, name, value, km, minutes, note |
-| reward | tier (day, day_home, week, month), name, timer_minutes |
-| reward_claim | tier, period, claimed_at, name, ends (while its countdown runs) |
+| wish | id, tier (day, week, month), name, place (any, away, home), timer_minutes, once, position, enjoyed (date) |
+| wish_pick | slot (day, day_home, week, month), since, wish_id |
+| reward | old rewards, only read to move them into `wish` |
+| reward_claim | tier, period, claimed_at, name, ends (while its countdown runs), wish_id |
 | goal | id, name, value, track, due |
 | idea | id, name, detail, parked_at |
 | find | id, kind, title, detail, source, link, due, hours, state (new, added, hidden) |
@@ -90,7 +99,7 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | change | seq, hlc, device, table_name, row_id, json |
 | peer | device_id, name, key_ref, last_seen_hlc |
 
-Primary keys: `log` and `task_skip` are (date, task_id), `task_change` is (task_key, since) and the newest row up to a day holds for that day, `reward_claim` is (tier, period), day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
+Primary keys: `log` and `task_skip` are (date, task_id), `task_change` is (task_key, since) and the newest row up to a day holds for that day, `reward_claim` is (tier, period), `wish_pick` is (slot, since) and the newest row up to the end of the period holds, day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
 
 ## Profile file
 `personal/seed.json` is the shape. Validate it fully before writing anything: known schema number, real dates, times in order, unique ids, text lengths, file under 1 MB. A bad file changes nothing and names the first problem. On import, ask how many parts of a series are already done, starting from the value in the file. Importing again replaces the profile, never the logs.

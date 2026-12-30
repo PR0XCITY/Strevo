@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
-import type { DueView, TaskForm, TaskView, View } from "./api";
+import type { BottleView, DueView, TaskForm, TaskView, View, WishList } from "./api";
 
-export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "rewards" | "workout" | "unlock" | "import";
+export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "reward" | "wishes" | "workout" | "unlock" | "import";
 
 export interface Desk {
   view: View;
@@ -17,6 +17,8 @@ export interface Desk {
   edited: DueView | null;
   editDue: (d: DueView) => void;
   focusOn: (t: TaskView) => void;
+  bottle: BottleView["tier"];
+  openWishes: (t: BottleView["tier"]) => void;
   form: TaskForm | null;
   formFrom: SheetName | null;
   editTask: (f: TaskForm, from: SheetName | null) => void;
@@ -33,4 +35,9 @@ export function useDesk(): Desk {
 
 export function errorText(e: unknown): string {
   return typeof e === "string" ? e : "Something went wrong. Try again.";
+}
+
+export function hasNoWish(l: WishList[], tier: BottleView["tier"]): boolean {
+  for (const x of l) if (x.tier === tier) return x.isEmpty;
+  return true;
 }

@@ -101,6 +101,12 @@
   text-align: center;
 }
 
+.ask {
+  margin-top: 10px;
+  color: var(--blue);
+  font-weight: 600;
+}
+
 .side {
   display: flex;
   flex-direction: column;

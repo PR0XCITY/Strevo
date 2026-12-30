@@ -1,0 +1,69 @@
+[
+  {
+    "enjoyed": [],
+    "isEmpty": false,
+    "lockNote": null,
+    "tier": "day",
+    "title": "After a full day",
+    "wishes": [
+      {
+        "detail": "Every time, 40 min, away from home",
+        "id": "wish-0-0",
+        "isHeld": false,
+        "name": "One episode",
+        "once": false,
+        "picked": "Filling for this",
+        "place": "away",
+        "timerMinutes": 40
+      },
+      {
+        "detail": "Every time, at home",
+        "id": "wish-0-1",
+        "isHeld": false,
+        "name": "Game night",
+        "once": false,
+        "picked": "Filling for this",
+        "place": "home",
+        "timerMinutes": null
+      }
+    ]
+  },
+  {
+    "enjoyed": [],
+    "isEmpty": false,
+    "lockNote": null,
+    "tier": "week",
+    "title": "After 5 full days",
+    "wishes": [
+      {
+        "detail": "Every time",
+        "id": "wish-1-0",
+        "isHeld": false,
+        "name": "Treat meal",
+        "once": false,
+        "picked": "Filling for this",
+        "place": "any",
+        "timerMinutes": null
+      }
+    ]
+  },
+  {
+    "enjoyed": [],
+    "isEmpty": false,
+    "lockNote": null,
+    "tier": "month",
+    "title": "After 20 full days",
+    "wishes": [
+      {
+        "detail": "Every time",
+        "id": "wish-2-0",
+        "isHeld": false,
+        "name": "New headphones",
+        "once": false,
+        "picked": "Filling for this",
+        "place": "any",
+        "timerMinutes": null
+      }
+    ]
+  }
+]

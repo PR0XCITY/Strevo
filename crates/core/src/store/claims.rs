@@ -1,6 +1,7 @@
 use super::rows::*;
-use super::{Store, AT_HOME};
-use crate::planner::{day_fill, is_month_reward_ready, is_week_reward_ready};
+use super::wishes::{find_wish, mend_picks};
+use super::{write, Store};
+use crate::planner::{day_fill, is_month_reward_ready, is_week_reward_ready, Input};
 use crate::{Day, Error, Moment, Result};
 
 const MOST_TIMER_MINUTES: u32 = 720;
@@ -23,34 +24,14 @@ pub fn find_claim(l: &[RewardClaim], t: Tier, d: Day) -> Option<&RewardClaim> {
     None
 }
 
-fn same_bottle(t: Tier) -> Tier {
+pub(super) fn same_bottle(t: Tier) -> Tier {
     match t {
         Tier::DayHome => Tier::Day,
         t => t,
     }
 }
 
-pub fn find_reward(l: &[RewardRow], t: Tier) -> RewardRow {
-    for r in l {
-        if r.tier == t {
-            let mut r = r.clone();
-            r.timer_minutes = r.timer_minutes.or(minutes_in(&r.name));
-            return r;
-        }
-    }
-    RewardRow {
-        tier: t,
-        name: match t {
-            Tier::Day | Tier::DayHome => "Something you enjoy",
-            Tier::Week => "Your weekly reward",
-            Tier::Month => "Your monthly reward",
-        }
-        .into(),
-        timer_minutes: None,
-    }
-}
-
-fn minutes_in(s: &str) -> Option<u32> {
+pub(super) fn minutes_in(s: &str) -> Option<u32> {
     let s = s.to_lowercase();
     let mut w = Vec::new();
     for x in s.split(is_gap) {
@@ -71,6 +52,14 @@ fn minutes_in(s: &str) -> Option<u32> {
         }
     }
     None
+}
+
+pub(super) fn is_bottle_full(i: &Input, t: Tier, d: Day) -> bool {
+    match t {
+        Tier::Day | Tier::DayHome => i.logs.contains_key(&d) && day_fill(i, d).is_full(),
+        Tier::Week => is_week_reward_ready(i, d),
+        Tier::Month => is_month_reward_ready(i, d),
+    }
 }
 
 fn timer_end(now: Moment, m: Option<u32>) -> Option<Moment> {
@@ -96,40 +85,42 @@ fn times(s: &str, u: u32) -> Option<u32> {
 }
 
 impl Store {
-    pub fn day_tier(&self) -> Result<Tier> {
-        let home = self.find::<RewardRow>(&["day_home"])?.is_some();
-        Ok(if home && self.flag(AT_HOME)? {
-            Tier::DayHome
-        } else {
-            Tier::Day
-        })
-    }
-
     pub fn claim_reward(&mut self, today: Day, now: Moment, d: Day, t: Tier) -> Result<()> {
         let t = match t {
             Tier::Day | Tier::DayHome => self.day_tier()?,
             t => t,
         };
         let i = self.planner_input(today)?;
-        let full = match t {
-            Tier::Day | Tier::DayHome => i.logs.contains_key(&d) && day_fill(&i, d).is_full(),
-            Tier::Week => is_week_reward_ready(&i, d),
-            Tier::Month => is_month_reward_ready(&i, d),
-        };
-        if !full {
+        if !is_bottle_full(&i, t, d) {
             return Err(Error::Invalid("That bottle is not full yet.".into()));
         }
         if find_claim(&self.all::<RewardClaim>()?, t, d).is_some() {
             return Err(Error::Invalid("That bottle is already open.".into()));
         }
-        let r = find_reward(&self.all::<RewardRow>()?, t);
-        self.save(&RewardClaim {
+        let l: Vec<Wish> = self.all()?;
+        let Some(w) = find_wish(&l, &self.all::<WishPick>()?, t, d) else {
+            return Err(Error::Invalid(
+                "Add something worth filling this for first.".into(),
+            ));
+        };
+        let r = RewardClaim {
             tier: t,
             period: claim_period(t, d),
             claimed_at: now,
-            name: r.name,
-            ends: timer_end(now, r.timer_minutes),
-        })
+            name: w.name.clone(),
+            ends: timer_end(now, w.timer_minutes),
+            wish_id: Some(w.id.clone()),
+        };
+        let mut w = w.clone();
+        let t = self.c.transaction()?;
+        write(&t, &self.device, &r, false)?;
+        if w.once {
+            w.enjoyed = Some(today);
+            write(&t, &self.device, &w, false)?;
+            mend_picks(&t, &self.device, &l, today)?;
+        }
+        t.commit()?;
+        Ok(())
     }
 
     pub fn end_reward(&mut self, t: Tier, period: &str) -> Result<()> {

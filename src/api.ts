@@ -269,6 +269,41 @@ export interface PlanView {
   removed: HabitView[];
 }
 
+export interface WishDraft {
+  id: string | null;
+  tier: BottleView["tier"];
+  name: string;
+  place: "any" | "away" | "home";
+  timer_minutes: number | null;
+  once: boolean;
+}
+
+export interface WishView {
+  id: string;
+  name: string;
+  detail: string;
+  place: WishDraft["place"];
+  timerMinutes: number | null;
+  once: boolean;
+  picked: string | null;
+  isHeld: boolean;
+}
+
+export interface EnjoyedView {
+  id: string;
+  name: string;
+  date: string;
+}
+
+export interface WishList {
+  tier: BottleView["tier"];
+  title: string;
+  isEmpty: boolean;
+  lockNote: string | null;
+  wishes: WishView[];
+  enjoyed: EnjoyedView[];
+}
+
 export interface IdeaView {
   id: string;
   name: string;
@@ -311,6 +346,8 @@ export interface View {
   ideasLine: string;
   added: AddedItem[];
   plan: PlanView;
+  hasPlaces: boolean;
+  wishes: WishList[];
 }
 
 export interface SeriesLine {
@@ -433,6 +470,22 @@ export function setEnjoy(date: string, items: string[]) {
 
 export function setRewards(date: string, rewards: RewardNames) {
   return invoke<View>("set_rewards", { date, rewards });
+}
+
+export function saveWish(date: string, draft: WishDraft) {
+  return invoke<View>("save_wish", { date, draft });
+}
+
+export function deleteWish(date: string, id: string) {
+  return invoke<View>("delete_wish", { date, id });
+}
+
+export function moveWish(date: string, id: string, up: boolean) {
+  return invoke<View>("move_wish", { date, id, up });
+}
+
+export function pickWish(date: string, id: string) {
+  return invoke<View>("pick_wish", { date, id });
 }
 
 export function setAtHome(date: string, on: boolean) {

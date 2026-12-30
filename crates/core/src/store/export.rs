@@ -1,4 +1,5 @@
 use super::rows::*;
+use super::wishes::move_rewards;
 use super::{key_filter, read_cells, to_cell, write, Cell, Fields, Store};
 use crate::planner::{Cancel, CustomTask, Log, TaskChange, TaskSkip};
 use crate::{Day, Error, Result};
@@ -46,6 +47,8 @@ macro_rules! for_each_table {
         $f::<WorkoutPlan>($($a),*)?;
         $f::<WorkoutLog>($($a),*)?;
         $f::<RewardRow>($($a),*)?;
+        $f::<Wish>($($a),*)?;
+        $f::<WishPick>($($a),*)?;
         $f::<RewardClaim>($($a),*)?;
         $f::<GoalRow>($($a),*)?;
         $f::<Idea>($($a),*)?;
@@ -111,6 +114,7 @@ impl Store {
     pub fn restore(&mut self, e: &Export) -> Result<()> {
         let t = self.c.transaction()?;
         for_each_table!(restore_table(&t, &self.device, &e.tables));
+        move_rewards(&t, &self.device)?;
         t.commit()?;
         Ok(())
     }

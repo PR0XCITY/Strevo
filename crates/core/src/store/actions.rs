@@ -1,7 +1,8 @@
 use super::rows::*;
+use super::wishes::add_first_wishes;
 use super::{read_rows, write, Record, Store};
 use crate::planner::{plan_day, Cancel, Input, Log, LogSource, Override, Pour, WHYS};
-use crate::profile::{Profile, Reward};
+use crate::profile::Profile;
 use crate::{Clock, Day, Error, Result, Weekday};
 use rusqlite::{params, Connection};
 use std::path::{Path, PathBuf};
@@ -77,27 +78,6 @@ impl Store {
             value: serde_json::to_string(&r)?,
             local: false,
         })
-    }
-
-    pub fn set_rewards(&mut self, l: &[RewardRow]) -> Result<()> {
-        let old: Vec<RewardRow> = self.all()?;
-        let t = self.c.transaction()?;
-        for r in l {
-            let mut r = r.clone();
-            r.name = r.name.trim().to_string();
-            if r.name.is_empty() {
-                write(&t, &self.device, &r, true)?;
-                continue;
-            }
-            for o in &old {
-                if o.tier == r.tier && o.name == r.name && r.timer_minutes.is_none() {
-                    r.timer_minutes = o.timer_minutes;
-                }
-            }
-            write(&t, &self.device, &r, false)?;
-        }
-        t.commit()?;
-        Ok(())
     }
 
     pub fn pour(&mut self, today: Day, d: Day, id: &str, v: Pour) -> Result<()> {
@@ -304,15 +284,7 @@ fn stored_total(i: &Input, d: Day) -> Option<u32> {
 }
 
 pub fn seed_from_profile(c: &Connection, device: &str, p: &Profile, today: Day) -> Result<()> {
-    let r = &p.rewards;
-    for (t, x) in [
-        (Tier::Day, &r.day),
-        (Tier::DayHome, &r.day_at_home),
-        (Tier::Week, &r.week),
-        (Tier::Month, &r.month),
-    ] {
-        seed_reward(c, device, t, x.as_ref())?;
-    }
+    seed_rewards(c, device, p)?;
     if !p.enjoy.is_empty() && all_ever::<Setting>(c, "key", ENJOY)?.is_empty() {
         let s = Setting {
             key: ENJOY.into(),
@@ -335,20 +307,34 @@ pub fn seed_from_profile(c: &Connection, device: &str, p: &Profile, today: Day) 
     Ok(())
 }
 
-fn seed_reward(c: &Connection, device: &str, t: Tier, x: Option<&Reward>) -> Result<()> {
-    let Some(x) = x else {
-        return Ok(());
-    };
-    let k: String = serde_json::from_value(serde_json::to_value(t)?)?;
-    if !all_ever::<RewardRow>(c, "tier", &k)?.is_empty() {
-        return Ok(());
+fn seed_rewards(c: &Connection, device: &str, p: &Profile) -> Result<()> {
+    let r = &p.rewards;
+    for g in [
+        vec![(Tier::Day, &r.day), (Tier::DayHome, &r.day_at_home)],
+        vec![(Tier::Week, &r.week)],
+        vec![(Tier::Month, &r.month)],
+    ] {
+        let mut l = Vec::new();
+        let mut is_new = all_ever::<Wish>(c, "tier", &tier_text(g[0].0)?)?.is_empty();
+        for (t, x) in g {
+            is_new &= all_ever::<RewardRow>(c, "tier", &tier_text(t)?)?.is_empty();
+            if let Some(x) = x {
+                l.push(RewardRow {
+                    tier: t,
+                    name: x.name.clone(),
+                    timer_minutes: x.timer_minutes,
+                });
+            }
+        }
+        if is_new {
+            add_first_wishes(c, device, &l)?;
+        }
     }
-    let r = RewardRow {
-        tier: t,
-        name: x.name.clone(),
-        timer_minutes: x.timer_minutes,
-    };
-    write(c, device, &r, false)
+    Ok(())
+}
+
+fn tier_text(t: Tier) -> Result<String> {
+    Ok(serde_json::from_value(serde_json::to_value(t)?)?)
 }
 
 fn all_ever<R: Record>(c: &Connection, k: &str, v: &str) -> Result<Vec<R>> {

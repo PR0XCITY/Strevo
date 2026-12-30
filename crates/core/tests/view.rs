@@ -167,9 +167,12 @@ fn no_paper_can_be_set_and_undone() {
 fn user_choices_survive_a_second_import() {
     let mut s = sample_store();
     let d = day(TODAY);
-    let mut r = s.all::<RewardRow>().unwrap()[0].clone();
-    r.name = "Two episodes".into();
-    s.set_rewards(&[r]).unwrap();
+    let r = RewardRow {
+        tier: Tier::Day,
+        name: "Two episodes".into(),
+        timer_minutes: None,
+    };
+    s.set_rewards(d, &[r]).unwrap();
     s.set_enjoyed(&[" Chess ".into(), "Chess".into(), "".into()])
         .unwrap();
     let i = s.all::<Idea>().unwrap()[0].clone();

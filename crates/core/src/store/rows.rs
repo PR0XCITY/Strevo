@@ -7,6 +7,7 @@ const MAX_PARTS: u32 = 10_000;
 const MAX_NAME: usize = 200;
 const MAX_MINUTES: u32 = 60_000;
 const MAX_ML: u32 = 100;
+const MAX_TIMER_MINUTES: u32 = 720;
 const MAX_TASK_MINUTES: u32 = 600;
 const MAX_DEADLINE_DAYS: i64 = 730;
 
@@ -160,6 +161,34 @@ pub struct RewardRow {
     pub timer_minutes: Option<u32>,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Place {
+    Any,
+    Away,
+    Home,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Wish {
+    pub id: String,
+    pub tier: Tier,
+    pub name: String,
+    pub place: Place,
+    pub timer_minutes: Option<u32>,
+    #[serde(with = "flag")]
+    pub once: bool,
+    pub position: u32,
+    pub enjoyed: Option<Day>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct WishPick {
+    pub slot: Tier,
+    pub since: Day,
+    pub wish_id: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct RewardClaim {
     pub tier: Tier,
@@ -168,6 +197,7 @@ pub struct RewardClaim {
     #[serde(default)]
     pub name: String,
     pub ends: Option<Moment>,
+    pub wish_id: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -245,6 +275,7 @@ record!(PaperOverride, "paper_override", ["date"]);
 record!(HabitRow, "habit_state", ["habit_id"]);
 record!(WorkoutPlan, "workout_plan", ["weekday"]);
 record!(WorkoutLog, "workout_log", ["date", "name"]);
+record!(WishPick, "wish_pick", ["slot", "since"]);
 record!(RewardClaim, "reward_claim", ["tier", "period"]);
 record!(Find, "find", ["id"]);
 record!(Proposal, "proposal", ["id"]);
@@ -295,6 +326,23 @@ impl Record for RewardRow {
     const KEYS: &'static [&'static str] = &["tier"];
 
     fn check(&self) -> Result<()> {
+        check_name(&self.name)
+    }
+}
+
+impl Record for Wish {
+    const TABLE: &'static str = "wish";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        if self.tier == Tier::DayHome {
+            return Err(Error::Invalid("A wish needs one of the bottles.".into()));
+        }
+        if !(1..=MAX_TIMER_MINUTES).contains(&self.timer_minutes.unwrap_or(1)) {
+            return Err(Error::Invalid(
+                "Pick a timer between 1 minute and 12 hours.".into(),
+            ));
+        }
         check_name(&self.name)
     }
 }

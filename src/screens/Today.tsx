@@ -8,7 +8,7 @@ import { GoalList } from "../components/GoalList";
 import { SkippedLine } from "../components/SkippedLine";
 import { TaskRow } from "../components/TaskRow";
 import { YearStrip } from "../components/YearStrip";
-import { useDesk } from "../desk";
+import { hasNoWish, useDesk } from "../desk";
 import styles from "./Today.module.css";
 
 function ClassRow({ slot: c }: { slot: ClassSlot }) {
@@ -59,7 +59,7 @@ function College() {
 }
 
 export function Today() {
-  const { view, drops, parties, isFresh, pour, act, open, focusOn, say, editTask, removeTask } =
+  const { view, drops, parties, isFresh, pour, act, open, focusOn, say, editTask, removeTask, openWishes } =
     useDesk();
   const d = view.day;
   const b = view.shelf[0];
@@ -131,11 +131,15 @@ export function Today() {
     void act(claimReward(d.date, "day"));
   }
 
+  function openList() {
+    openWishes("day");
+  }
+
   function lookBack() {
     open("review");
   }
 
-  const canClaim = b?.isFull && !b.isOpen;
+  const canClaim = b?.isFull && !b.isOpen && !hasNoWish(view.wishes, "day");
   const hasButton = d.isOpen && (d.nextTask !== null || canClaim || Boolean(b?.ends));
 
   return (
@@ -182,9 +186,15 @@ export function Today() {
               <Countdown key={b.ends} ends={b.ends} />
             </div>
           )}
-          <div className={styles.reward}>
-            {d.isOpen ? d.rewardLine : "This day has not started yet."}
-          </div>
+          {d.isOpen && !b?.isOpen && hasNoWish(view.wishes, "day") ? (
+            <button className={styles.ask} onClick={openList}>
+              {d.rewardLine}
+            </button>
+          ) : (
+            <div className={styles.reward}>
+              {d.isOpen ? d.rewardLine : "This day has not started yet."}
+            </div>
+          )}
           {!hasButton && <div className={styles.still} />}
         </div>
         <div className={styles.side}>

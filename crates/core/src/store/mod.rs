@@ -8,14 +8,16 @@ mod focus;
 mod migrate;
 mod nudges;
 mod rows;
+mod wishes;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
-pub use claims::{claim_period, find_claim, find_reward};
+pub use claims::{claim_period, find_claim};
 pub use clock::new_id;
 pub use deadlines::DeadlineDraft;
 pub use export::{read_export, Export, MAX_EXPORT_BYTES};
 pub use nudges::{NUDGE_CHOICES, STARTUP};
 pub use rows::*;
+pub use wishes::{find_wish, has_places, live_wishes, named_reward, WishDraft};
 
 use crate::planner::{Cancel, CustomTask, HabitState, Input, Log, Override, Setup};
 use crate::profile::{read_profile, Habit, Profile};
@@ -56,6 +58,9 @@ impl Store {
         c.pragma_update(None, "synchronous", "FULL")?;
         migrate::migrate(&mut c, p, migrate::MIGRATIONS)?;
         let device = ensure_device(&c)?;
+        let t = c.transaction()?;
+        wishes::move_rewards(&t, &device)?;
+        t.commit()?;
         Ok(Store { c, device })
     }
 
@@ -78,11 +83,7 @@ impl Store {
     }
 
     pub fn all<R: Record>(&self) -> Result<Vec<R>> {
-        let q = format!(
-            "SELECT * FROM \"{}\" WHERE deleted = 0 ORDER BY updated",
-            R::TABLE
-        );
-        read_rows(&self.c, &q, &[])
+        read_all(&self.c)
     }
 
     pub fn find<R: Record>(&self, k: &[&str]) -> Result<Option<R>> {
@@ -342,6 +343,14 @@ fn read_rows<R: Record>(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<R>> {
         r.push(serde_json::from_value(Value::Object(f))?);
     }
     Ok(r)
+}
+
+fn read_all<R: Record>(c: &Connection) -> Result<Vec<R>> {
+    let q = format!(
+        "SELECT * FROM \"{}\" WHERE deleted = 0 ORDER BY updated",
+        R::TABLE
+    );
+    read_rows(c, &q, &[])
 }
 
 fn read_cells(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<Fields>> {

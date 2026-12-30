@@ -6,6 +6,7 @@ import {
   pourTask,
   startFocus,
   takeAsk,
+  type BottleView,
   type DayView,
   type DueView,
   type Level,
@@ -57,6 +58,7 @@ export function App() {
   const [tab, setTab] = useState("today");
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [edited, setEdited] = useState<DueView | null>(null);
+  const [bottle, setBottle] = useState<BottleView["tier"]>("day");
   const [form, setForm] = useState<TaskForm | null>(null);
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
@@ -254,6 +256,11 @@ export function App() {
     setSheet("deadline");
   }
 
+  function openWishes(t: BottleView["tier"]) {
+    setBottle(t);
+    setSheet("wishes");
+  }
+
   function editTask(f: TaskForm, from: SheetName | null) {
     setForm(f);
     setFormFrom(from);
@@ -313,6 +320,8 @@ export function App() {
     edited,
     editDue,
     focusOn,
+    bottle,
+    openWishes,
     form,
     formFrom,
     editTask,

@@ -3,7 +3,7 @@ import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
 import { Countdown } from "../components/Countdown";
-import { useDesk } from "../desk";
+import { hasNoWish, useDesk } from "../desk";
 import styles from "./Shelf.module.css";
 
 const SHAPES = {
@@ -15,16 +15,27 @@ const SHAPES = {
 const PLACES = ["Away from home", "At home"];
 
 function Slot({ bottle: b }: { bottle: BottleView }) {
-  const { view, act } = useDesk();
+  const { view, act, openWishes } = useDesk();
+  const isEmpty = hasNoWish(view.wishes, b.tier);
+  function openList() {
+    openWishes(b.tier);
+  }
   function claim() {
     void act(claimReward(view.day.date, b.tier));
   }
   return (
     <div className={`${styles.item} ${styles[b.tier]}`}>
-      <Bottle {...SHAPES[b.tier]} percent={b.percent} label={`${b.name}, ${b.percent}% full`} isLifted={b.isOpen} />
-      <b>{b.name}</b>
+      <button className={styles.bottle} aria-label={`Wishes, ${b.name}`} title="See the list" onClick={openList}>
+        <Bottle
+          {...SHAPES[b.tier]}
+          percent={b.percent}
+          label={`${b.name}, ${b.percent}% full`}
+          isLifted={b.isOpen}
+        />
+        <b className={isEmpty && !b.isOpen ? styles.ask : ""}>{b.name}</b>
+      </button>
       <span>{b.when}</span>
-      {b.isFull && !b.isOpen ? (
+      {b.isFull && !b.isOpen && !isEmpty ? (
         <button className={styles.open} onClick={claim}>
           Open it
         </button>
@@ -76,8 +87,8 @@ export function Shelf() {
     void act(setAtHome(view.day.date, n === PLACES[1]));
   }
 
-  function openRewards() {
-    open("rewards");
+  function openReward() {
+    open("reward");
   }
 
   function openAdd() {
@@ -92,7 +103,7 @@ export function Shelf() {
           <div className={styles.lead}>A bottle opens when it's full. Not before.</div>
         </div>
         <div className={styles.places}>
-          {view.rewards.day_home && (
+          {view.hasPlaces && (
             <ChipRow
               label="Where you are"
               names={PLACES}
@@ -100,8 +111,8 @@ export function Shelf() {
               onPick={pickPlace}
             />
           )}
-          <Button size="small" onClick={openRewards}>
-            Change rewards
+          <Button size="small" onClick={openReward}>
+            + Add a wish
           </Button>
         </div>
       </div>

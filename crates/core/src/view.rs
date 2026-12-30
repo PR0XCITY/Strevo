@@ -6,8 +6,8 @@ use crate::planner::{
 };
 use crate::profile::{Habit, Profile, Target};
 use crate::store::{
-    find_claim, find_reward, DeadlineRow, GoalRow, Idea, Review, RewardClaim, RewardRow, Store,
-    Tier, SETUP_DONE, WEIGHTS_OPEN,
+    find_claim, find_wish, has_places, named_reward, DeadlineRow, GoalRow, Idea, Review,
+    RewardClaim, Store, Tier, Wish, WishPick, SETUP_DONE, WEIGHTS_OPEN,
 };
 use crate::{Day, Moment, Result, Weekday};
 use serde::Serialize;
@@ -17,6 +17,7 @@ const WEEK_GOAL: u32 = 5;
 const MONTH_GOAL: u32 = 20;
 const STALE_MINUTES: u32 = 720;
 const USUAL_DAYS: i64 = 3;
+pub const NO_WISH: &str = "Add something worth filling this for";
 const STUDY_KINDS: [&str; 4] = ["DA", "Lab report", "Project", "Quiz"];
 const USUAL_KINDS: [&str; 4] = ["Assignment", "Work", "Errand", "Test"];
 
@@ -345,11 +346,12 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Resu
     let y = shown_year(p, d);
     let l = plan_range(&i, p, y, d);
     let rows = s.all()?;
-    let rewards = reward_names(&rows);
+    let picks = s.all()?;
+    let rewards = reward_names(&rows, &picks, d);
     let day_tier = s.day_tier()?;
     let claims = s.all()?;
     let f = shown_fill(&i, &l[&d]);
-    let shelf = shelf_view(&i, d, f, &rows, &claims, day_tier);
+    let shelf = shelf_view(&i, d, f, (&rows, &picks), &claims, day_tier);
     let mut day = day_view(&i, &l[&d], f, reward_line(f, &shelf[0]), s.last_level()?);
     day.due = due_views(&i, d, &s.all()?);
     let lab = p.and_then(lab_label).unwrap_or_default();
@@ -551,6 +553,8 @@ fn day_view(i: &Input, p: &DayPlan, f: Fill, reward_line: String, last: Level) -
 fn reward_line(f: Fill, b: &BottleView) -> String {
     if b.is_open {
         "Enjoy it, you earned this.".into()
+    } else if b.name == NO_WISH {
+        NO_WISH.into()
     } else if !f.is_full() {
         format!("Fill it for: {}", b.name)
     } else if b.is_timed {
@@ -1008,10 +1012,12 @@ fn tier_key(t: Tier) -> &'static str {
     }
 }
 
-fn reward_names(l: &[RewardRow]) -> BTreeMap<String, String> {
+fn reward_names(l: &[Wish], p: &[WishPick], d: Day) -> BTreeMap<String, String> {
     let mut m = BTreeMap::new();
-    for r in l {
-        m.insert(tier_key(r.tier).to_string(), r.name.clone());
+    for t in [Tier::Day, Tier::DayHome, Tier::Week, Tier::Month] {
+        if let Some(w) = named_reward(l, p, t, d) {
+            m.insert(tier_key(t).to_string(), w.name.clone());
+        }
     }
     m
 }
@@ -1020,17 +1026,13 @@ fn shelf_view(
     i: &Input,
     d: Day,
     f: Fill,
-    l: &[RewardRow],
+    l: (&[Wish], &[WishPick]),
     c: &[RewardClaim],
     day: Tier,
 ) -> Vec<BottleView> {
     let w = full_days_in_week(i, d);
     let n = full_days_in_month(i, d);
-    let mut has_home = false;
-    for r in l {
-        has_home |= r.tier == Tier::DayHome;
-    }
-    let when = match (has_home, day) {
+    let when = match (has_places(l.0), day) {
         (false, _) => "After a full day",
         (true, Tier::DayHome) => "After a full day, at home",
         (true, _) => "After a full day, away from home",
@@ -1053,23 +1055,28 @@ fn shelf_view(
             n >= MONTH_GOAL,
         ),
     ] {
-        let x = find_reward(l, t);
+        let x = find_wish(l.0, l.1, t, d);
         let c = find_claim(c, t, d);
         r.push(BottleView {
             tier: key,
-            name: match c {
-                Some(c) => c.name.clone(),
-                None => x.name,
+            name: match (c, x) {
+                (Some(c), _) => c.name.clone(),
+                (None, Some(w)) => w.name.clone(),
+                (None, None) => NO_WISH.into(),
             },
             when,
             percent,
             is_full: full,
             is_open: c.is_some(),
-            is_timed: x.timer_minutes.is_some(),
+            is_timed: x.is_some_and(has_timer),
             ends: c.and_then(claim_end),
         });
     }
     r
+}
+
+fn has_timer(w: &Wish) -> bool {
+    w.timer_minutes.is_some()
 }
 
 fn claim_end(c: &RewardClaim) -> Option<i64> {

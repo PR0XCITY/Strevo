@@ -7,6 +7,7 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("002.sql"),
     include_str!("003.sql"),
     include_str!("004.sql"),
+    include_str!("005.sql"),
 ];
 
 pub fn read_version(c: &Connection) -> Result<usize> {

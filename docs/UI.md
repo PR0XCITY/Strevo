@@ -13,6 +13,8 @@ Font Red Hat Display 400, 500, 600, 700. Body 15 px on desktop, smallest 13 px. 
 - **Focus button** on a row: a 16 px timer icon before the ml, only on tasks of today that take time and are not poured.
 - **Row menu**: three dots just outside the right edge of the row, in the gap, so nothing in the row moves. Shown on hover and focus. A right click opens the same menu at the pointer. 224 px wide, 44 px rows, arrows and Escape work. On the phone a long press opens it.
 - **Skipped line**: one quiet 14 px line under the list, each name with Bring back, then a short note when a further skip still counts.
+- **Wishes sheet**: opens from a bottle. 64 px rows with a round pick mark, name, one quiet detail line and the row menu (Edit, Move up, Move down, Delete). Delete asks inside the row. While the bottle is full a warm line says so and the picked wish has no Edit or Delete. A small Enjoyed list sits at the bottom. The same wish fields are used in + Add, Reward. On the phone it is a full height sheet.
+- **Empty bottle**: "Add something worth filling this for" in place of the name, in quiet text. On Today it is a blue text button that opens the list.
 - **Stepper**: minus, number, plus. Used for minutes and ml.
 - **YearStrip**: 365 boxes in week columns, filled from the bottom by the day's fill. Orange outline for papers, orange fill for marked dates, white outline for today. Hover shows date and percent.
 - **Chip**, **Sheet** (modal with focus trap), **Button** (primary, outline, plain).

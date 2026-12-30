@@ -3,8 +3,8 @@ use serde::Deserialize;
 use strevo_core::full::FullView;
 use strevo_core::planner::{CustomTask, Level, Pour, TaskEdit, TaskState, When};
 use strevo_core::store::{
-    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, Tier, WorkoutPlan, AT_HOME,
-    SETUP_DONE, WEIGHTS_OPEN,
+    new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, Tier, WishDraft, WorkoutPlan,
+    AT_HOME, SETUP_DONE, WEIGHTS_OPEN,
 };
 use strevo_core::view::VerdictView;
 use strevo_core::{Clock, Day, Moment, Weekday};
@@ -205,7 +205,39 @@ pub fn set_rewards(k: State<Desk>, date: Day, rewards: RewardNames) -> Reply<Ful
     }
     let mut o = k.open()?;
     let s = o.store()?;
-    k.check(s.set_rewards(&l))?;
+    k.check(s.set_rewards(today(), &l))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn save_wish(k: State<Desk>, date: Day, draft: WishDraft) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.save_wish(today(), &draft))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn delete_wish(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.delete_wish(today(), &id))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn move_wish(k: State<Desk>, date: Day, id: String, up: bool) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.move_wish(today(), &id, up))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn pick_wish(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.pick_wish(today(), &id))?;
     k.view(s, Some(date))
 }
 

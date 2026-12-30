@@ -97,5 +97,5 @@ It never blocks. The user can add it anyway. Unfinished minutes roll forward bec
 - Skips: the first skip of a day also takes its ml out of the total. Every further skip keeps its ml in the total, so that day cannot fill up. When the first one is brought back, the next one is the first. A day needs at least one finished task to be full.
 - After a skip, an edit or a removal, today's logs get the new ml and total, so a full day stays full tomorrow.
 - A finished day keeps the total it had, stored on the day's last log, so later plan changes never rewrite the past.
-- Full day = 100 percent. Week reward = 5 full days Monday to Sunday. Month reward = 20 full days in the calendar month.
+- Full day = 100 percent. Week reward = 5 full days Monday to Sunday. Month reward = 20 full days in the calendar month. Which wish a bottle opens never changes how it fills.
 - Streak counts days with at least one half pour. One dry day does not break it, two in a row do.

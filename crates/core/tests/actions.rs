@@ -194,11 +194,14 @@ fn a_full_bottle_opens_once() {
 fn home_and_away_share_one_day_bottle() {
     let mut s = sample_store();
     let d = day(TODAY);
-    s.set_rewards(&[RewardRow {
-        tier: Tier::DayHome,
-        name: "Games, 45 minutes".into(),
-        timer_minutes: None,
-    }])
+    s.set_rewards(
+        d,
+        &[RewardRow {
+            tier: Tier::DayHome,
+            name: "Games, 45 minutes".into(),
+            timer_minutes: None,
+        }],
+    )
     .unwrap();
     fill_day(&mut s, d);
     s.set_flag(AT_HOME, true, true).unwrap();
@@ -213,11 +216,14 @@ fn home_and_away_share_one_day_bottle() {
 fn a_timed_reward_runs_until_it_is_ended() {
     let mut s = sample_store();
     let d = day(TODAY);
-    s.set_rewards(&[RewardRow {
-        tier: Tier::Day,
-        name: "Reels, 30 minutes".into(),
-        timer_minutes: None,
-    }])
+    s.set_rewards(
+        d,
+        &[RewardRow {
+            tier: Tier::Day,
+            name: "Reels, 30 minutes".into(),
+            timer_minutes: None,
+        }],
+    )
     .unwrap();
     fill_day(&mut s, d);
     assert!(view_now(&s).shelf[0].is_timed);

@@ -150,6 +150,28 @@ fn every_table_round_trips() {
             claimed_at: Moment::from_millis(1),
             name: e.clone(),
             ends: Some(Moment::from_millis(2)),
+            wish_id: Some(id.clone()),
+        },
+    );
+    round_trip(
+        &mut s,
+        Wish {
+            id: id.clone(),
+            tier: Tier::Day,
+            name: e.clone(),
+            place: Place::Home,
+            timer_minutes: Some(30),
+            once: true,
+            position: 2,
+            enjoyed: Some(d),
+        },
+    );
+    round_trip(
+        &mut s,
+        WishPick {
+            slot: Tier::DayHome,
+            since: d,
+            wish_id: id.clone(),
         },
     );
     round_trip(
@@ -383,6 +405,64 @@ fn failed_upgrade_changes_nothing() {
     assert!(migrate::migrate(&mut c, Some(&p), &l).is_err());
     drop(c);
     assert!(Store::open(&p).is_ok());
+}
+
+fn old_rewards(p: &Path) {
+    let mut c = Connection::open(p).unwrap();
+    migrate::migrate(&mut c, None, &migrate::MIGRATIONS[..3]).unwrap();
+    c.execute_batch(
+        "INSERT INTO reward VALUES ('day', 'Reels, 30 minutes', NULL, '1', 'y', 0);
+         INSERT INTO reward VALUES ('day_home', 'Games', 45, '2', 'y', 0);
+         INSERT INTO reward VALUES ('week', 'Treat meal', NULL, '3', 'y', 0);
+         INSERT INTO reward VALUES ('month', 'Gone', NULL, '4', 'y', 1);
+         INSERT INTO reward_claim VALUES ('day', '2030-08-30', '2030-08-30T10:00:00.000Z', '5', 'y', 0, '', NULL);
+         INSERT INTO reward_claim VALUES ('day', '2030-08-31', '2030-08-31T10:00:00.000Z', '6', 'y', 0, 'Old show', NULL);
+         INSERT INTO reward_claim VALUES ('week', '2030-08-26', '2030-08-31T11:00:00.000Z', '7', 'y', 0, 'Treat meal', NULL);",
+    )
+    .unwrap();
+}
+
+fn wish_line(w: &Wish) -> (Tier, &str, Place, Option<u32>, bool) {
+    (w.tier, &w.name, w.place, w.timer_minutes, w.once)
+}
+
+#[test]
+fn old_rewards_and_claims_move_over_once() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("strevo.db");
+    old_rewards(&p);
+    for _ in 0..2 {
+        let s = Store::open(&p).unwrap();
+        let l = s.all::<Wish>().unwrap();
+        assert_eq!(l.len(), 3);
+        assert_eq!(
+            [wish_line(&l[0]), wish_line(&l[1]), wish_line(&l[2])],
+            [
+                (Tier::Day, "Reels, 30 minutes", Place::Away, Some(30), false),
+                (Tier::Day, "Games", Place::Home, Some(45), false),
+                (Tier::Week, "Treat meal", Place::Any, None, false),
+            ]
+        );
+        assert!(s.all::<RewardRow>().unwrap().is_empty());
+        let c = s.all::<RewardClaim>().unwrap();
+        assert_eq!(c.len(), 3);
+        for x in &c {
+            let (n, w) = match x.period.as_str() {
+                "2030-08-30" => ("Reels, 30 minutes", Some(&l[0].id)),
+                "2030-08-31" => ("Old show", None),
+                _ => ("Treat meal", Some(&l[2].id)),
+            };
+            assert_eq!((x.name.as_str(), x.wish_id.as_ref()), (n, w));
+        }
+        let k = s.all::<WishPick>().unwrap();
+        for (slot, w) in [(Tier::Day, 0), (Tier::DayHome, 1), (Tier::Week, 2)] {
+            let f = find_wish(&l, &k, slot, day("2030-08-29")).unwrap();
+            assert_eq!(f.id, l[w].id);
+        }
+        let n = count_rows(&s, "SELECT count(*) FROM change WHERE table_name = 'wish'");
+        assert_eq!(n, 3);
+    }
+    assert!(migrate::backup_path(&p, 3).exists());
 }
 
 fn first_number(r: &rusqlite::Row) -> rusqlite::Result<i64> {

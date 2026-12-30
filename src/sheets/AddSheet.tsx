@@ -4,14 +4,16 @@ import {
   addIdea,
   addTask,
   saveDeadline,
-  setEnjoy,
+  saveWish,
   type DeadlineDraft,
   type When,
+  type WishDraft,
 } from "../api";
 import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
 import { DeadlineFields } from "../components/DeadlineFields";
 import { Sheet } from "../components/Sheet";
+import { emptyWish, WishFields } from "../components/WishFields";
 import { useDesk } from "../desk";
 import styles from "./sheets.module.css";
 
@@ -19,7 +21,7 @@ const KINDS: Record<string, { hint: string; save: string }> = {
   Deadline: { hint: "", save: "Add deadline" },
   Task: { hint: "What do you want to do?", save: "Add to my plan" },
   Goal: { hint: "What are you aiming for?", save: "Add goal" },
-  Reward: { hint: "What would you enjoy?", save: "Add to things I enjoy" },
+  Reward: { hint: "What is it?", save: "Add to my shelf" },
   Idea: { hint: "What is the idea?", save: "Park it for later" },
 };
 
@@ -54,7 +56,13 @@ export function AddSheet({ first = "Deadline" }: { first?: string }) {
     due: form.due,
     minutes: 120,
   });
+  const [wish, setWish] = useState(emptyWish("day"));
   const date = view.day.date;
+
+  function changeWish(w: WishDraft) {
+    setWish(w);
+    setName(w.name);
+  }
 
   function type(e: ChangeEvent<HTMLInputElement>) {
     setName(e.target.value);
@@ -64,7 +72,7 @@ export function AddSheet({ first = "Deadline" }: { first?: string }) {
     if (kind === "Deadline") return saveDeadline(date, { ...draft, name });
     if (kind === "Goal") return addGoal(date, name);
     if (kind === "Idea") return addIdea(date, name);
-    if (kind === "Reward") return setEnjoy(date, [...view.enjoy, name]);
+    if (kind === "Reward") return saveWish(date, { ...wish, name });
     return addTask(date, name, WHENS[when] ?? "every_day", SIZES[size] ?? 20);
   }
 
@@ -87,6 +95,9 @@ export function AddSheet({ first = "Deadline" }: { first?: string }) {
           onChange={type}
         />
         {kind === "Deadline" && <DeadlineFields draft={draft} onChange={setDraft} />}
+        {kind === "Reward" && (
+          <WishFields draft={{ ...wish, name }} enjoy={view.enjoy} onChange={changeWish} />
+        )}
         {kind === "Task" && (
           <>
             <div className={styles.group}>
