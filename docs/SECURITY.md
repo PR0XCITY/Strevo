@@ -7,7 +7,8 @@ Personal data on personal devices. The realistic risks are other people on the s
 |---|---|---|
 | Spoofing | a stranger's phone tries to sync | key from QR, code confirmed on the PC, revoke per device |
 | Tampering | changed or replayed sync traffic | Noise channel, fresh handshake, idempotent changes |
-| Tampering | hostile inbox file or profile | size limit, strict schema, plain text rendering, all or nothing import |
+| Tampering | hostile inbox file, profile or class pack | size limit, strict schema, plain text rendering, all or nothing import |
+| Information disclosure | personal data in a shared class pack | built from an allow list of fields, shown in full before saving, extra fields refused on import |
 | Repudiation | which device changed this | device id and clock on every change |
 | Information disclosure | hotel or college Wi-Fi watcher | encrypted sync, silent discovery, listener only when paired |
 | Information disclosure | logs or exports | no task text or keys in logs, export only on request to a chosen file |

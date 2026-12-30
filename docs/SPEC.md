@@ -14,7 +14,15 @@ The user forgets things and pushes them to tomorrow. Strevo shows a short list f
 With a profile imported it knows classes, holidays, exams and personal habits. Without one it is the public version: setup asks what the user enjoys, what they get, which habits they want and which days are busy. The code has no special build for the owner.
 
 ## Features
-**Setup.** What do you enjoy, what do you get for it, then either habits and week (public) or a check of the imported timetable. Everything is editable later.
+**Setup.** What do you enjoy, what do you get for it, then either habits and week (public) or a check of the imported timetable. A file without habits asks for them too. Everything is editable later.
+
+**Made for you.** Offered next to the normal setup and under Settings. A copy button gives a request that any AI chat can follow with photos of a timetable and an exam calendar. The file it returns goes through the normal check and preview. The screen says that the photos go to the AI the user picks, not to Strevo. A wrong file names its first problem in plain words, with a Copy the problem button.
+
+**Kind of day (no timetable).** Each day is Busy, Free or Light. Today and later days can be changed on Today and Week. What is poured already stays.
+
+**Class pack.** A file with only the timetable, holidays and exams (`format: strevo-class-pack`, version 1). Any other field is refused by name. Everything inside is shown before it is saved. Importing one changes only the timetable, holidays and exams.
+
+**Adding and removing a timetable.** Settings adds one to the public version and removes one again. Both keep every log, reward and goal, and a day that is full stays full. Removing asks for habits, busy days and the free hour, makes a backup first and can be undone.
 
 **Today.** Headline, task list, bottle, next button, classes or kind of day, Still due, cost of leaving the next thing, 365 day strip, goals. Exam days show the paper and a "No paper for this one" button.
 

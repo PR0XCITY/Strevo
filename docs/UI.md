@@ -90,6 +90,8 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
 - **A week from Claude**: Now and After side by side for seven days, changed days in the accent, "Use this week" and "Keep mine".
 - **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode, Claude and Inbox folder rows sit after Your habits.
 - **Focus**: one large round bottle on a short plank, time inside the glass above the liquid. Text over liquid uses on-accent and stays in the upper half of the liquid.
+- **Kind of day**: without a timetable, Today has one line under the reward shelf: the question, Busy, Free and Light as chips, and one sentence. The tab Timetable is called Week and shows seven bottles on a plank with the amount, the session and the three chips under each.
+- **Made for you**: three numbered steps, no cards. The note about the photos is in mark. The request opens in the same box as the Claude settings.
 - **Setup, look back, unlock, time up, exam, import, tray panel**: same parts, same sizes, same bar.
 
 ## Notifications (Windows)

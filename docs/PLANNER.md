@@ -6,7 +6,7 @@ Exact sentences for headlines and "if you leave it" costs are in `personal/refer
 
 ## 1. What a day is
 In this order:
-1. A date in `exams[].papers` is an exam date. No classes run. Note: `Midterm 1, slot B`, plus `, no paper` when `hasPaper` is false.
+1. A date in `exams[].papers` is an exam date. No classes run. Note: `Midterm 1, slot B`, plus `, no paper` when `hasPaper` is false. `slot` is optional. Without one no text mentions a slot.
 2. `autoDay(date)`: the `runsAs` weekday if listed; else its own weekday if Mon to Fri, inside the semester and not in `calendar.off`; else none.
 3. A user override replaces it: `off` or any weekday Mon to Fri, on any date.
 4. Live classes are that weekday's classes minus the ones cancelled for that date. Changing a day's override clears its cancelled classes.
@@ -58,6 +58,18 @@ No timetable. Each day is Busy, Free or Light. Busy weekdays and the hour the us
 - Busy: every chosen habit, plus the workout for the weekday.
 - Free: the same, plus "A longer session: {first habit}" (30 ml, 120 min) and "One thing you keep putting off" (20 ml, 45 min). Both `isNew` when a normally busy day was set free.
 Habit table, minutes, drop ranks and order are `HAB`, `minOf`, `RANK` and `prio` in `reference/logic.js`.
+
+### Own habits with a timetable
+A profile without `habits` and without `workout` (a class pack, or a file made from photos) takes both from setup.
+- Class day: every chosen habit, plus the workout for the weekday, as on a Busy day.
+- Day without classes: the extras of a Free day are added.
+- Exam window: the exam tasks of section 2, plus the tiny versions of a Light day.
+- Task ids are the habit names, as in the public version, so logs carry over in both directions.
+
+A pack imported over a profile that has habits or a workout keeps those, and everything else outside the timetable, holidays and exams.
+
+### Changing the plan during a day
+When the kind of day, the habits or the timetable change, a task that is poured today and would leave the plan stays for today only, and the total of today's bottle is worked out again. Past days keep their logged totals.
 
 ## 4. Capacity in minutes
 | day | with timetable | public |
