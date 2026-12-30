@@ -52,6 +52,18 @@ A full bottle can be opened once. Home and away share the day bottle, so only on
 - **Gym log.** The user's own exercise list, then sets of weight and reps per day. 0 kg means no weight. Logging shows the sets of the last day before. The list can be made ready while weights are locked, but no set can be added, changed or deleted until the user unlocks them. History stays readable. Removing an exercise keeps its sets, and adding the same name again brings them back.
 - A day in the week can hold exercises with an optional weight, sets and reps. They come only from a suggestion the user accepted, and show in the gym log on that day while weights are open. Renaming the session drops them.
 
+**Food.** For eating enough of the right things. It is not a calorie police. Off until switched on in Settings, and on by itself with a profile that has habits.
+- Five meals a day: breakfast, lunch, snack, dinner, night. A meal is logged or not, never red. Any past day can be fixed. A log keeps a copy of the numbers, so editing a food never changes a past day.
+- **Suggestions** are one pure function, `food/suggest.rs`. In this order: only meals for this slot and place, then drop what breaks an egg rule with what was already eaten, then rank by how far the meal plus the usual meals still open reach the protein and energy targets (in steps of 2 percent), then by fibre, then a meal of yesterday or a second fried food on one day goes last. A usual meal comes first in its own slot. All that fit are returned, three are shown at a time. A rule is never broken to fill the three.
+- A usual meal has an id that starts with `usual-`. A food with the tag `egg` counts one yolk per 5 g of fat in a unit and at least one. With `lean` as well it counts as a white. `fried` marks a fried food.
+- **Place.** Home until the date in `homeUntil`, or while the At home switch is on. Home has its own targets.
+- **Targets** come from the user or their file, Strevo works none out. A daily target or a lowest amount under 1500 kcal cannot be saved.
+- After dinner, if the day would end under `least` with the usual night meal counted, one calm line offers the snack or night meal that closes the gap.
+- **Words.** Never good, bad, cheat, burn, earned or over. Nothing special happens past a target. No deficit, no countdown of calories, no streak, no calories against steps. Food gives no ml.
+- **Update with JSON**, on the Food tab and in Settings. Any part of the file can be given: `targets`, `rules`, `homeUntil`, `note`, `foods`, `meals`, `logs`. What is missing stays. A known id changes only the fields given, a new id adds, `"remove": true` removes, `null` clears a setting that may be empty. `logs` replaces one meal of one day, never in the future. Every change is shown as old and new first, then all of it is saved in one step, with undo. A mistake names its line. What the app gives out goes back in and changes nothing. The shape is `docs/food.schema.json`.
+- Without a file it starts with a short list of common foods, all marked as estimates.
+- Food is private like weight: never in logs, notifications or the tray panel.
+
 **Missed.** What is open today and what leaving it does. Did half and Did it. Never miss twice. The week in small bottles.
 
 **Sunday look back.** Full days, the most skipped thing, one question (what got in the way), one change for next week.
@@ -114,6 +126,9 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | weight | date, kg |
 | exercise | id (the name in small letters when it was added), name, position |
 | gym_set | id, date, exercise_id, position, kg, reps |
+| food | id, name, aka, unit, step, kcal, protein, fat, carb, fibre, tags, had |
+| meal | id, name, slot, place (any, college, home), items (food, qty) |
+| food_log | date, slot, items (a copy of each food with its numbers and qty) |
 | wish | id, tier (day, week, month), name, place (any, away, home), timer_minutes, once, position, enjoyed (date) |
 | wish_pick | slot (day, day_home, week, month), since, wish_id |
 | reward | old rewards, only read to move them into `wish` |
@@ -121,13 +136,13 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | goal | id, name, value, track, due |
 | idea | id, name, detail, parked_at |
 | find | id, kind, title, detail, source, link, due, hours, state (new, added, hidden) |
-| proposal | id, kind, json, state (open, accepted, rejected) |
+| proposal | id, kind (workout_week, food_log, food_meals), json, state (open, accepted, rejected) |
 | review | week, why |
 | setting | key, value |
 | change | seq, hlc, device, table_name, row_id, json |
 | peer | device_id, name, key_ref, last_seen_hlc |
 
-Primary keys: `log` and `task_skip` are (date, task_id), `task_change` is (task_key, since) and the newest row up to a day holds for that day, `reward_claim` is (tier, period), `wish_pick` is (slot, since) and the newest row up to the end of the period holds, day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
+Primary keys: `log` and `task_skip` are (date, task_id), `task_change` is (task_key, since) and the newest row up to a day holds for that day, `reward_claim` is (tier, period), `wish_pick` is (slot, since) and the newest row up to the end of the period holds, `food_log` is (date, slot), day tables use date. The food targets, rules, `homeUntil`, note and switch are rows in `setting` that sync. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
 
 ## Profile file
 `personal/seed.json` is the shape. Validate it fully before writing anything: known schema number, real dates, times in order, unique ids, text lengths, file under 1 MB. A bad file changes nothing and names the first problem. On import, ask how many parts of a series are already done, starting from the value in the file. Importing again replaces the profile, never the logs.

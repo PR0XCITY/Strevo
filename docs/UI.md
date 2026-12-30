@@ -83,6 +83,9 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
   - Weight: line 1.8 px in the accent, last point as a dot, goal line dashed in `--line-strong`, no axes. Pointing at the line shows that day. Under two entries one quiet line takes the place of the chart.
   - Gym log: one row per exercise with today's sets in the accent, or the last ones. While locked the rows are faded and the line under the title is in mark. A row opens its sheet: plan, last time, new set, sets of the day, then the days before.
   - Unlocking and locking are plain buttons under the gym log, both with a confirm.
+- **Food**: five bottles at 0.86, one shape per meal, full or empty, the next one lit. Names of logged meals step back to secondary text. Below: For dinner with three rows (small bottle, name, reason and foods, numbers, Change, Had it) and Show others, and Today so far on the right with three 3 px lines, the lowest amount and the note about estimates. Then the usual foods as chips, ending in All foods, with Your targets and Update with JSON as plain buttons on the same line as the title. The main button logs the next meal.
+  - The log sheet: search, chips, one row per food with minus and plus in its own step, the total in a tint box, Save and Save as a meal. Taking every food out takes the meal back.
+  - What changes: grouped lines, the old number in `--text-3`, the new one in the accent. The same list shows a suggestion from Claude.
 - **Shelf**: three large bottles with their wish lists below. The first four wishes show, then See all, which opens the wishes sheet. A round mark picks the wish. Things you enjoy sit at the bottom as chips.
 - **Missed**: small bottle, name and cost per row, then Half and Did it. This week as a shelf of seven small bottles. Goals on the right.
 - **Parked**: ideas as empty corked bottles, three to a shelf.
@@ -119,8 +122,9 @@ Same look, own scale, never a stretched desktop screen. Pictures `phone-*.png` a
 
 - Side padding 22. Three bottles to a shelf at 0.78, more shelves below. The next button sits above the bottom bar, 44 high.
 - Small to look at, easy to hit: every control has a 48 px touch area through padding around it.
+- Food: five rows with a small bottle, the energy of a logged meal, Log, or Had it for a usual one, then the plank, the three lines and the suggestions. Tapping a suggestion opens it to change. Today has one Food line while a meal is open.
 - Long press on a bottle opens a bottom sheet with Half, timer and the menu. Wishes and Your habits are full height sheets.
-- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are in `phone.html`. More holds Inbox (phase 6), Missed, Parked, Semester, Your habits and Settings.
+- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are in `phone.html`. More holds Food (while it is on), Inbox (phase 6), Missed, Parked, Semester, Your habits and Settings.
 - Respect safe areas, status bar and gesture bar. Status bar black with light icons.
 - Follow the system font size, but cap the scale at 1.15, and test at the phone's setting and at the largest one.
 - Check at 360, 390 and 412 px wide.

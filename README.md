@@ -23,6 +23,7 @@ Each task for today is a small bottle. Finishing it pours into a reward you pick
 - **Knows your week.** Import a class timetable with holidays and exams, or just mark days Busy, Free or Light.
 - **Keeps you going.** A focus timer, a quiet nudge on Windows, one reminder a day on Android, and a look back on Sunday.
 - **Tracks workouts.** A plan for the week, your weight and a gym log.
+- **Helps you eat enough.** Log meals in one tap, with suggestions from your own foods and targets. Off until you want it, and no calorie policing.
 - **Syncs PC and phone** straight over your own network, encrypted. Each also works alone.
 - **Connects if you want.** LeetCode, Claude and an inbox folder are all off until you turn them on.
 

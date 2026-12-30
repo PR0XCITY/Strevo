@@ -13,6 +13,8 @@ Personal data on personal devices. The realistic risks are other people on the s
 | Information disclosure | hotel or college Wi-Fi watcher | encrypted sync, silent discovery, listener only when paired | `sync/channel.rs`, `sync/find.rs` |
 | Information disclosure | logs or exports | no task text or keys in logs, export only on request to a chosen file | `error.rs`: a log line never holds the user's words |
 | Information disclosure | body weight seen by others | never in logs, notifications, error text or the tray panel, tested in core. It leaves the devices only in an export, or when Claude asks while its switch is on | `body.rs`: weight never reaches the tray or an error |
+| Information disclosure | what someone ate, seen by others | same rules as body weight | `food.rs`: food never reaches the tray |
+| Tampering | hostile or broken food text | 1 MB limit, strict fields, ranges, shown before saving, one transaction | `food.rs`: mistakes save nothing, any text is safe |
 | Information disclosure | personal data in the repo | personal/ ignored, pre-commit guard, gitleaks over the whole history | CI, and a search of the history for every word of the owner's file, 30 Dec 2026 |
 | Information disclosure | the weekly count says too much, or counts someone who said no | fixed list of facts, no id, off by default, shown word for word in Settings | `count.rs`, `counter.test.ts` |
 | Tampering | made up or huge messages to the counter | strict shape, 1 KB limit, rate limit, capped number of rows, totals only | `counter.test.ts` |

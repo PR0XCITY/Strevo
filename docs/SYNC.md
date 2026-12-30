@@ -29,15 +29,16 @@ Messages, all versioned and schema checked: `hello(version, device, clock)`, `ch
 - `weight`: the default, so the newest entry for a day wins. `exercise`: the default, and the same name added on both devices is one row.
 - `gym_set`: every set is its own row, so sets logged on both devices on one day are all kept. An edited or deleted set follows the default.
 - Sets and weights that arrive from the other device are saved even while weights are locked here. The lock stops new input, never a log.
+- `food` and `meal`: the default. `food_log`: one meal of one day is one row and the newest wins, but taking a meal back wins only over a log it had seen. A meal logged on the other device meanwhile stays.
 - `log` and `workout_log`: **done stays done.** Each log change also stores the clock of the value it replaced. A lower value wins only if it was made after seeing the higher one, meaning a real undo. Otherwise the higher value wins.
 - `focus_session`: a running focus shows only on the device that started it. The log it makes syncs like any other.
-- A new phone that joins gives way: the profile, habit progress, settings and wish picks of the PC win the first time, and wishes and ideas it already has are not doubled. Logs from the phone are kept.
+- A new phone that joins gives way: the profile, habit progress, settings and wish picks of the PC win the first time, the foods and meals of the PC win, and wishes and ideas it already has are not doubled. Logs from the phone are kept.
 - `deadline.minutes_done` is the sum of its logs, never a synced number.
 - `reward_claim`: first claim wins, so a reward opens once.
 - A clock more than 10 minutes ahead of local time is refused, with a line telling the user to check the date on that device.
 
 ## What the user sees
-`Synced with your PC`, `2 logs waiting for your PC` (tasks, weights and sets), or `Connect to the same network to sync`. No popups.
+`Synced with your PC`, `2 logs waiting for your PC` (tasks, weights, sets and meals), or `Connect to the same network to sync`. No popups.
 
 ## Tests
 Property tests: random changes on two devices, delivered in random order, duplicated and cut off half way, always end equal. Then real devices: log offline, wake the PC, count goes to zero.
