@@ -75,6 +75,9 @@
 
 .empty .liquid {
   visibility: hidden;
+  transition:
+    transform 0.7s var(--ease-pour),
+    visibility 0s 0.7s;
 }
 
 .top {
@@ -96,6 +99,11 @@
 
 .waving .back {
   animation: flow 13s linear infinite reverse;
+}
+
+.empty .front,
+.empty .back {
+  animation: none;
 }
 
 .back,

@@ -47,10 +47,6 @@ export function pickShape(t: Pick<TaskView, "id">, p: View["plan"]): ShapeName {
   return DEADLINE.test(t.id) ? "flask" : "rounded";
 }
 
-export function pickHabitShape(k: number): ShapeName {
-  return shapeAt(HABIT_SHAPES, k);
-}
-
 export function pickSessionShapes(l: { name: string; isRest: boolean }[]): ShapeName[] {
   const seen: string[] = [];
   const r: ShapeName[] = [];

@@ -177,7 +177,6 @@ export function Setup() {
                   percent={Math.round(((step + 1) / STEPS) * 100)}
                   label={`Step ${step + 1} of ${STEPS}`}
                   isLit
-                  isWaving
                 />
               </Stand>
             </Rack>
