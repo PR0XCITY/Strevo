@@ -548,8 +548,3 @@ fn open_link(_a: &AppHandle, l: &str) -> bool {
 fn open_link(a: &AppHandle, l: &str) -> bool {
     crate::phone::open_address(a, l)
 }
-
-#[cfg(not(any(windows, target_os = "android")))]
-fn open_link(_a: &AppHandle, _l: &str) -> bool {
-    false
-}

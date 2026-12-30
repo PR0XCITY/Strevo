@@ -1,4 +1,4 @@
-const SYSTEMS = ["windows", "android", "macos", "linux"];
+const SYSTEMS = ["windows", "android"];
 const PARTS = ["deadlines", "focus", "sync", "pack"] as const;
 const KEYS = ["version", "system", "installed", "days", ...PARTS];
 const VERSION = /^\d{1,3}\.\d{1,3}\.\d{1,3}$/;
