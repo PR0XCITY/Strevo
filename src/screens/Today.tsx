@@ -50,7 +50,7 @@ function College() {
       {d.reminder && <div className={styles.note}>{d.reminder}</div>}
       {d.classes.map(renderClass)}
       {d.canClear && (
-        <Button kind={d.isOff ? "orange" : "outline"} className={styles.toggle} onClick={flip}>
+        <Button className={styles.toggle} onClick={flip}>
           {d.isOff ? "Holiday. Put classes back" : "It's a holiday, clear classes"}
         </Button>
       )}

@@ -15,7 +15,7 @@ function IdeaRow({ idea: i }: { idea: IdeaView }) {
         <b>{i.name}</b>
         <span>{i.detail}</span>
       </span>
-      <Button size="small" aria-label={`Drop ${i.name}`} onClick={drop}>
+      <Button aria-label={`Drop ${i.name}`} onClick={drop}>
         Drop it
       </Button>
     </div>
@@ -53,7 +53,7 @@ export function Parked() {
           value={draft}
           onChange={type}
         />
-        <Button kind="primary" type="submit">
+        <Button kind="main" type="submit">
           Park it
         </Button>
       </form>

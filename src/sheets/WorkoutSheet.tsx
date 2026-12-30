@@ -59,7 +59,7 @@ export function WorkoutSheet() {
       <form className={styles.form} onSubmit={save}>
         <div className={styles.group}>{week.map(renderDay)}</div>
         <span className={styles.muted}>Leave a day empty for rest. Exam days stay a short walk.</span>
-        <Button kind="primary" size="large" type="submit">
+        <Button kind="main" isWide type="submit">
           Save my week
         </Button>
       </form>

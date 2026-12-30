@@ -26,7 +26,7 @@
 }
 
 .pick:hover b {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }
 
 .mark {
@@ -38,7 +38,7 @@
 }
 
 .pick[aria-pressed="true"] .mark {
-  border: 5px solid var(--blue);
+  border: 5px solid var(--accent);
 }
 
 .text {
@@ -61,11 +61,11 @@
 
 .text .picked {
   margin-left: 10px;
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .note {
-  color: var(--orange-text);
+  color: var(--mark);
 }
 
 .enjoyed {

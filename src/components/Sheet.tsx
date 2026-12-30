@@ -22,7 +22,7 @@ interface Props {
   children: ReactNode;
 }
 
-export function Sheet({ title, closeLabel = "Close", width = 540, onClose, children }: Props) {
+export function Sheet({ title, closeLabel = "Close", width = 460, onClose, children }: Props) {
   const r = useRef<HTMLDialogElement>(null);
 
   const [opener] = useState(readFocus);

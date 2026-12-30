@@ -1,3 +1,4 @@
+import { Icon } from "./Icon";
 import styles from "./Stepper.module.css";
 
 interface Props {
@@ -27,7 +28,7 @@ export function Stepper({ what, unit, value, least, most, step, onChange }: Prop
         disabled={value <= least}
         onClick={less}
       >
-        &minus;
+        <Icon name="less" />
       </button>
       <b aria-live="polite">
         {value} {unit}
@@ -38,7 +39,7 @@ export function Stepper({ what, unit, value, least, most, step, onChange }: Prop
         disabled={value >= most}
         onClick={more}
       >
-        +
+        <Icon name="more" />
       </button>
     </div>
   );

@@ -74,10 +74,10 @@ function WishRow({ wish: w, isFirst, isLast, onEdit }: RowProps) {
         <span className={list.text}>
           <b>Delete {w.name}?</b>
         </span>
-        <Button kind="plain" size="small" onClick={keep}>
+        <Button kind="plain" onClick={keep}>
           Keep it
         </Button>
-        <Button size="small" onClick={remove}>
+        <Button onClick={remove}>
           Delete it
         </Button>
       </div>
@@ -142,7 +142,7 @@ function WishForm({ first, onDone }: FormProps) {
       />
       <WishFields draft={draft} enjoy={first.id ? null : view.enjoy} onChange={setDraft} />
       <div className={styles.buttons}>
-        <Button kind="primary" type="submit" disabled={!draft.name.trim()}>
+        <Button kind="main" type="submit" disabled={!draft.name.trim()}>
           Save
         </Button>
         <Button onClick={onDone}>Back</Button>
@@ -209,7 +209,7 @@ export function WishesSheet({ tier }: { tier: BottleView["tier"] }) {
         <p className={styles.muted}>Add something worth filling this for</p>
       )}
       <div className={styles.buttons}>
-        <Button kind={count ? "blue" : "primary"} data-first onClick={add}>
+        <Button kind={count ? "soft" : "main"} data-first onClick={add}>
           + Add a wish
         </Button>
       </div>

@@ -30,12 +30,12 @@ function HabitRow({ habit: h, isRemoved }: { habit: HabitView; isRemoved: boolea
         <span>{h.detail}</span>
       </span>
       {isRemoved ? (
-        <Button size="small" aria-label={`Bring back ${h.name}`} onClick={bringBack}>
+        <Button aria-label={`Bring back ${h.name}`} onClick={bringBack}>
           Bring back
         </Button>
       ) : (
         <>
-          <Button kind="plain" size="small" aria-label={`Edit ${h.name}`} onClick={edit}>
+          <Button kind="plain" aria-label={`Edit ${h.name}`} onClick={edit}>
             Edit
           </Button>
           <div role="group" aria-label={h.name}>

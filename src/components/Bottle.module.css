@@ -1,5 +1,5 @@
 .bottle {
-  --color: var(--liquid);
+  --color: var(--accent-deep);
   position: relative;
   display: flex;
   flex-direction: column;
@@ -105,7 +105,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--blue-hover);
+  background: var(--accent-light);
   opacity: 0;
   animation: mist 1.3s ease-out var(--late) 2;
 }
@@ -216,15 +216,15 @@
 }
 
 .glassy {
-  --cap-color: var(--cap);
-  --neck-color: var(--glass);
-  --glass-color: var(--glass);
+  --cap-color: var(--cap-middle);
+  --neck-color: var(--line-strong);
+  --glass-color: var(--line-strong);
 }
 
 .picked {
-  --cap-color: var(--blue);
-  --neck-color: var(--glass);
-  --glass-color: var(--blue);
+  --cap-color: var(--accent);
+  --neck-color: var(--line-strong);
+  --glass-color: var(--accent);
 }
 
 .blue,
@@ -236,11 +236,11 @@
 }
 
 .orange {
-  --color: var(--orange);
+  --color: var(--mark);
 }
 
 .silver {
-  --color: var(--silver);
+  --color: var(--text-2);
 }
 
 @media (max-height: 780px) {

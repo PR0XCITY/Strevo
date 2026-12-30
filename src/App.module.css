@@ -2,7 +2,8 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  --side: max(var(--edge), calc((100vw - 1480px) / 2 + var(--edge)));
+  background: radial-gradient(660px 390px at 50% 0, rgb(var(--glow) / 0.125), transparent 72%);
+  --side: max(var(--bar), calc((100vw - 1480px) / 2 + var(--bar)));
 }
 
 .header {
@@ -35,7 +36,7 @@
 }
 
 .tab[aria-current] {
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 700;
 }
 
@@ -50,7 +51,7 @@
   min-width: 84px;
   height: 44px;
   text-align: center;
-  color: var(--text-soft);
+  color: var(--text-list);
 }
 
 .settings {
@@ -60,7 +61,7 @@
 }
 
 .settings:hover {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }
 
 .body {
@@ -103,8 +104,8 @@
   padding: 4px 8px 4px 22px;
   min-height: 52px;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-pill);
-  background: var(--panel);
+  border-radius: var(--pill);
+  background: var(--sheet);
   animation: fade 0.2s;
 }
 
@@ -117,7 +118,7 @@
 .undo {
   height: 40px;
   padding: 0 14px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 700;
 }
 

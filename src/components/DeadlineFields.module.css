@@ -48,13 +48,13 @@
 }
 
 .fits {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .moves {
-  color: var(--orange-text);
+  color: var(--mark);
 }
 
 .short {
-  color: var(--danger-text);
+  color: var(--mark);
 }

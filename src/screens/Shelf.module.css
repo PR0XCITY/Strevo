@@ -50,7 +50,7 @@
 }
 
 .bottle:hover b {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }
 
 .item .ask {
@@ -90,18 +90,18 @@
 }
 
 .day {
-  --tint: var(--blue);
-  --solid: var(--liquid);
+  --tint: var(--accent);
+  --solid: var(--accent-deep);
 }
 
 .week {
-  --tint: var(--orange);
-  --solid: var(--orange);
+  --tint: var(--mark);
+  --solid: var(--mark);
 }
 
 .month {
-  --tint: var(--silver);
-  --solid: var(--silver);
+  --tint: var(--text-2);
+  --solid: var(--text-2);
 }
 
 .open {
@@ -110,7 +110,7 @@
   padding: 0 24px;
   border-radius: 23px;
   background: var(--solid);
-  color: var(--on-liquid);
+  color: var(--on-accent);
   font-weight: 700;
 }
 
@@ -155,7 +155,7 @@
 .more {
   height: 44px;
   padding: 0 18px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
 }
 

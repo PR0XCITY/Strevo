@@ -25,7 +25,7 @@ export function TimeUpSheet({ timer: t }: { timer: TimerView }) {
   return (
     <Sheet title="Time's up" width={440} onClose={end}>
       <p>{t.name} is over. Stopping on time is what keeps it a reward.</p>
-      <Button kind="primary" size="large" data-first onClick={end}>
+      <Button kind="main" isWide data-first onClick={end}>
         Got it
       </Button>
     </Sheet>

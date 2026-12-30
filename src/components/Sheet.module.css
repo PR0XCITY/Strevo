@@ -7,7 +7,7 @@
   padding: var(--bar) 20px 20px;
   overflow: hidden;
   border: 0;
-  background: rgb(0 0 0 / 0.82);
+  background: var(--shade);
   color: var(--text);
   outline: 0;
 }
@@ -25,27 +25,35 @@
 .sheet {
   width: min(var(--sheet-width), 100%);
   max-height: calc(100vh - var(--bar) - 20px);
-  padding: 28px;
-  overflow: auto;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sheet);
-  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--sheet-line);
+  border-radius: 22px;
+  background: var(--sheet);
   animation: sheet 0.3s var(--ease-sheet);
 }
 
 .top {
+  flex: none;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 18px;
+  gap: 16px;
+  padding: 20px 18px 10px 26px;
 }
 
 .top h2 {
-  font-size: 26px;
+  min-width: 0;
+  font-size: 17px;
+  line-height: 1.2;
 }
 
 .body {
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  padding: 4px 26px 24px;
+  overflow-y: auto;
 }

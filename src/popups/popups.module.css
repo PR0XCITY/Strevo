@@ -27,7 +27,7 @@
 }
 
 .head span {
-  color: var(--blue);
+  color: var(--accent);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
@@ -56,7 +56,7 @@
 }
 
 .panel li b {
-  color: var(--orange-text);
+  color: var(--mark);
   font-weight: 500;
 }
 

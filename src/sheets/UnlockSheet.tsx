@@ -15,7 +15,7 @@ export function UnlockSheet() {
     <Sheet title="Unlock weights?" closeLabel="Cancel" onClose={close}>
       <p>Only do this if your doctor has cleared you for weights. Feeling good is not the same.</p>
       <div className={styles.buttons}>
-        <Button kind="primary" onClick={unlock}>
+        <Button kind="main" onClick={unlock}>
           Yes, my doctor cleared me
         </Button>
         <Button data-first onClick={close}>

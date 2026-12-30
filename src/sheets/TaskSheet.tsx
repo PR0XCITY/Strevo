@@ -79,7 +79,7 @@ export function TaskSheet({ form: f, onDone }: { form: TaskForm; onDone: () => v
           />
         </div>
         <span className={styles.muted}>Counts from today on. Past days stay as they are.</span>
-        <Button kind="primary" size="large" type="submit" disabled={!name.trim()}>
+        <Button kind="main" isWide type="submit" disabled={!name.trim()}>
           Save
         </Button>
       </form>

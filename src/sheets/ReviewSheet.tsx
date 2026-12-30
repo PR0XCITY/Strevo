@@ -53,7 +53,7 @@ export function ReviewSheet() {
             <b>Next week</b>
             {fix}
           </div>
-          <Button kind="primary" size="large" onClick={close}>
+          <Button kind="main" isWide onClick={close}>
             Got it, start fresh
           </Button>
         </>

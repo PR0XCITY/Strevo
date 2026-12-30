@@ -25,11 +25,11 @@ function MissedRow({ task: t }: { task: TaskView }) {
         <span>{t.cost}</span>
       </span>
       {t.value === 0 && (
-        <Button size="small" disabled={!view.day.isOpen} onClick={pourHalf}>
+        <Button disabled={!view.day.isOpen} onClick={pourHalf}>
           Did half
         </Button>
       )}
-      <Button kind="blue" size="small" disabled={!view.day.isOpen} onClick={pourFull}>
+      <Button kind="soft" disabled={!view.day.isOpen} onClick={pourFull}>
         Did it
       </Button>
     </div>
@@ -81,7 +81,7 @@ export function Missed() {
         {!l.length && <div className={styles.empty}>{view.plan.skipped.length ? "Nothing here is open." : "Everything here is poured."}</div>}
         <div className={styles.title}>
           <h2>This week</h2>
-          <Button size="small" onClick={lookBack}>
+          <Button onClick={lookBack}>
             Look back
           </Button>
         </div>

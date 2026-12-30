@@ -18,7 +18,7 @@ export function ExamCard() {
       <span>
         {exam.exam}, slot {exam.slot}
       </span>
-      <Button size="small" className={styles.button} onClick={flip}>
+      <Button className={styles.button} onClick={flip}>
         {exam.hasPaper ? "No paper for this one" : "There is a paper"}
       </Button>
     </div>

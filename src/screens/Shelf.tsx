@@ -111,7 +111,7 @@ export function Shelf() {
               onPick={pickPlace}
             />
           )}
-          <Button size="small" onClick={openReward}>
+          <Button onClick={openReward}>
             + Add a wish
           </Button>
         </div>

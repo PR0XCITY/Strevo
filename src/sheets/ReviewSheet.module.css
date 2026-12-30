@@ -29,5 +29,5 @@
 
 .fix b {
   display: block;
-  color: var(--blue);
+  color: var(--accent);
 }

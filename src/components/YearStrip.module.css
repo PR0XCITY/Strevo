@@ -50,20 +50,20 @@
 .box i {
   position: absolute;
   inset: auto 0 0;
-  background: var(--liquid);
+  background: var(--accent-deep);
 }
 
 .wet {
-  border-color: var(--liquid);
+  border-color: var(--accent-deep);
 }
 
 .paper {
-  border-color: var(--orange);
+  border-color: var(--mark);
 }
 
 .deadline {
-  border-color: var(--orange);
-  background: var(--orange);
+  border-color: var(--mark);
+  background: var(--mark);
 }
 
 .picked {

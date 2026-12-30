@@ -110,7 +110,7 @@ export function AddSheet({ first = "Deadline" }: { first?: string }) {
             </div>
           </>
         )}
-        <Button kind="primary" size="large" type="submit" disabled={!name.trim()}>
+        <Button kind="main" isWide type="submit" disabled={!name.trim()}>
           {KINDS[kind]?.save}
         </Button>
       </form>

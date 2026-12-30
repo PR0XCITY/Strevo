@@ -16,7 +16,7 @@
 
 .day .free {
   flex: none;
-  color: var(--blue);
+  color: var(--accent);
   white-space: nowrap;
 }
 

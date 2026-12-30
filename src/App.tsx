@@ -173,7 +173,7 @@ export function App() {
           {error ? (
             <>
               <p role="alert">{error}</p>
-              <Button kind="primary" onClick={refresh}>
+              <Button kind="main" onClick={refresh}>
                 Try again
               </Button>
             </>
@@ -380,7 +380,7 @@ export function App() {
             <button className={styles.settings} onClick={openSettings}>
               Settings
             </button>
-            <Button kind="primary" size="small" onClick={openAdd}>
+            <Button kind="main" onClick={openAdd}>
               + Add
             </Button>
           </TitleBar>

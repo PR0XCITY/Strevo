@@ -1,47 +1,78 @@
+:root,
+[data-colour='amber'] {
+  --accent: #e6b06a;
+  --accent-light: #f3cf96;
+  --accent-deep: #b06a28;
+  --on-accent: #2a1804;
+  --tint: rgb(230 176 106 / 0.13);
+  --glow: 230 165 85;
+  --mark: #e08a72;
+}
+
 :root {
   --bg: #000000;
-  --panel: #0a1114;
-  --panel-2: #0a1a20;
-  --selected-dim: #0d2730;
-  --line: #22323a;
-  --line-strong: #3a505a;
-  --glass: #5d7a85;
-  --cap: #3d5a66;
-  --text: #e8f1f4;
-  --text-2: #9db3bb;
-  --text-3: #829da7;
-  --blue: #6cc4e0;
-  --blue-hover: #a5dcee;
-  --on-blue: #06222c;
-  --liquid: #1c8fb4;
-  --orange: #d9964a;
-  --orange-text: #f0b878;
-  --orange-panel: #2b1c0b;
-  --orange-line: #6b4a22;
-  --on-orange: #201000;
-  --silver: #9fb6bf;
-  --danger-text: #ff9c85;
-  --font: 'Red Hat Display Variable', sans-serif;
-  --text-soft: #c9d8de;
-  --on-liquid: #04141a;
+  --text: #f1e9df;
+  --text-2: #a3968a;
+  --text-list: #b8ab9d;
+  --text-3: #8f8373;
+  --line: #2c241c;
+  --line-strong: #4b3a2a;
+  --faint: rgb(255 238 215 / 0.08);
+  --sheet: #120e0a;
+  --sheet-line: #2a2119;
+  --tag: #1a130c;
+  --shade: rgb(0 0 0 / 0.74);
+  --wood: linear-gradient(180deg, #6b4c30, #3d2a1a 60%, #22170e);
+  --cap-side: #4b3a2a;
+  --cap-middle: #8a6a4a;
+  --cap-end: #38291c;
+  --due-cap-side: #6b3226;
+  --due-cap-middle: #c76f58;
+  --due-cap-end: #54251c;
   --close: #c42b1c;
-  --bar: 76px;
-  --edge: 36px;
-  --radius-sheet: 28px;
-  --ease-pour: cubic-bezier(0.3, 0.7, 0.3, 1);
+
+  --font: 'Quicksand Variable', sans-serif;
+  --bar: 44px;
+  --column: 1000px;
+  --grow: 1;
+  --pill: 99px;
+  --ease-pour: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --radius-pill: 999px;
 }
 
-@media (max-width: 1120px) {
-  :root {
-    --bar: 68px;
-    --edge: 28px;
-  }
+[data-colour='sage'] {
+  --accent: #b3c79a;
+  --accent-light: #cfdfb6;
+  --accent-deep: #6d8a5a;
+  --on-accent: #172010;
+  --tint: rgb(179 199 154 / 0.13);
+  --glow: 215 185 120;
+  --mark: #e6b06a;
 }
 
-@media (max-height: 780px) {
+[data-colour='blue'] {
+  --accent: #8cc9de;
+  --accent-light: #bfe4f0;
+  --accent-deep: #3f8ba6;
+  --on-accent: #06222c;
+  --tint: rgb(140 201 222 / 0.13);
+  --glow: 140 190 220;
+  --mark: #e6b06a;
+}
+
+[data-colour='rose'] {
+  --accent: #e39a86;
+  --accent-light: #f5c4b5;
+  --accent-deep: #a85a48;
+  --on-accent: #2a0f08;
+  --tint: rgb(227 154 134 / 0.13);
+  --glow: 230 150 120;
+  --mark: #e6b06a;
+}
+
+@media (min-width: 1501px) {
   :root {
-    --bar: 60px;
+    --column: 1180px;
+    --grow: 1.15;
   }
 }

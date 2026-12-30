@@ -64,11 +64,11 @@ export function DeadlineSheet({ due: q }: { due: DueView }) {
           onChange={type}
         />
         <DeadlineFields draft={draft} onChange={setDraft} />
-        <Button kind="primary" size="large" type="submit" disabled={!draft.name.trim()}>
+        <Button kind="main" isWide type="submit" disabled={!draft.name.trim()}>
           Save
         </Button>
         <div className={styles.buttons}>
-          <Button kind="blue" onClick={finish}>
+          <Button kind="soft" onClick={finish}>
             It is done
           </Button>
           <Button onClick={remove}>{isSure ? "Yes, delete it" : "Delete"}</Button>

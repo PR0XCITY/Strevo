@@ -29,11 +29,11 @@
 }
 
 .warm {
-  border-color: var(--orange-line);
+  border-color: var(--line-strong);
 }
 
 .warm h2 {
-  color: var(--orange-text);
+  color: var(--mark);
 }
 
 .muted {

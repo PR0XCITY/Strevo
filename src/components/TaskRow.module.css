@@ -18,7 +18,7 @@
 }
 
 .main:hover:not(:disabled) .name {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }
 
 .main:active:not(:disabled) {
@@ -42,7 +42,7 @@
 }
 
 .focus:hover {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .more {
@@ -79,7 +79,7 @@
 }
 
 .poured {
-  color: var(--liquid);
+  color: var(--accent-deep);
 }
 
 .text {
@@ -98,7 +98,7 @@
 }
 
 .tag {
-  color: var(--orange);
+  color: var(--mark);
   font-size: 14px;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .status {
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
   white-space: nowrap;
 }

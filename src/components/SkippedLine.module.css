@@ -20,16 +20,16 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-soft);
+  color: var(--text-list);
 }
 
 .back {
   height: 32px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
   white-space: nowrap;
 }
 
 .back:hover {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }

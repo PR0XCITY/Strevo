@@ -42,11 +42,11 @@ export function ImportSheet() {
       {error && <p role="alert">{error}</p>}
       <div className={styles.buttons}>
         {file && (
-          <Button kind="primary" onClick={bringIn}>
+          <Button kind="main" onClick={bringIn}>
             Import it
           </Button>
         )}
-        <Button kind={file ? "outline" : "primary"} onClick={choose}>
+        <Button kind={file ? "soft" : "main"} onClick={choose}>
           {file ? "Choose another" : "Choose file"}
         </Button>
       </div>

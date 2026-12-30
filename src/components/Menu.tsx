@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type ToggleEvent,
 } from "react";
+import { Icon } from "./Icon";
 import styles from "./Menu.module.css";
 
 export interface MenuItem {
@@ -100,14 +101,7 @@ export function Dots({ name, className = "", onOpen }: DotsProps) {
       title="More"
       onClick={open}
     >
-      <svg width="4" height="16" viewBox="0 0 4 16" aria-hidden="true">
-        <path
-          d="M2 2 V2 M2 8 V8 M2 14 V14"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-        />
-      </svg>
+      <Icon name="dots" />
     </button>
   );
 }

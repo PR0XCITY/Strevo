@@ -2,17 +2,17 @@
   margin-top: 10px;
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--orange-panel);
+  background: var(--tag);
 }
 
 .name {
   display: block;
-  color: var(--orange-text);
+  color: var(--mark);
   font-size: 19px;
 }
 
 .button {
   display: block;
   margin-top: 10px;
-  border-color: var(--orange-line);
+  border-color: var(--line-strong);
 }

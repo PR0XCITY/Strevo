@@ -10,7 +10,7 @@
 }
 
 .row:hover:not(:disabled) .pill {
-  background: var(--selected-dim);
+  background: var(--tint);
 }
 
 .day {
@@ -19,7 +19,7 @@
 }
 
 .picked {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .text {
@@ -42,9 +42,9 @@
   display: flex;
   align-items: center;
   padding: 0 16px;
-  border: 1px solid var(--blue);
+  border: 1px solid var(--accent);
   border-radius: 18px;
-  color: var(--blue);
+  color: var(--accent);
   font-weight: 600;
   white-space: nowrap;
   transition: background-color 0.2s;
@@ -52,9 +52,9 @@
 
 .done,
 .row:hover:not(:disabled) .done {
-  border-color: var(--liquid);
-  background: var(--liquid);
-  color: var(--on-liquid);
+  border-color: var(--accent-deep);
+  background: var(--accent-deep);
+  color: var(--on-accent);
 }
 
 .quiet {

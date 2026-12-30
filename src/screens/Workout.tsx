@@ -74,7 +74,7 @@ export function Workout() {
             </div>
           )}
           <div className={split.buttons}>
-            <Button size="small" onClick={w.isLocked ? openUnlock : lock}>
+            <Button onClick={w.isLocked ? openUnlock : lock}>
               {w.isLocked ? "My doctor cleared me" : "Lock them again"}
             </Button>
           </div>

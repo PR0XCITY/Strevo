@@ -151,16 +151,16 @@ export function Setup() {
             )}
             <div className={styles.buttons}>
               {step > 0 && (
-                <Button size="large" onClick={goBack}>
+                <Button onClick={goBack}>
                   Back
                 </Button>
               )}
               {isRestoring && step < STEPS - 1 ? (
-                <Button kind="primary" size="large" disabled={isBusy} onClick={finish}>
+                <Button kind="main" isWide disabled={isBusy} onClick={finish}>
                   Bring my data back
                 </Button>
               ) : (
-                <Button kind="primary" size="large" disabled={isStuck || isBusy} onClick={goOn}>
+                <Button kind="main" isWide disabled={isStuck || isBusy} onClick={goOn}>
                   {step < STEPS - 1 ? "Next" : "Start"}
                 </Button>
               )}

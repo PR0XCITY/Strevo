@@ -62,10 +62,10 @@ function Pick({ name, plan: p, onStart, onQuit }: PickProps) {
         />
       </div>
       <div className={styles.buttons}>
-        <Button kind="primary" size="large" data-first onClick={start}>
+        <Button kind="main" isWide data-first onClick={start}>
           Start
         </Button>
-        <Button kind="plain" size="large" onClick={onQuit}>
+        <Button kind="plain" onClick={onQuit}>
           Not now
         </Button>
       </div>
@@ -121,13 +121,13 @@ function Run({ focus: f, onEnd }: RunProps) {
         {line}
       </p>
       <div className={styles.buttons}>
-        <Button kind="primary" size="large" onClick={finish}>
+        <Button kind="main" isWide onClick={finish}>
           {f.doneLabel}
         </Button>
-        <Button size="large" disabled={!isHalf} onClick={stopHalf}>
+        <Button disabled={!isHalf} onClick={stopHalf}>
           {isOver ? "Stop here, count it as half" : "Stop, count it as half"}
         </Button>
-        <Button kind="plain" size="large" onClick={leave}>
+        <Button kind="plain" onClick={leave}>
           Leave
         </Button>
       </div>

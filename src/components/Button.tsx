@@ -2,17 +2,17 @@ import type { ButtonHTMLAttributes } from "react";
 import styles from "./Button.module.css";
 
 interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
-  kind?: "primary" | "outline" | "blue" | "plain" | "orange";
-  size?: "small" | "medium" | "large";
+  kind?: "main" | "soft" | "plain";
+  isWide?: boolean;
 }
 
 export function Button({
-  kind = "outline",
-  size = "medium",
+  kind = "soft",
+  isWide = false,
   type = "button",
   className = "",
   ...rest
 }: Props) {
-  const c = [styles.button, styles[kind], styles[size], className].join(" ");
+  const c = [styles.button, styles[kind], isWide ? styles.wide : "", className].join(" ");
   return <button type={type} className={c} {...rest} />;
 }

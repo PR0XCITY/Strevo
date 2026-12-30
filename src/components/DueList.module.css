@@ -9,7 +9,7 @@
 }
 
 .row:hover b {
-  color: var(--blue-hover);
+  color: var(--accent-light);
 }
 
 .text {
@@ -37,15 +37,15 @@
 }
 
 .calm {
-  color: var(--blue);
+  color: var(--accent);
 }
 
 .near {
-  color: var(--orange-text);
+  color: var(--mark);
 }
 
 .late {
-  color: var(--danger-text);
+  color: var(--mark);
 }
 
 .muted {
@@ -60,7 +60,7 @@
 
 .more {
   height: 36px;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 14px;
   font-weight: 600;
 }

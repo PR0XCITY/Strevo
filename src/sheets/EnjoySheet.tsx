@@ -30,7 +30,7 @@ export function EnjoySheet() {
           value={name}
           onChange={type}
         />
-        <Button kind="primary" size="large" type="submit" disabled={!name.trim()}>
+        <Button kind="main" isWide type="submit" disabled={!name.trim()}>
           Add to things I enjoy
         </Button>
       </form>

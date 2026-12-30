@@ -31,7 +31,7 @@ function AddedRow({ item: i }: { item: AddedItem }) {
         <b>{i.name}</b>
         <span>{i.detail}</span>
       </span>
-      <Button size="small" aria-label={`Remove ${i.name}`} onClick={remove}>
+      <Button aria-label={`Remove ${i.name}`} onClick={remove}>
         Remove
       </Button>
     </div>
@@ -113,7 +113,7 @@ function StartupSection() {
           <span role="status">
             <span>Notifications for Strevo are off in Windows, so no nudge can show.</span>
           </span>
-          <Button size="small" onClick={openWindows}>
+          <Button onClick={openWindows}>
             Open Windows settings
           </Button>
         </>
@@ -163,7 +163,7 @@ export function SettingsSheet() {
           <b>Timetable and habits</b>
           <span>{view.semester ? `${view.semester} is loaded.` : "Nothing is loaded."}</span>
         </span>
-        <Button size="small" onClick={openImport}>
+        <Button onClick={openImport}>
           Import a file
         </Button>
       </div>
@@ -172,7 +172,7 @@ export function SettingsSheet() {
           <b>Your data</b>
           <span>Save everything to one file you keep.</span>
         </span>
-        <Button size="small" onClick={save}>
+        <Button onClick={save}>
           Export
         </Button>
       </div>
@@ -186,7 +186,7 @@ export function SettingsSheet() {
           </span>
           {status && <span className={styles.path}>{status.folder}</span>}
         </span>
-        <Button size="small" onClick={backUp}>
+        <Button onClick={backUp}>
           Back up now
         </Button>
       </div>

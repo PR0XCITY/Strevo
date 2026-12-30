@@ -77,9 +77,9 @@
 }
 
 .option[aria-pressed="true"] {
-  border-color: var(--blue);
-  background: var(--blue);
-  color: var(--on-blue);
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .stepper {
