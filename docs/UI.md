@@ -1,33 +1,86 @@
 # UI
 
-Match the PNGs. `docs/design` is the public version, `personal/design` the owner's. PNGs are about 0.72 scale of a 1280 px wide window, phone screens are 1:1 at 390 px. For exact sizes search `reference/markup.html` for the screen's heading.
+The look is a bottle shelf at night: pure black, one soft lamp from above, wooden shelves, glass bottles, amber liquid. Every task is a bottle. Cozy, small and quiet.
 
-## Tokens
-In `reference/tokens.css`. Pure black everywhere for AMOLED. One blue for action and liquid, orange only for exams, warnings and the week bottle. No gradients, no shadows, no glass effects.
+## Pictures
+- `personal/design/*.png`: the finished look, 1288x720 at double size. These win over everything else in this file.
+- `personal/reference/look/*.html` with `look.css`: the exact markup behind each picture. Open the one screen you are building for sizes, bottle paths and gradients. Values there are a reference, port them into tokens and CSS modules. Bottle markup repeats, read one bottle only.
+- `docs/design/old` and `personal/design/old`: the first, blue look. Use them only for what a screen without a new picture contains (setup, papers, review, unlock, inbox), never for colour, font, size or layout style.
+- Names, numbers and dates in the pictures are examples. Never copy them into code or tests.
 
-Font Red Hat Display 400, 500, 600, 700. Body 15 px on desktop, smallest 13 px. The phone has its own smaller scale, see Phone. Numbers use tabular figures in the timer.
+## Colour
+| token | amber, the default | use |
+|---|---|---|
+| accent | #e6b06a | main button, active text, liquid top |
+| accent-light | #f3cf96 | top of the liquid, lit cap |
+| accent-deep | #b06a28 | bottom of the liquid, back wave |
+| on-accent | #2a1804 | text on the accent |
+| tint | rgba(230, 176, 106, 0.13) | soft buttons, picked chips |
+| glow | 230, 165, 85 | lamp and halo |
+| mark | #e08a72 | papers, marked dates, due soon, locked |
+
+Shared by every colour: background #000000, text #f1e9df, secondary text #a3968a, list text #b8ab9d, faint text #8f8373, line #2c241c, sheet #120e0a with border #2a2119, tag #1a130c, wood `linear-gradient(180deg, #6b4c30, #3d2a1a 60%, #22170e)`, cap #4b3a2a #8a6a4a #38291c, deadline cap #6b3226 #c76f58 #54251c.
+
+Settings has Colour with four choices. Only the accent group changes, set by one attribute on `html`:
+
+| | accent | light | deep | on | tint | glow | mark |
+|---|---|---|---|---|---|---|---|
+| Amber | #e6b06a | #f3cf96 | #b06a28 | #2a1804 | 230, 176, 106 | 230, 165, 85 | #e08a72 |
+| Sage | #b3c79a | #cfdfb6 | #6d8a5a | #172010 | 179, 199, 154 | 215, 185, 120 | #e6b06a |
+| Blue | #8cc9de | #bfe4f0 | #3f8ba6 | #06222c | 140, 201, 222 | 140, 190, 220 | #e6b06a |
+| Rose | #e39a86 | #f5c4b5 | #a85a48 | #2a0f08 | 227, 154, 134 | 230, 150, 120 | #e6b06a |
+
+Gradients are allowed in four places only: lamp, liquid, wood and caps. No blur, no glass panels. The only shadow is the one under a shelf. The background is black at the edges of the window, so the lamp fades out fully.
+
+## Type
+Quicksand, variable, bundled from npm. Weights 500 and 600 only, never 400 (too thin on black) and never 700.
+
+| part | desktop px, weight |
+|---|---|
+| screen title | 20, 500 |
+| sheet title | 17, 500 |
+| Strevo in the bar, section title | 14, 500 |
+| task name | 12.5, 500 |
+| body, text field | 11.5, 500 |
+| tabs, main button | 11, 500 and 600 |
+| details, chips, soft buttons | 10.5, 500 and 600 |
+| focus timer | 37, 500 |
+
+Nothing under 10.5 except the slot letter in the semester calendar. Quicksand has no equal width digits, so give each digit of a running timer its own fixed box, or it will jitter. Line height 1.45.
 
 ## Components
-- **Bottle**: cap, neck, rounded glass, liquid with a moving wave. Sizes: today 214x288, setup and focus larger, shelf in three shapes (rounded, round, square), mini for weeks. The liquid is clipped by the inner glass and touches the bottom. The number stays readable over glass and liquid.
-- **TaskRow**: drop icon, name, one line of detail, ml or Poured or Half. The whole row toggles.
-- **Focus button** on a row: a 16 px timer icon before the ml, only on tasks of today that take time and are not poured.
-- **Row menu**: three dots just outside the right edge of the row, in the gap, so nothing in the row moves. Shown on hover and focus. A right click opens the same menu at the pointer. 224 px wide, 44 px rows, arrows and Escape work. On the phone a long press opens it.
-- **Skipped line**: one quiet 14 px line under the list, each name with Bring back, then a short note when a further skip still counts.
-- **Wishes sheet**: opens from a bottle. 64 px rows with a round pick mark, name, one quiet detail line and the row menu (Edit, Move up, Move down, Delete). Delete asks inside the row. While the bottle is full a warm line says so and the picked wish has no Edit or Delete. A small Enjoyed list sits at the bottom. The same wish fields are used in + Add, Reward. On the phone it is a full height sheet.
-- **Empty bottle**: "Add something worth filling this for" in place of the name, in quiet text. On Today it is a blue text button that opens the list.
-- **Stepper**: minus, number, plus. Used for minutes and ml.
-- **YearStrip**: 365 boxes in week columns, filled from the bottom by the day's fill. Orange outline for papers, orange fill for marked dates, white outline for today. Hover shows date and percent.
-- **Chip**, **Sheet** (modal with focus trap), **Button** (primary, outline, plain).
+- **Bottle**: one inline SVG component with seven shapes: `rounded`, `round`, `tall`, `squat`, `oval`, `small`, `flask`. Sizes at scale 1 (body width x body height, corner, cap width x height): rounded 92x140 26 30x26, round 108x130 54 30x24, tall 74x168 14 32x30, squat 104x118 18 46x20, oval 84x146 34 26x28, small 80x112 22 34x20, flask 88x150 8 24x34. Heights include cap and neck. Liquid is clipped by the inner glass, has a wave and reaches the bottom. Outline stays about 1.25 px at every scale. Gradient and clip ids come from `useId`.
+- **Which shape**: deadlines are always `flask` with the red cap, workouts `oval`. Habits take rounded, round, tall, squat, small in turn by their place in the user's habit list, so a habit keeps its shape every day. One off tasks are `rounded`. The rule sits in one small function, with no habit names in it.
+- **Shelf plank**: 10 px high, 3 px corner, wood gradient. Bottles stand on it, touching it. Labels hang under it. It replaces cards and divider lines.
+- **TaskBottle**: replaces TaskRow. Bottle, name, one line of detail, centred in a 190 px slot. A click anywhere on the slot pours or takes back, as the row did. Fill is 0, half or full. The next task has the lit cap, the halo and an accent name. A poured name turns to secondary text and its detail says Poured. New is a small tint word after the name.
+- **Slot actions**: on hover or keyboard focus, three small controls appear under the label: Half, the timer (only when the task has one) and three dots with the same menu as before. The space is always kept so nothing moves. Right click still opens the menu at the pointer.
+- **Tag**: tint block with 9 px corners for a class. Hangs from a plank by a 1 px line. A cancelled class is struck through and faint.
+- **Buttons**: main is an accent pill 34 high, one per screen at most. Soft is a tint pill 28 high with accent text: Did it, Log weight, It's a holiday. Plain is secondary text: Half, Cancel, Look back. Never a solid bright button inside a list.
+- **Chip** 28 high, outline, picked is tint with accent text. **Text field** 36 high pill. **Sheet** 460 to 500 wide, 22 corner, focus trap. **Toast** and **Menu** use the sheet colours.
+- Small controls keep a 28 px high target on the desktop at least, through padding.
+- YearStrip: 7 px boxes with 2 px corners, 9.9 px apart, filled from the bottom by the day's fill in the accent. Papers outlined in mark, marked dates filled with mark, today outlined in text colour. Hover shows date and percent.
 
 ## Layout
-- Desktop minimum 1024x700, three columns on Today, year strip at the bottom. Between 700 and 1024 wide, stack to two columns. No horizontal scroll, ever.
-- Scrollbars are thin and dark.
-- Desktop has no Windows title bar. The header is the title bar, one row with nothing above it: Strevo, tabs, date, Settings, + Add, then minimize, maximize and close touching the top and right edges. It stays in place while the screen below scrolls.
-- Window buttons: 46 px wide, full header height, square, 1 px line icons in the muted text colour. Hover is a faint lighter background, close turns `#c42b1c` with a white icon. Maximize becomes restore when maximized.
-- Empty parts of the header drag the window, a double click maximizes. Buttons never drag.
-- Under 1016 px wide the tabs move to a second line below the bar, so they never reach the window buttons.
-- Setup and the loading screen have the same buttons on an empty bar. Sheets show them above the dim layer, and a sheet never covers the bar.
-- Every close goes through `closeWindow` in `src/window.ts`. It raises the same close request as Alt + F4. The phone shows none of this.
+- Content column 1000 px wide, centred. Same left edge on every screen. Title top left with one quiet line under it, the one action top right on the same row.
+- Window at least 1024x700. With more than 780 px of height, content keeps its size and starts lower, up to 40 px. In a window wider than 1500 px the column grows to 1180 and bottles to 1.15. No horizontal scroll, ever. Scrollbars thin and brown.
+- **Bar**: 44 px, transparent over the lamp, no line under it. Strevo, tabs, date, round + button, settings icon, window buttons. Active tab is a faint pill. It is the title bar: empty parts drag, double click maximizes, buttons never drag. The + and settings icons have names for screen readers and tooltips. Window buttons 42 px wide, full height, hover faint, close turns `#c42b1c` with a white icon.
+- When content scrolls under the bar, the bar gets a solid black background that fades in.
+- Setup and loading show the same window buttons on an empty bar. A sheet never covers the bar. Every close goes through `closeWindow` in `src/window.ts`.
+
+## Screens
+- **Today**, top to bottom: greeting by time of day with the name, one line from the view, the next button. Task shelf. Reward shelf with three small bottles, name and progress. Class tags with free time and the holiday button, only on days with classes. Year strip left, due and goals right.
+  - Up to 6 tasks: one shelf at scale 1, or 0.86 when there are classes. Seven or more: two shelves at 0.62, split evenly, first half on top. Over 12: a third shelf, and the page scrolls.
+  - Everything the old Today showed stays: headline, new line, drop line, skipped line with Bring back, Sunday look back, exam card, note, reminder, cost, countdown, claim. Short ones share the quiet line under the title or sit under the shelf as one quiet line. The exam card takes the place of the class tags, with mark text.
+  - The main button is the next task, then Open or Start for a full bottle, then the countdown.
+  - Clicking a reward bottle opens its wishes.
+- **Timetable, week**: day names on the plank, classes hang from it as tags, the chosen day in accent. The panel on the right as in the picture. **Semester**: four months, class days as brown blocks, papers in accent with the slot letter, lab exams outlined in mark, free days plain numbers.
+- **Workout**: seven bottles for the week, label under each. The weight, gym and Claude parts in the picture come later. Until they exist leave them out, no placeholders.
+- **Shelf**: three large bottles with their wish lists below. The first four wishes show, then See all, which opens the wishes sheet. A round mark picks the wish. Things you enjoy sit at the bottom as chips.
+- **Missed**: small bottle, name and cost per row, then Half and Did it. This week as a shelf of seven small bottles. Goals on the right.
+- **Parked**: ideas as empty corked bottles, three to a shelf.
+- **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode and Phone rows arrive with their phases.
+- **Focus**: one large round bottle on a short plank, time inside the glass above the liquid. Text over liquid uses on-accent and stays in the upper half of the liquid.
+- **Setup, look back, unlock, time up, exam, import, tray panel**: same parts, same sizes, same bar.
 
 ## Notifications (Windows)
 Drawn by Windows, so its font and colours apply. Never draw our own window for this.
@@ -37,44 +90,42 @@ Drawn by Windows, so its font and colours apply. Never draw our own window for t
 - Settings, under the nudge minutes: one line and an Open Windows settings button, only while notifications are off.
 
 ## Phone
-Quiet and compact, never a stretched desktop screen. Sizes at 390 px wide, in CSS px:
+Same look, own scale, never a stretched desktop screen. Pictures `phone-*.png` at 390 px wide. Text is a little larger than in the pictures, for reading at arm's length. CSS px:
 
 | part | size, weight |
 |---|---|
-| screen title | 20, 500 |
-| date at the top | 16, 600 |
-| headline beside the bottle | 17, 500 |
-| section title | 15, 600 |
-| task name, body, buttons | 13.5, 600 for names |
-| detail line, status | 12, 400 |
-| bottom bar label | 10.5, 600 |
-| number in the bottle | 26, 600 |
-| focus timer | 46, 600 |
+| screen title | 18, 500 |
+| date at the top | 14, 500 |
+| section title | 14, 500 |
+| task name, body, buttons | 13, 500 and 600 |
+| detail line | 11.5, 500 |
+| bottom bar label | 10.5, 500 |
+| focus timer | 37, 500 |
 
-- Side padding 20. Task row about 50 high, workout row 52. Main button 46 high, small buttons and chips 34, text field 44.
-- Small to look at, easy to hit: every control still has a 48 px touch area through padding around it.
-- Bottle 92x116 on Today, 72x86 on Shelf, 188x212 in Focus.
-- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are `PI` in `reference/logic.js`. Only the active one is blue.
-- More holds Inbox, Missed, Parked and Settings. The next button sits above the bar.
+- Side padding 22. Three bottles to a shelf at 0.78, more shelves below. The next button sits above the bottom bar, 44 high.
+- Small to look at, easy to hit: every control has a 48 px touch area through padding around it.
+- Long press on a bottle opens a bottom sheet with Half, timer and the menu. Wishes and Your habits are full height sheets.
+- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are in `phone.html`. More holds Inbox, Missed, Parked and Settings.
 - Respect safe areas, status bar and gesture bar. Status bar black with light icons.
-- Android enlarges WebView text with the system font size. Follow it, but cap the scale at 1.15 so the layout holds, and test at the phone's current setting and at the largest one.
+- Follow the system font size, but cap the scale at 1.15, and test at the phone's setting and at the largest one.
 - Check at 360, 390 and 412 px wide.
 
 ## Motion
 | what | how |
 |---|---|
-| liquid rises | 700 ms, ease out |
-| wave | slow, continuous, only while the window is visible |
-| tick a task | a drop falls into the bottle, count bumps |
-| full day | cap lifts and tilts, a few mist dots, once |
+| pour | a drop falls into that bottle, liquid rises 700 ms, ease out |
+| reward bottle | rises with it, 150 ms later |
+| wave | slow, only in the next task, the reward bottles and Focus, only while visible |
+| full day | the day reward's cap lifts and tilts, a few mist dots, once |
+| next task changes | halo moves with a 400 ms fade |
 | change tab | 12 px rise and fade, 250 ms |
-| list | rows follow each other by 40 ms, first load only |
+| shelf | bottles follow each other by 40 ms, first load only |
 | sheet | 28 px rise, 300 ms |
 
 Animate transform and opacity only, apart from the liquid height. Stop everything when the window is hidden. With reduced motion, no movement at all.
 
 ## States every screen needs
-Empty, loading over 200 ms, error in one sentence with a retry, long names (60 characters), 12 tasks in one day, first day of use with no history.
+Empty (an empty shelf with one line and the + button), loading over 200 ms, error in one sentence with a retry, long names (60 characters: two lines in the slot, then cut with the full name in a tooltip), 1, 6, 7 and 12 tasks in one day, first day of use with no history.
 
 ## Accessibility
-Contrast at least 4.5 to 1. Real buttons and labels. The bottle has a text value such as "30 of 130 ml". State is never shown by colour alone. Full keyboard use.
+Contrast at least 4.5 to 1 in all four colours, checked by a test over the tokens. Real buttons and labels. A task bottle is a button with `aria-pressed` false, mixed or true and a name such as "LeetCode, one problem, 30 ml". Reward bottles have a text value. State is never shown by colour alone: fill level, words and the red cap shape carry it. Full keyboard use, with a visible focus ring in the accent.

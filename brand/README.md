@@ -11,4 +11,4 @@ An original mark drawn for this app: the bottle from the Today screen, with liqu
 
 `tauri icon` overwrites icon folders. If it is run, copy these files back afterwards.
 
-Colours: black #000000, glass #e8f1f4, liquid #6cc4e0, back wave #1c8fb4. No gradient, shadow or tilt.
+Colours: black #000000, glass #f1e9df, liquid #e6b06a, back wave #b06a28. No gradient, shadow or tilt.
