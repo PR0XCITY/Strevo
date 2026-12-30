@@ -88,7 +88,10 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
 - **Parked**: ideas as empty corked bottles, three to a shelf.
 - **Inbox**: one plank per find with an empty bottle, kind in the accent, title, detail, who left it and when it is due. The tab shows only when there is a find, an inbox folder or Claude is on. A link shows its full address in a sheet before it opens.
 - **A week from Claude**: Now and After side by side for seven days, changed days in the accent, "Use this week" and "Keep mine".
-- **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode, Claude and Inbox folder rows sit after Your habits.
+- **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode, Claude and Inbox folder rows sit after Your habits. Last come Updates with its weekly switch (Windows, the phone gets a link to the download page), Count me with the exact message under it (only in a build with a counter), Feedback and About with Privacy, Licences and Delete everything.
+- **Can Strevo count you**: a small sheet. Yes and No are two soft buttons of the same width, neither is gold.
+- **Delete everything**: says what goes. Keep it is first and focused, then Save a copy first, and the delete itself is the plain button.
+- **Licences**: a list of parts, one opens at a time to show its text in the small mono box.
 - **Focus**: one large round bottle on a short plank, time inside the glass above the liquid. Text over liquid uses on-accent and stays in the upper half of the liquid.
 - **Kind of day**: without a timetable, Today has one line under the reward shelf: the question, Busy, Free and Light as chips, and one sentence. The tab Timetable is called Week and shows seven bottles on a plank with the amount, the session and the three chips under each.
 - **Made for you**: three numbered steps, no cards. The note about the photos is in mark. The request opens in the same box as the Claude settings.

@@ -75,7 +75,19 @@ A full bottle can be opened once. Home and away share the day bottle, so only on
 
 **Phone reminders.** One a day at the time the user picked (Off, Morning, Afternoon, Evening), only if something is still empty. One more at 19:00 the evening before a deadline. Both are planned on the phone and need no network.
 
-**Your data.** Export to one JSON file, import it, automatic daily backup of the database keeping the last 7, delete everything.
+**Your data.** Export to one JSON file, import it, automatic daily backup of the database keeping the last 7. Delete everything asks once, offers to save a copy first, then removes the database, every backup, the log and the pairing keys, and starts setup again. A paired device keeps its own copy.
+
+**Updates (Windows).** Settings shows the version and Check for updates. Nothing is checked unless it is pressed or the weekly check is switched on. A found version is installed only when the user presses Install, after a backup. The phone opens the download page instead.
+
+**Count me.** Off by default. Asked once, after 7 days of use: "Can Strevo count you? Once a week it sends five facts, never your tasks." Yes and No have the same size, and closing means no. It is never asked again. A switch in Settings shows the exact message.
+- Sent once a calendar week, one try: app version, system, the Monday of the install week, days used in the last 7, and yes or no for deadlines, focus, phone sync and class pack.
+- Never sent: names, tasks, courses, goals, times, location, any id.
+- A paired phone never asks and never sends, its PC does.
+- A build without a counter address has no question, no switch and records nothing. Version 1.0.0 is such a build.
+
+**Feedback.** Opens the GitHub issues page. Copy details shows the version and the last 40 log lines first, and only copies them.
+
+**Licences.** Every bundled part with its licence text, made from the lock files by `npm run licences`.
 
 ## Out of scope
 Attendance, college portal login, calendar sync, social features, accounts, cloud, AI calls from the app, a Focus mode that blocks other apps.
