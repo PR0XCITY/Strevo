@@ -62,6 +62,8 @@ A full bottle can be opened once. Home and away share the day bottle, so only on
 
 **Phone.** Same data, own database, works alone. Syncs when both are on the same network. See SYNC.md.
 
+**Phone reminders.** One a day at the time the user picked (Off, Morning, Afternoon, Evening), only if something is still empty. One more at 19:00 the evening before a deadline. Both are planned on the phone and need no network.
+
 **Your data.** Export to one JSON file, import it, automatic daily backup of the database keeping the last 7, delete everything.
 
 ## Out of scope

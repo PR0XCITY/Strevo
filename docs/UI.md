@@ -110,7 +110,7 @@ Same look, own scale, never a stretched desktop screen. Pictures `phone-*.png` a
 - Side padding 22. Three bottles to a shelf at 0.78, more shelves below. The next button sits above the bottom bar, 44 high.
 - Small to look at, easy to hit: every control has a 48 px touch area through padding around it.
 - Long press on a bottle opens a bottom sheet with Half, timer and the menu. Wishes and Your habits are full height sheets.
-- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are in `phone.html`. More holds Inbox, Missed, Parked and Settings.
+- Bottom bar: Today, Week, Workout, Shelf, More, each with a 20 px line icon, 1.5 px stroke. Icon paths are in `phone.html`. More holds Inbox (phase 6), Missed, Parked, Semester, Your habits and Settings.
 - Respect safe areas, status bar and gesture bar. Status bar black with light icons.
 - Follow the system font size, but cap the scale at 1.15, and test at the phone's setting and at the largest one.
 - Check at 360, 390 and 412 px wide.
