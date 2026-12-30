@@ -96,7 +96,7 @@ function Wishes({ list: l }: { list: WishList }) {
     <section>
       <h2>{l.title}</h2>
       {l.wishes.slice(0, SHOWN).map(renderWish)}
-      {l.lockNote && <p>{l.lockNote}</p>}
+      {l.lockNote && <p className={styles.note}>{l.lockNote}</p>}
       <div className={styles.links}>
         <button aria-label={`Add a wish, ${l.title}`} onClick={add}>
           Add a wish

@@ -59,10 +59,12 @@
 
 .detail {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  column-gap: 0.3em;
   color: var(--text-2);
   font-size: 10.5px;
-  white-space: pre;
+  white-space: nowrap;
 }
 
 .about {

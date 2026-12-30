@@ -58,19 +58,13 @@
   gap: 12px;
 }
 
-.short b,
-.short .text span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .short b {
   flex: none;
-  max-width: 72%;
+  max-width: 60%;
 }
 
 .short .text span {
   flex: 0 1 auto;
+  text-align: right;
   text-transform: lowercase;
 }

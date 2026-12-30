@@ -39,6 +39,7 @@
   --gap-label: 12px;
   --gap-shelf: 28px;
   --pill: 99px;
+  --beat: 12;
   --ease-pour: cubic-bezier(0.2, 0.7, 0.3, 1);
   --ease-sheet: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

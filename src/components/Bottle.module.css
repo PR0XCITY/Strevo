@@ -94,11 +94,11 @@
 }
 
 .waving .front {
-  animation: flow 9s linear infinite;
+  animation: flow 9s steps(calc(9 * var(--beat))) infinite;
 }
 
 .waving .back {
-  animation: flow 13s linear infinite reverse;
+  animation: flow 13s steps(calc(13 * var(--beat))) infinite reverse;
 }
 
 .empty .front,

@@ -96,11 +96,8 @@ export function TaskBottle({
           {t.isNew && <span className={styles.new}> New</span>}
         </span>
         <span className={styles.detail}>
-          {!isPoured && t.detail && <span className={styles.about}>{t.detail}</span>}
-          <span>
-            {!isPoured && t.detail && ", "}
-            {t.status}
-          </span>
+          {!isPoured && t.detail && <span className={styles.about}>{t.detail},</span>}
+          <span>{t.status}</span>
         </span>
         </RackLabel>
       </button>

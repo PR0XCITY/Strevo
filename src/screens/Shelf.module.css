@@ -128,3 +128,7 @@
 .liked button:hover {
   color: var(--text);
 }
+
+.note {
+  margin-top: 8px;
+}

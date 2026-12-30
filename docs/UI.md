@@ -120,7 +120,7 @@ Same look, own scale, never a stretched desktop screen. Pictures `phone-*.png` a
 |---|---|
 | pour | a drop falls into that bottle, liquid rises 700 ms, ease out |
 | reward bottle | rises with it, 150 ms later |
-| wave | slow, only in the next task, the reward bottles and Focus, only while visible |
+| wave | slow, only in the next task, the reward bottles and Focus, only while visible; 12 small steps a second on a shelf and 30 in Focus, so an open window stays quiet on the processor |
 | full day | the day reward's cap lifts and tilts, a few mist dots, once |
 | next task changes | halo moves with a 400 ms fade |
 | change tab | 12 px rise and fade, 250 ms |
