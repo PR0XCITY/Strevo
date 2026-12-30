@@ -1,4 +1,5 @@
 mod actions;
+mod body;
 mod changes;
 mod claims;
 mod clock;
@@ -13,6 +14,8 @@ mod rows;
 mod wishes;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
+pub(crate) use body::is_same_exercise;
+pub use body::SetDraft;
 pub use claims::{claim_period, find_claim};
 pub use clock::{new_id, wall_millis};
 pub use deadlines::DeadlineDraft;

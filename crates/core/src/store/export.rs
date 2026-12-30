@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 
 pub const MAX_EXPORT_BYTES: usize = 20_000_000;
 const FORMAT: &str = "strevo-export";
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 pub(super) const STAMPS: [&str; 3] = ["updated", "device", "deleted"];
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -46,6 +46,9 @@ macro_rules! for_each_table {
         $f::<FocusSession>($($a),*)?;
         $f::<WorkoutPlan>($($a),*)?;
         $f::<WorkoutLog>($($a),*)?;
+        $f::<Weight>($($a),*)?;
+        $f::<Exercise>($($a),*)?;
+        $f::<GymSet>($($a),*)?;
         $f::<RewardRow>($($a),*)?;
         $f::<Wish>($($a),*)?;
         $f::<WishPick>($($a),*)?;

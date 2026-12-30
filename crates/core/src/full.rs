@@ -1,3 +1,4 @@
+use crate::body::{gym_view, weight_view, GymView, WeightView};
 use crate::claude::{inbox_view, suggestion_view, InboxView, SuggestionView};
 use crate::planner::{
     is_open_on, list_known, plan_day, task_form, DayPlan, Input, Known, KnownKind, TaskForm,
@@ -22,6 +23,8 @@ pub struct FullView {
     pub wishes: Vec<WishList>,
     pub inbox: InboxView,
     pub suggestion: Option<SuggestionView>,
+    pub weight: WeightView,
+    pub gym: GymView,
 }
 
 #[derive(Debug, Serialize)]
@@ -108,6 +111,8 @@ pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) ->
     Ok(FullView {
         inbox: inbox_view(s, today)?,
         suggestion: suggestion_view(s, view.workout.as_ref())?,
+        weight: weight_view(s, today, date.unwrap_or(today))?,
+        gym: gym_view(s, view.workout.as_ref(), today, date.unwrap_or(today))?,
         view,
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
         ahead: next_exam(&i, date.unwrap_or(today)),

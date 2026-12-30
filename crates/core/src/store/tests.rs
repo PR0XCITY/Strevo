@@ -121,6 +121,32 @@ fn every_table_round_trips() {
             weekday: Weekday::Tue,
             name: e.clone(),
             detail: e.clone(),
+            exercises: vec![PlannedExercise {
+                name: e.clone(),
+                kg: Some(42.5),
+                sets: Some(3),
+                reps: None,
+            }],
+        },
+    );
+    round_trip(&mut s, Weight { date: d, kg: 73.6 });
+    round_trip(
+        &mut s,
+        Exercise {
+            id: e.clone(),
+            name: e.clone(),
+            position: 2,
+        },
+    );
+    round_trip(
+        &mut s,
+        GymSet {
+            id: id.clone(),
+            date: d,
+            exercise_id: e.clone(),
+            position: 0,
+            kg: 40.0,
+            reps: 10,
         },
     );
     round_trip(
@@ -382,6 +408,29 @@ fn logs_from_before_parts_count_one_or_none() {
         0
     );
     assert!(migrate::backup_path(&p, 1).exists());
+}
+
+#[test]
+fn a_week_from_before_exercises_moves_over() {
+    let t = tempfile::tempdir().unwrap();
+    let p = t.path().join("strevo.db");
+    let mut c = Connection::open(&p).unwrap();
+    migrate::migrate(&mut c, None, &migrate::MIGRATIONS[..6]).unwrap();
+    c.execute_batch(
+        r#"INSERT INTO workout_plan VALUES ('mon', 'Swim', '', 'x', 'y', 0);
+         INSERT INTO change (hlc, device, table_name, row_id, json) VALUES
+         ('x', 'y', 'workout_plan', '["mon"]', '{"weekday":"mon","name":"Swim","detail":"","updated":"x","device":"y","deleted":0}');"#,
+    )
+    .unwrap();
+    drop(c);
+    let s = Store::open(&p).unwrap();
+    assert!(s.all::<WorkoutPlan>().unwrap()[0].exercises.is_empty());
+    let n = count_rows(
+        &s,
+        "SELECT count(*) FROM change WHERE json_extract(json, '$.exercises') = '[]'",
+    );
+    assert_eq!(n, 1);
+    assert!(migrate::backup_path(&p, 6).exists());
 }
 
 #[test]

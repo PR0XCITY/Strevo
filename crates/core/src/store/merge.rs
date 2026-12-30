@@ -54,6 +54,9 @@ macro_rules! with_table {
             FocusSession::TABLE => $f::<FocusSession>($($a),*),
             WorkoutPlan::TABLE => $f::<WorkoutPlan>($($a),*),
             WorkoutLog::TABLE => $f::<WorkoutLog>($($a),*),
+            Weight::TABLE => $f::<Weight>($($a),*),
+            Exercise::TABLE => $f::<Exercise>($($a),*),
+            GymSet::TABLE => $f::<GymSet>($($a),*),
             RewardRow::TABLE => $f::<RewardRow>($($a),*),
             Wish::TABLE => $f::<Wish>($($a),*),
             WishPick::TABLE => $f::<WishPick>($($a),*),
@@ -385,7 +388,9 @@ impl Store {
     pub fn waiting_logs(&self, seen: &Seen) -> Result<usize> {
         let mut s = self
             .c
-            .prepare_cached("SELECT device, hlc, row_id FROM change WHERE table_name = 'log'")?;
+            .prepare_cached(
+            "SELECT device, hlc, row_id FROM change WHERE table_name IN ('log', 'weight', 'gym_set')",
+        )?;
         let mut l = s.query([])?;
         let mut r = BTreeSet::new();
         while let Some(x) = l.next()? {

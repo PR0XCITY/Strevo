@@ -13,6 +13,7 @@ fn session(weekday: Weekday, name: &str, detail: &str) -> WorkoutPlan {
         weekday,
         name: name.into(),
         detail: detail.into(),
+        exercises: Vec::new(),
     }
 }
 

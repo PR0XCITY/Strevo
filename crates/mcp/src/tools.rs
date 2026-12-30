@@ -6,7 +6,10 @@ use strevo_core::claude::{report_today, report_week, report_workouts, MOST_SESSI
 use strevo_core::inbox::{
     new_find, Found, IDEA, KINDS, LEAST_HOURS, MOST_DETAIL, MOST_HOURS, MOST_LINK, MOST_TITLE,
 };
-use strevo_core::store::{Kept, Store, WorkoutPlan, CLAUDE};
+use strevo_core::store::{
+    Kept, PlannedExercise, Store, WorkoutPlan, CLAUDE, MOST_EXERCISES, MOST_EXERCISE_NAME, MOST_KG,
+    MOST_REPS, MOST_SETS,
+};
 use strevo_core::{today, Day, Error, Moment, Weekday};
 
 const OFF: &str = "Turned off in Strevo";
@@ -35,6 +38,8 @@ struct Session {
     name: String,
     #[serde(default)]
     detail: String,
+    #[serde(default)]
+    exercises: Vec<PlannedExercise>,
 }
 
 #[derive(Deserialize)]
@@ -128,11 +133,15 @@ fn get_workouts(s: &mut Store, a: Value) -> Tried<String> {
 fn propose_workout_week(s: &mut Store, a: Value) -> Tried<String> {
     let w: Week = read(a)?;
     let mut l = Vec::new();
-    for x in w.sessions {
+    for mut x in w.sessions {
+        for e in &mut x.exercises {
+            e.name = e.name.trim().into();
+        }
         l.push(WorkoutPlan {
             weekday: x.weekday,
             name: x.name.trim().into(),
             detail: x.detail.trim().into(),
+            exercises: x.exercises,
         });
     }
     s.propose_week(&l).map_err(say)?;
@@ -206,14 +215,14 @@ pub fn list_tools() -> Value {
         describe(
             "get_workouts",
             "Workout plan and logs",
-            "Read the weekly workout plan, the last 8 weeks of workout logs, and whether weights are locked. Read this before proposing a week.",
+            "Read the weekly workout plan, the last 8 weeks of workout logs, body weight in kg and gym sets, the user's exercise list, and whether weights are locked. Read this before proposing a week.",
             json!({ "type": "object", "additionalProperties": false }),
             true,
         ),
         describe(
             "propose_workout_week",
             "Suggest a workout week",
-            "Leave a suggested workout week for the user to accept or turn down in Strevo. Weekdays you leave out stay as they are. Use the name Rest for a rest day. While weights are locked, a week with any lifting in it is refused.",
+            "Leave a suggested workout week for the user to accept or turn down in Strevo. Weekdays you leave out stay as they are. Use the name Rest for a rest day. A day can list exercises with a weight, sets and reps. While weights are locked, a week with any lifting or any exercises in it is refused.",
             json!({
                 "type": "object",
                 "additionalProperties": false,
@@ -230,6 +239,22 @@ pub fn list_tools() -> Value {
                             "weekday": { "type": "string", "enum": Weekday::ALL },
                             "name": { "type": "string", "maxLength": MOST_SESSION_TEXT, "description": "Short, such as Easy run" },
                             "detail": { "type": "string", "maxLength": MOST_SESSION_TEXT, "description": "Short, such as 2 km" },
+                            "exercises": {
+                                "type": "array",
+                                "maxItems": MOST_EXERCISES,
+                                "description": "Only while weights are unlocked. Use the names from the user's own list where they fit.",
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": ["name"],
+                                    "properties": {
+                                        "name": { "type": "string", "maxLength": MOST_EXERCISE_NAME },
+                                        "kg": { "type": "number", "minimum": 0, "maximum": MOST_KG },
+                                        "sets": { "type": "integer", "minimum": 1, "maximum": MOST_SETS },
+                                        "reps": { "type": "integer", "minimum": 1, "maximum": MOST_REPS },
+                                    },
+                                },
+                            },
                         },
                     },
                 } },

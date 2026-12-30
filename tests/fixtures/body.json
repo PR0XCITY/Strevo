@@ -1,0 +1,153 @@
+{
+  "gym": {
+    "day": "Tue 3 Sep",
+    "exercises": [
+      {
+        "history": [],
+        "id": "lat pulldown",
+        "last": null,
+        "line": "no sets yet",
+        "name": "Lat pulldown",
+        "nextKg": null,
+        "nextReps": null,
+        "plan": null,
+        "sets": []
+      },
+      {
+        "history": [
+          {
+            "label": "Tue 27 Aug",
+            "text": "35 kg x 10, 8"
+          }
+        ],
+        "id": "chest press",
+        "last": {
+          "label": "Tue 27 Aug",
+          "text": "35 kg x 10, 8"
+        },
+        "line": "37.5 kg x 8",
+        "name": "Chest press",
+        "nextKg": 37.5,
+        "nextReps": 8,
+        "plan": null,
+        "sets": [
+          {
+            "id": "set-0",
+            "kg": 37.5,
+            "reps": 8,
+            "text": "37.5 kg x 8"
+          }
+        ]
+      },
+      {
+        "history": [],
+        "id": "leg press",
+        "last": null,
+        "line": "no sets yet",
+        "name": "Leg press",
+        "nextKg": null,
+        "nextReps": null,
+        "plan": null,
+        "sets": []
+      }
+    ],
+    "isLocked": false,
+    "isOpen": true,
+    "note": "Start light. Still off the list: deadlift."
+  },
+  "weight": {
+    "chart": {
+      "goal": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.8808
+        ]
+      ],
+      "points": [
+        {
+          "label": "Tue 23 Jul",
+          "text": "80.8 kg",
+          "x": 0.0,
+          "y": 0.4615
+        },
+        {
+          "label": "Tue 30 Jul",
+          "text": "80.5 kg",
+          "x": 0.14,
+          "y": 0.5769
+        },
+        {
+          "label": "Tue 6 Aug",
+          "text": "80.6 kg",
+          "x": 0.28,
+          "y": 0.5385
+        },
+        {
+          "label": "Tue 20 Aug",
+          "text": "79.9 kg",
+          "x": 0.56,
+          "y": 0.8077
+        },
+        {
+          "label": "Tue 27 Aug",
+          "text": "79.6 kg",
+          "x": 0.7,
+          "y": 0.9231
+        },
+        {
+          "label": "Tue 3 Sep",
+          "text": "79.4 kg",
+          "x": 0.84,
+          "y": 1.0
+        }
+      ]
+    },
+    "entries": [
+      {
+        "date": "2030-09-03",
+        "kg": 79.4,
+        "label": "Tue 3 Sep",
+        "text": "79.4 kg"
+      },
+      {
+        "date": "2030-08-27",
+        "kg": 79.6,
+        "label": "Tue 27 Aug",
+        "text": "79.6 kg"
+      },
+      {
+        "date": "2030-08-20",
+        "kg": 79.9,
+        "label": "Tue 20 Aug",
+        "text": "79.9 kg"
+      },
+      {
+        "date": "2030-08-06",
+        "kg": 80.6,
+        "label": "Tue 6 Aug",
+        "text": "80.6 kg"
+      },
+      {
+        "date": "2030-07-30",
+        "kg": 80.5,
+        "label": "Tue 30 Jul",
+        "text": "80.5 kg"
+      },
+      {
+        "date": "2030-07-23",
+        "kg": 80.8,
+        "label": "Tue 23 Jul",
+        "text": "80.8 kg"
+      }
+    ],
+    "first": "2030-09-03",
+    "goal": "76 by 1 Dec",
+    "now": "79.4 kg",
+    "pace": "About 230 g a week. Steady is the point.",
+    "quiet": null
+  }
+}

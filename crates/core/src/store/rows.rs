@@ -10,6 +10,13 @@ const MAX_ML: u32 = 100;
 const MAX_TIMER_MINUTES: u32 = 720;
 const MAX_TASK_MINUTES: u32 = 600;
 const MAX_DEADLINE_DAYS: i64 = 730;
+const LEAST_WEIGHT: f64 = 20.0;
+const MOST_WEIGHT: f64 = 400.0;
+pub const MOST_KG: f64 = 500.0;
+pub const MOST_REPS: u32 = 200;
+pub const MOST_SETS: u32 = 20;
+pub const MOST_EXERCISES: usize = 12;
+pub const MOST_EXERCISE_NAME: usize = 60;
 
 pub trait Record: Serialize + DeserializeOwned {
     const TABLE: &'static str;
@@ -33,6 +40,19 @@ mod flag {
 
     pub fn deserialize<'a, D: Deserializer<'a>>(d: D) -> Result<bool, D::Error> {
         Ok(u8::deserialize(d)? != 0)
+    }
+}
+
+mod as_text {
+    use serde::de::{DeserializeOwned, Error as _};
+    use serde::{ser::Error as _, Deserialize, Deserializer, Serialize, Serializer};
+
+    pub fn serialize<T: Serialize, S: Serializer>(v: &T, s: S) -> Result<S::Ok, S::Error> {
+        s.serialize_str(&serde_json::to_string(v).map_err(S::Error::custom)?)
+    }
+
+    pub fn deserialize<'a, T: DeserializeOwned, D: Deserializer<'a>>(d: D) -> Result<T, D::Error> {
+        serde_json::from_str(&String::deserialize(d)?).map_err(D::Error::custom)
     }
 }
 
@@ -133,6 +153,43 @@ pub struct WorkoutPlan {
     pub weekday: Weekday,
     pub name: String,
     pub detail: String,
+    #[serde(default, with = "as_text")]
+    pub exercises: Vec<PlannedExercise>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PlannedExercise {
+    pub name: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub kg: Option<f64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sets: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reps: Option<u32>,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Weight {
+    pub date: Day,
+    pub kg: f64,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Exercise {
+    pub id: String,
+    pub name: String,
+    pub position: u32,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct GymSet {
+    pub id: String,
+    pub date: Day,
+    pub exercise_id: String,
+    pub position: u32,
+    pub kg: f64,
+    pub reps: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -298,7 +355,54 @@ impl Record for WorkoutPlan {
         if is_long(&self.detail) {
             return Err(Error::Invalid("That detail is too long.".into()));
         }
+        if self.exercises.len() > MOST_EXERCISES {
+            return Err(Error::Invalid(format!(
+                "Give at most {MOST_EXERCISES} exercises for a day."
+            )));
+        }
+        for x in &self.exercises {
+            check_exercise_name(&x.name)?;
+            check_lift(x.kg.unwrap_or_default(), x.reps.unwrap_or(1))?;
+            if !(1..=MOST_SETS).contains(&x.sets.unwrap_or(1)) {
+                return Err(Error::Invalid(format!("Give 1 to {MOST_SETS} sets.")));
+            }
+        }
         check_name(&self.name)
+    }
+}
+
+impl Record for Weight {
+    const TABLE: &'static str = "weight";
+    const KEYS: &'static [&'static str] = &["date"];
+
+    fn check(&self) -> Result<()> {
+        if !(LEAST_WEIGHT..=MOST_WEIGHT).contains(&self.kg) {
+            return Err(Error::Invalid(
+                "Give a weight between 20 and 400 kg.".into(),
+            ));
+        }
+        if !is_step_of(self.kg, 10.0) {
+            return Err(Error::Invalid("One decimal is enough.".into()));
+        }
+        Ok(())
+    }
+}
+
+impl Record for Exercise {
+    const TABLE: &'static str = "exercise";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_exercise_name(&self.name)
+    }
+}
+
+impl Record for GymSet {
+    const TABLE: &'static str = "gym_set";
+    const KEYS: &'static [&'static str] = &["id"];
+
+    fn check(&self) -> Result<()> {
+        check_lift(self.kg, self.reps)
     }
 }
 
@@ -457,6 +561,29 @@ fn check_name(s: &str) -> Result<()> {
         return Err(Error::Invalid("That name is too long.".into()));
     }
     Ok(())
+}
+
+fn check_exercise_name(s: &str) -> Result<()> {
+    if s.trim().is_empty() {
+        return Err(Error::Invalid("Give it a name first.".into()));
+    }
+    crate::inbox::check_line(s, 1, MOST_EXERCISE_NAME, "exercise name")
+}
+
+fn check_lift(kg: f64, reps: u32) -> Result<()> {
+    if !(0.0..=MOST_KG).contains(&kg) || !is_step_of(kg, 100.0) {
+        return Err(Error::Invalid(
+            "Give the weight in kg, from 0 to 500.".into(),
+        ));
+    }
+    if !(1..=MOST_REPS).contains(&reps) {
+        return Err(Error::Invalid(format!("Give 1 to {MOST_REPS} reps.")));
+    }
+    Ok(())
+}
+
+fn is_step_of(x: f64, parts: f64) -> bool {
+    (x * parts - (x * parts).round()).abs() < 1e-6
 }
 
 fn is_long(s: &str) -> bool {

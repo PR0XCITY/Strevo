@@ -168,7 +168,9 @@ impl Store {
         }
         let l = read_week(&p.json)?;
         self.check_sessions(&l)?;
+        let ever = self.exercises_ever()?;
         let t = self.c.transaction()?;
+        super::body::add_planned(&t, &self.device, ever, &l)?;
         for r in &l {
             write(&t, &self.device, r, false)?;
         }

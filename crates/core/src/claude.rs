@@ -1,6 +1,9 @@
+use crate::body::{planned_lines, sets_by_exercise, weights_by_day};
 use crate::inbox::{check_line, IDEA};
 use crate::planner::{due_text, plan_day, DayPlan, Input, Pour};
-use crate::store::{Find, Proposal, Store, WorkoutLog, WorkoutPlan};
+use crate::store::{
+    Find, PlannedExercise, Proposal, Record, Store, Weight, WorkoutLog, WorkoutPlan,
+};
 use crate::view::{build_view, value_of, DueView, View, WorkoutView};
 use crate::{Day, Error, Moment, Result, Weekday};
 use serde::Serialize;
@@ -69,6 +72,7 @@ pub fn check_proposal(p: &Proposal) -> Result<()> {
     for r in &l {
         check_line(&r.name, 1, MOST_NAME, "session name")?;
         check_line(&r.detail, 0, MOST_NAME, "session detail")?;
+        r.check()?;
         if days.contains(&r.weekday) {
             return Err(refuse("Give one session for each weekday."));
         }
@@ -83,7 +87,7 @@ fn refuse(s: &str) -> Error {
 
 pub fn find_lifting(l: &[WorkoutPlan]) -> Option<&str> {
     for r in l {
-        if is_lifting(&r.name) || is_lifting(&r.detail) {
+        if !r.exercises.is_empty() || is_lifting(&r.name) || is_lifting(&r.detail) {
             return Some(&r.name);
         }
     }
@@ -149,6 +153,8 @@ pub struct SuggestedDay {
     pub before_detail: String,
     pub after: String,
     pub after_detail: String,
+    pub before_exercises: Vec<String>,
+    pub after_exercises: Vec<String>,
     pub is_changed: bool,
 }
 
@@ -201,21 +207,28 @@ pub fn suggestion_view(s: &Store, w: Option<&WorkoutView>) -> Result<Option<Sugg
         return Ok(None);
     };
     let new = read_week(&p.json)?;
+    let own: Vec<WorkoutPlan> = s.all()?;
     let mut rows = Vec::new();
     for x in &w.sessions {
+        let old = exercises_on(&own, x.weekday);
         let mut r = SuggestedDay {
             short: x.weekday.short_name(),
             before: x.plan_name.clone(),
             before_detail: x.plan_detail.clone(),
             after: x.plan_name.clone(),
             after_detail: x.plan_detail.clone(),
+            before_exercises: old.clone(),
+            after_exercises: old,
             is_changed: false,
         };
         for n in &new {
             if n.weekday == x.weekday {
                 r.after = n.name.clone();
                 r.after_detail = n.detail.clone();
-                r.is_changed = r.after != r.before || r.after_detail != r.before_detail;
+                r.after_exercises = planned_lines(&n.exercises);
+                r.is_changed = r.after != r.before
+                    || r.after_detail != r.before_detail
+                    || r.after_exercises != r.before_exercises;
             }
         }
         rows.push(r);
@@ -225,6 +238,15 @@ pub fn suggestion_view(s: &Store, w: Option<&WorkoutView>) -> Result<Option<Sugg
         more: l.len() - 1,
         rows,
     }))
+}
+
+fn exercises_on(l: &[WorkoutPlan], d: Weekday) -> Vec<String> {
+    for p in l {
+        if p.weekday == d {
+            return planned_lines(&p.exercises);
+        }
+    }
+    Vec::new()
 }
 
 #[derive(Debug, Serialize)]
@@ -277,8 +299,33 @@ pub struct WorkoutReport {
     pub rule: String,
     pub keep_off: Vec<String>,
     pub target: Option<String>,
-    pub plan: Vec<WorkoutPlan>,
+    pub plan: Vec<PlanReport>,
     pub logs: Vec<WorkoutLog>,
+    pub weight: Vec<Weight>,
+    pub exercises: Vec<String>,
+    pub gym: Vec<GymReport>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct PlanReport {
+    pub weekday: Weekday,
+    pub name: String,
+    pub detail: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub exercises: Vec<PlannedExercise>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct GymReport {
+    pub date: Day,
+    pub exercise: String,
+    pub sets: Vec<SetReport>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct SetReport {
+    pub kg: f64,
+    pub reps: u32,
 }
 
 pub fn report_today(s: &Store, today: Day, now: Moment) -> Result<TodayReport> {
@@ -323,10 +370,15 @@ pub fn report_workouts(s: &Store, today: Day, now: Moment) -> Result<WorkoutRepo
     };
     let mut plan = Vec::new();
     for x in &w.sessions {
-        plan.push(WorkoutPlan {
+        let mut exercises = Vec::new();
+        if let Some(p) = s.find::<WorkoutPlan>(&[&String::from(x.weekday)])? {
+            exercises = p.exercises;
+        }
+        plan.push(PlanReport {
             weekday: x.weekday,
             name: x.plan_name.clone(),
             detail: x.plan_detail.clone(),
+            exercises,
         });
     }
     let from = today.plus(-7 * WEEKS_OF_LOGS);
@@ -337,6 +389,16 @@ pub fn report_workouts(s: &Store, today: Day, now: Moment) -> Result<WorkoutRepo
         }
     }
     logs.sort_by_key(log_date);
+    let mut weight = Vec::new();
+    for x in weights_by_day(s)? {
+        if x.date > from && x.date <= today {
+            weight.push(x);
+        }
+    }
+    let mut exercises = Vec::new();
+    for x in s.exercises()? {
+        exercises.push(x.name);
+    }
     Ok(WorkoutReport {
         weights_locked: w.is_locked,
         rule: if w.is_locked {
@@ -351,7 +413,40 @@ pub fn report_workouts(s: &Store, today: Day, now: Moment) -> Result<WorkoutRepo
         },
         plan,
         logs,
+        weight,
+        exercises,
+        gym: gym_reports(s, from, today)?,
     })
+}
+
+fn gym_reports(s: &Store, from: Day, today: Day) -> Result<Vec<GymReport>> {
+    let mut sets = sets_by_exercise(s)?;
+    let mut r = Vec::new();
+    for e in s.all_exercises()? {
+        for (date, l) in sets.remove(&e.id).unwrap_or_default() {
+            if date <= from || date > today {
+                continue;
+            }
+            let mut sets = Vec::new();
+            for x in l {
+                sets.push(SetReport {
+                    kg: x.kg,
+                    reps: x.reps,
+                });
+            }
+            r.push(GymReport {
+                date,
+                exercise: e.name.clone(),
+                sets,
+            });
+        }
+    }
+    r.sort_by_key(gym_date);
+    Ok(r)
+}
+
+fn gym_date(g: &GymReport) -> Day {
+    g.date
 }
 
 fn log_date(l: &WorkoutLog) -> Day {

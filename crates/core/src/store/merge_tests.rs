@@ -70,7 +70,16 @@ fn pair() -> (Store, Store) {
 
 fn dump(s: &Store) -> String {
     let mut r = String::new();
-    for t in ["log", "workout_log", "reward_claim", "goal", "task_skip"] {
+    for t in [
+        "log",
+        "workout_log",
+        "reward_claim",
+        "goal",
+        "task_skip",
+        "weight",
+        "exercise",
+        "gym_set",
+    ] {
         let q = format!("SELECT * FROM {t} ORDER BY updated");
         r += &format!("{t} {:?}\n", read_cells(&s.c, &q, &[]).unwrap());
     }
@@ -91,6 +100,12 @@ enum Step {
     Goal(usize, u8, u8),
     DropGoal(usize, u8),
     Skip(usize, u8, bool),
+    Weigh(usize, u8, u32),
+    DropWeight(usize, u8),
+    Exercise(usize, u8, bool),
+    Lift(usize, u8, u32),
+    ChangeSet(usize, prop::sample::Index, u32),
+    DropSet(usize, prop::sample::Index),
     Send(usize, usize, usize),
     SendAgain(usize, usize),
 }
@@ -105,6 +120,12 @@ fn any_step() -> impl Strategy<Value = Step> {
         2 => (d.clone(), 0..2u8, 0..9u8).prop_map(|(a, b, c)| Step::Goal(a, b, c)),
         1 => (d.clone(), 0..2u8).prop_map(|(a, b)| Step::DropGoal(a, b)),
         1 => (d.clone(), 0..2u8, any::<bool>()).prop_map(|(a, b, c)| Step::Skip(a, b, c)),
+        2 => (d.clone(), 0..2u8, 200..4000u32).prop_map(|(a, b, c)| Step::Weigh(a, b, c)),
+        1 => (d.clone(), 0..2u8).prop_map(|(a, b)| Step::DropWeight(a, b)),
+        1 => (d.clone(), 0..2u8, any::<bool>()).prop_map(|(a, b, c)| Step::Exercise(a, b, c)),
+        2 => (d.clone(), 0..2u8, 1..200u32).prop_map(|(a, b, c)| Step::Lift(a, b, c)),
+        1 => (d.clone(), any::<prop::sample::Index>(), 1..200u32).prop_map(|(a, b, c)| Step::ChangeSet(a, b, c)),
+        1 => (d.clone(), any::<prop::sample::Index>()).prop_map(|(a, b)| Step::DropSet(a, b)),
         3 => (d.clone(), d.clone(), 0..2_000usize).prop_map(|(a, b, c)| Step::Send(a, b, c)),
         1 => (d.clone(), d).prop_map(|(a, b)| Step::SendAgain(a, b)),
     ]
@@ -121,6 +142,24 @@ fn goal(n: u8, v: u8) -> GoalRow {
         value: None,
         track: None,
         due: None,
+    }
+}
+
+fn weight(n: u8, tenths: u32) -> Weight {
+    Weight {
+        date: day("2030-09-02").plus(i64::from(n)),
+        kg: f64::from(tenths) / 10.0,
+    }
+}
+
+fn gym_set(n: u8, reps: u32) -> GymSet {
+    GymSet {
+        id: new_id(),
+        date: day("2030-09-02"),
+        exercise_id: format!("lift {n}"),
+        position: 0,
+        kg: 40.0,
+        reps,
     }
 }
 
@@ -170,6 +209,31 @@ fn take_step(l: &mut [Store], s: &Step) {
                 l[d].save(&x).unwrap();
             } else {
                 l[d].remove(&x).unwrap();
+            }
+        }
+        Step::Weigh(d, n, kg) => l[d].save(&weight(n, kg)).unwrap(),
+        Step::DropWeight(d, n) => l[d].remove(&weight(n, 700)).unwrap(),
+        Step::Exercise(d, n, on) => {
+            let name = format!("Lift {n}");
+            if on {
+                let _ = l[d].add_exercise(&name);
+            } else {
+                let _ = l[d].remove_exercise(&name.to_lowercase());
+            }
+        }
+        Step::Lift(d, n, reps) => l[d].save(&gym_set(n, reps)).unwrap(),
+        Step::ChangeSet(d, i, reps) => {
+            let mut r: Vec<GymSet> = l[d].all().unwrap();
+            if !r.is_empty() {
+                let k = i.index(r.len());
+                r[k].reps = reps;
+                l[d].save(&r[k]).unwrap();
+            }
+        }
+        Step::DropSet(d, i) => {
+            let r: Vec<GymSet> = l[d].all().unwrap();
+            if !r.is_empty() {
+                l[d].remove(&r[i.index(r.len())]).unwrap();
             }
         }
         Step::Send(a, b, n) if a != b => {
@@ -241,6 +305,64 @@ proptest! {
         }
         prop_assert_eq!(dump(&x), dump(&y));
     }
+}
+
+proptest! {
+    #![proptest_config(ProptestConfig::with_cases(48))]
+
+    #[test]
+    fn sets_from_both_devices_are_all_kept(
+        a in prop::collection::vec(1..200u32, 0..8),
+        b in prop::collection::vec(1..200u32, 0..8),
+    ) {
+        let (mut x, mut y) = pair();
+        for (s, l) in [(&mut x, &a), (&mut y, &b)] {
+            s.add_exercise("Lift 0").unwrap();
+            for n in l {
+                s.save(&gym_set(0, *n)).unwrap();
+            }
+        }
+        meet(&mut x, &mut y);
+        prop_assert_eq!(x.all::<GymSet>().unwrap().len(), a.len() + b.len());
+        prop_assert_eq!(y.all::<Exercise>().unwrap().len(), 1);
+        prop_assert_eq!(dump(&x), dump(&y));
+    }
+
+    #[test]
+    fn the_newest_weight_of_a_day_wins(l in prop::collection::vec((any::<bool>(), 200..4000u32), 1..10)) {
+        let (mut x, mut y) = pair();
+        for (on_x, n) in &l {
+            let s = if *on_x { &mut x } else { &mut y };
+            s.save(&weight(0, *n)).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(2));
+        }
+        meet(&mut x, &mut y);
+        let last = weight(0, l[l.len() - 1].1);
+        prop_assert_eq!(x.all::<Weight>().unwrap(), vec![last.clone()]);
+        prop_assert_eq!(y.all::<Weight>().unwrap(), vec![last]);
+    }
+}
+
+#[test]
+fn hostile_weights_and_sets_are_refused() {
+    let (mut a, mut b) = pair();
+    a.save(&weight(0, 736)).unwrap();
+    a.save(&gym_set(0, 10)).unwrap();
+    let l = a.changes_after(&Seen::new(), ALL).unwrap().changes;
+    for (k, from, to) in [
+        (0, "73.6", "73.65"),
+        (0, "73.6", "7360.0"),
+        (0, "73.6", "\"73.6\""),
+        (1, "\"reps\":10", "\"reps\":0"),
+        (1, "\"kg\":40.0", "\"kg\":-40.0"),
+        (1, "\"kg\":40.0", "\"kg\":1e300"),
+    ] {
+        let mut x = l[k].clone();
+        assert!(x.json.contains(from), "{}", x.json);
+        x.json = x.json.replace(from, to);
+        assert!(b.apply_changes(&[x], later()).is_err(), "{to}");
+    }
+    assert!(b.seen().unwrap().is_empty());
 }
 
 #[test]

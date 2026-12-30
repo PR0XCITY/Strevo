@@ -235,12 +235,17 @@ impl Store {
     }
 
     pub fn set_workout_week(&mut self, l: &[WorkoutPlan]) -> Result<()> {
-        let t = self.c.transaction()?;
-        for r in l {
-            write(&t, &self.device, r, false)?;
+        let old: Vec<WorkoutPlan> = self.all()?;
+        let mut r = l.to_vec();
+        for x in &mut r {
+            x.exercises = Vec::new();
+            for o in &old {
+                if o.weekday == x.weekday && o.name == x.name {
+                    x.exercises = o.exercises.clone();
+                }
+            }
         }
-        t.commit()?;
-        Ok(())
+        self.save_all(&r)
     }
 
     pub fn back_up(&self, dir: &Path, today: Day, again: bool) -> Result<PathBuf> {

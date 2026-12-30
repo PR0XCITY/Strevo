@@ -117,6 +117,9 @@ fn there_is_no_way_to_write_directly() {
         "pour_task",
         "tick_task",
         "set_weights_open",
+        "save_weight",
+        "save_set",
+        "add_exercise",
         "claim_reward",
         "delete_deadline",
         "set_setting",
@@ -146,6 +149,7 @@ fn there_is_no_way_to_write_directly() {
         json!({ "sessions": vec![walk.clone(); 8] }),
         json!({ "sessions": [{ "weekday": "someday", "name": "Walk" }] }),
         json!({ "sessions": "mon" }),
+        json!({ "sessions": [{ "weekday": "mon", "name": "Walk", "exercises": [{ "name": "Row", "unlock": true }] }] }),
         json!([]),
     ] {
         assert!(d.call("propose_workout_week", a.clone()).1, "{a}");
@@ -191,6 +195,37 @@ fn lifting_comes_back_with_the_reason() {
     let (t, e) = d.call("propose_workout_week", l);
     assert!(e && t.starts_with("Weights are locked"), "{t}");
     assert!(d.store().open_proposals().unwrap().is_empty());
+}
+
+#[test]
+fn exercises_need_open_weights_and_then_only_wait() {
+    let d = Desk::new(true);
+    let l = json!({ "sessions": [{ "weekday": "mon", "name": "Upper body", "exercises": [
+        { "name": "Row", "kg": 40, "sets": 3, "reps": 10 }, { "name": "Stretch" }
+    ] }] });
+    let (t, e) = d.call("propose_workout_week", l.clone());
+    assert!(e && t.starts_with("Weights are locked"), "{t}");
+    d.store().set_flag(WEIGHTS_OPEN, true, false).unwrap();
+    let (t, e) = d.call("propose_workout_week", l);
+    assert!(!e, "{t}");
+    let s = d.store();
+    assert_eq!(s.open_proposals().unwrap().len(), 1);
+    assert!(s.exercises().unwrap().is_empty());
+    assert!(s.all::<WorkoutPlan>().unwrap().is_empty());
+}
+
+#[test]
+fn get_workouts_has_weight_and_sets() {
+    let d = Desk::new(true);
+    let mut s = d.store();
+    s.save_weight(today(), today(), 73.6).unwrap();
+    drop(s);
+    let (t, e) = d.call("get_workouts", json!({}));
+    let v: Value = serde_json::from_str(&t).unwrap();
+    assert!(!e);
+    assert_eq!(v["weight"][0]["kg"], 73.6);
+    assert!(v["gym"].is_array() && v["exercises"].is_array());
+    assert!(!d.call("get_today", json!({})).0.contains("73.6"));
 }
 
 #[test]
