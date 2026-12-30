@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from "react";
-import { glassOf, insideOf, SHAPES, surfaceOf, type ShapeName } from "../shapes";
+import { glassOf, insideOf, SHAPES, shineOf, surfaceOf, type ShapeName } from "../shapes";
 import styles from "./Bottle.module.css";
 
 const MIST = [
@@ -56,8 +56,7 @@ export function Bottle({
   const surface = Math.min(surfaceOf(s, percent), n.top + n.height - 1);
   const neck = s.capWidth * 0.6;
   const wave = s.width * 0.07;
-  const shine = s.width * 0.13 + 3;
-  const shineTop = g.top + Math.max(s.corner * 0.8, g.height * 0.16);
+  const e = shineOf(s);
   const c = [
     styles.bottle,
     shape === "flask" ? styles.due : "",
@@ -88,6 +87,18 @@ export function Bottle({
           <stop offset="0.45" stopColor="#fff" stopOpacity="0.14" />
           <stop offset="1" stopColor="#fff" stopOpacity="0.32" />
         </linearGradient>
+        <linearGradient
+          id={`${id}s`}
+          gradientUnits="userSpaceOnUse"
+          x1={e.x}
+          y1={e.bottom}
+          x2={e.right}
+          y2={e.y}
+        >
+          <stop stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#fff" stopOpacity="0.14" />
+          <stop offset="1" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
         <linearGradient id={`${id}c`}>
           <stop className={styles.side} />
           <stop className={styles.middle} offset="0.35" />
@@ -113,6 +124,12 @@ export function Bottle({
         fill={`url(#${id}c)`}
       />
       <rect {...glass} fill="#fff" fillOpacity="0.035" />
+      <path
+        className={styles.shine}
+        d={`M${e.x} ${e.bottom} V${e.y + e.ry} A${e.rx} ${e.ry} 0 0 1 ${e.x + e.rx} ${e.y} H${e.right}`}
+        fill="none"
+        stroke={`url(#${id}s)`}
+      />
       <g clipPath={`url(#${id}k)`}>
         <g
           className={styles.liquid}
@@ -132,12 +149,6 @@ export function Bottle({
         )}
       </g>
       <rect {...glass} className={styles.glass} fill="none" stroke={`url(#${id}g)`} />
-      <path
-        className={styles.shine}
-        d={`M${shine} ${shineTop} V${g.top + g.height * 0.6}`}
-        stroke="#fff"
-        strokeOpacity="0.25"
-      />
       {parties > 0 && (
         <g key={parties} transform={`translate(${x} ${s.capHeight})`}>
           {MIST.map(renderDot)}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { View } from "../../src/api";
-import { insideOf, pickSessionShapes, pickShape, SHAPES, surfaceOf } from "../../src/shapes";
+import { insideOf, pickSessionShapes, pickShape, SHAPES, shineOf, surfaceOf } from "../../src/shapes";
 import sample from "../fixtures/plan-menu.json";
 
 const plan = sample as View["plan"];
@@ -43,5 +43,18 @@ test("liquid stays inside the glass from empty to full", function run() {
     expect(surfaceOf(s, 100)).toBeGreaterThan(n.top);
     expect(surfaceOf(s, 50)).toBeLessThan(surfaceOf(s, 0));
     expect(surfaceOf(s, 140)).toBe(surfaceOf(s, 100));
+  }
+});
+
+test("the highlight stays between the glass and the liquid, in the top left", function run() {
+  for (const s of Object.values(SHAPES)) {
+    const n = insideOf(s);
+    const e = shineOf(s);
+    expect(e.x).toBeLessThan(n.x);
+    expect(e.y).toBeLessThan(n.top);
+    expect(e.x + e.rx).toBeLessThanOrEqual(e.right);
+    expect(e.y + e.ry).toBeLessThanOrEqual(e.bottom);
+    expect(e.right).toBeLessThanOrEqual(s.width / 2);
+    expect(e.bottom).toBeLessThanOrEqual(n.top + n.height / 2);
   }
 });

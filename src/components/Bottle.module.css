@@ -60,9 +60,9 @@
 }
 
 .shine {
-  stroke-width: 2px;
-  stroke-linecap: round;
+  stroke-width: 1.5px;
   vector-effect: non-scaling-stroke;
+  opacity: calc((var(--w) * var(--grow) - 60) * 1000 + 1);
 }
 
 .liquid {

@@ -31,6 +31,7 @@ const NECK = 10;
 const WALL = 7;
 const AIR = 9;
 const LIFT = 14;
+const SHINE_GAP = 4;
 
 export function shapeAt(l: ShapeName[], k: number): ShapeName {
   return l[k % l.length] ?? "rounded";
@@ -76,6 +77,23 @@ export function insideOf(s: Shape) {
     width: s.width - WALL * 2,
     height: g.height - WALL * 2,
     corner: Math.max(3, s.corner - WALL),
+  };
+}
+
+export function shineOf(s: Shape) {
+  const g = glassOf(s);
+  const x = SHINE_GAP;
+  const y = g.top + SHINE_GAP;
+  const rx = Math.min(s.corner, s.width / 2) - SHINE_GAP;
+  const ry = Math.min(s.corner, g.height / 2) - SHINE_GAP;
+  const tail = s.width * 0.12;
+  return {
+    x,
+    y,
+    rx,
+    ry,
+    right: Math.min(s.width / 2, x + rx + tail),
+    bottom: Math.min(g.top + g.height / 2, y + ry + tail),
   };
 }
 
