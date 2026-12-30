@@ -125,8 +125,7 @@
   background: var(--bg);
   color: var(--text-list);
   font: 10.5px/1.55 Consolas, 'Roboto Mono', monospace;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+  white-space: pre;
   user-select: text;
 }
 

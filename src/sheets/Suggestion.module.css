@@ -29,6 +29,10 @@
   font-weight: 500;
 }
 
+.week tbody tr > :first-child {
+  padding-top: 10px;
+}
+
 .week b {
   display: block;
   color: var(--text-2);

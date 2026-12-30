@@ -79,11 +79,13 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
   - The main button is the next task, then Open or Start for a full bottle, then the countdown.
   - Clicking a reward bottle opens its wishes.
 - **Timetable, week**: day names on the plank, classes hang from it as tags, the chosen day in accent. The panel on the right as in the picture. **Semester**: four months, class days as brown blocks, papers in accent with the slot letter, lab exams outlined in mark, free days plain numbers.
-- **Workout**: seven bottles for the week, label under each. The weight, gym and Claude parts in the picture come later. Until they exist leave them out, no placeholders.
+- **Workout**: seven bottles for the week, label under each. Plan with Claude is there since phase 6. The weight and gym parts in the picture come later. Until they exist leave them out, no placeholders.
 - **Shelf**: three large bottles with their wish lists below. The first four wishes show, then See all, which opens the wishes sheet. A round mark picks the wish. Things you enjoy sit at the bottom as chips.
 - **Missed**: small bottle, name and cost per row, then Half and Did it. This week as a shelf of seven small bottles. Goals on the right.
 - **Parked**: ideas as empty corked bottles, three to a shelf.
-- **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode and Phone rows arrive with their phases.
+- **Inbox**: one plank per find with an empty bottle, kind in the accent, title, detail, who left it and when it is due. The tab shows only when there is a find, an inbox folder or Claude is on. A link shows its full address in a sheet before it opens.
+- **A week from Claude**: Now and After side by side for seven days, changed days in the accent, "Use this week" and "Keep mine".
+- **Add, Settings and all other sheets**: see the two pictures. Settings lists only what works today. LeetCode, Claude and Inbox folder rows sit after Your habits.
 - **Focus**: one large round bottle on a short plank, time inside the glass above the liquid. Text over liquid uses on-accent and stays in the upper half of the liquid.
 - **Setup, look back, unlock, time up, exam, import, tray panel**: same parts, same sizes, same bar.
 

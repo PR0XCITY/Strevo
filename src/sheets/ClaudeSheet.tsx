@@ -50,7 +50,9 @@ export function ClaudeSheet() {
                   it, then quit Claude and open it again.
                 </span>
               </span>
-              <Button onClick={copy}>Copy</Button>
+              <div>
+                <Button onClick={copy}>Copy</Button>
+              </div>
             </div>
             <pre className={styles.code} tabIndex={0}>
               {k.config}

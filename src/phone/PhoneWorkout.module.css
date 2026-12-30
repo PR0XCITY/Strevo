@@ -39,7 +39,8 @@
 }
 
 .text span,
-.part span {
+.part span,
+.part p {
   color: var(--text-2);
   font-size: var(--size-detail);
 }
@@ -56,7 +57,8 @@
   margin-bottom: 22px;
 }
 
-.part span {
+.part span,
+.part p {
   display: block;
   margin-top: 2px;
 }

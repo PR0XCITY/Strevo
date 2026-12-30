@@ -21,7 +21,7 @@ Accepted: someone logged in as the user on the PC can read the database. Strevo 
 
 ## Required settings
 - CSP: `default-src 'self'`; no `unsafe-eval`, no remote sources. Use `'unsafe-inline'` for styles only if there is no other way, and note it in STATUS.md.
-- Tauri capabilities per window. The tray panel gets only the commands it uses. Names in a Windows notification are added as text nodes, and only four fixed words are accepted back from a click. No shell plugin. File access only through the system file picker, and the chosen inbox folder.
+- Tauri capabilities per window. The tray panel gets only the commands it uses. Names in a Windows notification are added as text nodes, and only four fixed words are accepted back from a click. No shell plugin. The webview opens a link only by the id of a find, core checks again that it is a plain https address. File access only through the system file picker, and the chosen inbox folder.
 - Every command validates its input in Rust. Every query uses parameters.
 - Android: `allowBackup=false`, no cleartext web traffic, no exported components except the launcher, only the permissions in use (network, camera at pairing, notifications).
 - Errors show a short sentence. Details go to a rotating local log, 5 files of 1 MB.

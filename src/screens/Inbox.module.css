@@ -113,5 +113,5 @@
 
 :global([data-phone]) .visit {
   min-height: 48px;
-  margin-left: 14px;
+  margin: -15px 0 -15px 14px;
 }

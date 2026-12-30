@@ -33,7 +33,7 @@ Store rules change. Before each step, open the official page and follow that if 
 ## Stage 2. Microsoft Store
 - Submit an MSIX package. The Store signs it for free. An EXE submission would need a paid certificate.
 - Tauri makes EXE and MSI, not MSIX, so package the built app as MSIX with Microsoft's own tools as a separate release job. Test it as its own product.
-- What differs inside MSIX: start with Windows must use the package's startup task and not the registry, some file paths are redirected, `strevo-mcp.exe` needs an app execution alias to be started by Claude Desktop. Put these behind one small platform module.
+- What differs inside MSIX: start with Windows must use the package's startup task and not the registry, some file paths are redirected, `strevo-mcp.exe` is a second program of the main package, so the installer carries it next to the app and closes it before an update. In the MSIX it needs an app execution alias to be started by Claude Desktop. Put these behind one small platform module.
 - Needs: developer account, reserved name, screenshots, age rating, privacy policy link.
 
 ## Stage 3. Google Play
