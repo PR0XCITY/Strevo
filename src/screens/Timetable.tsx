@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   runDayAs,
   toggleClass,
@@ -7,12 +7,16 @@ import {
   type MonthDay,
   type MonthView,
   type TaskView,
+  type View,
   type WeekDay,
   type Weekday,
 } from "../api";
-import { Chevron } from "../components/Chevron";
+import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
 import { ExamCard } from "../components/ExamCard";
+import { Head } from "../components/Head";
+import { IconButton } from "../components/IconButton";
+import { Plank } from "../components/Plank";
 import { useDesk } from "../desk";
 import styles from "./Timetable.module.css";
 
@@ -33,7 +37,7 @@ function ClassCard({ slot: c, date }: { slot: ClassSlot; date: string }) {
   return (
     <button
       className={`${styles.class} ${c.isOff ? styles.off : ""}`}
-      title={c.isOff ? "Put this class back" : "Cancel this class"}
+      title={`${c.course}. ${c.isOff ? "Put this class back" : "Cancel this class"}`}
       aria-pressed={!c.isOff}
       onClick={flip}
     >
@@ -44,15 +48,36 @@ function ClassCard({ slot: c, date }: { slot: ClassSlot; date: string }) {
   );
 }
 
-function DayColumn({ day: d }: { day: WeekDay }) {
-  const { act, show } = useDesk();
+function hasTags(d: WeekDay) {
+  return d.exam !== null || d.classes.length > 0;
+}
 
+function DayHead({ day: d }: { day: WeekDay }) {
+  const { show } = useDesk();
   function pick() {
     show(d.date);
   }
+  return (
+    <button
+      className={`${styles.head} ${d.isPicked ? styles.picked : ""}`}
+      aria-pressed={d.isPicked}
+      onClick={pick}
+    >
+      <b>{d.name}</b>
+      <span>{d.short}</span>
+    </button>
+  );
+}
 
-  function flip() {
-    void act(toggleHoliday(d.date));
+function renderHead(d: WeekDay) {
+  return <DayHead key={d.date} day={d} />;
+}
+
+function DayColumn({ day: d }: { day: WeekDay }) {
+  const { show } = useDesk();
+
+  function pick() {
+    show(d.date);
   }
 
   function renderClass(c: ClassSlot) {
@@ -60,40 +85,25 @@ function DayColumn({ day: d }: { day: WeekDay }) {
   }
 
   return (
-    <div className={styles.day}>
-      <button
-        className={`${styles.head} ${d.isPicked ? styles.picked : ""}`}
-        aria-pressed={d.isPicked}
-        onClick={pick}
-      >
-        <b>{d.name}</b>
-        {d.short}
-      </button>
-      {d.canClear && (
-        <button
-          className={`${styles.holiday} ${d.isOff ? styles.holidayOn : ""}`}
-          aria-label={`${d.name}, ${d.isOff ? "classes on" : "holiday"}`}
-          onClick={flip}
-        >
-          {d.isOff ? "Classes on" : "Holiday"}
-        </button>
-      )}
+    <div className={`${styles.day} ${d.isPicked ? styles.pickedDay : ""}`}>
       {d.exam && (
         <button
-          className={`${styles.exam} ${d.exam.hasPaper ? "" : styles.noPaper}`}
+          className={`${styles.class} ${d.exam.hasPaper ? styles.exam : styles.off}`}
+          title={d.exam.name}
           onClick={pick}
         >
-          <span>{d.exam.exam}</span>
-          <span className={styles.slot}>{d.exam.slot}</span>
+          <span>
+            {d.exam.exam}, slot {d.exam.slot}
+          </span>
           <b>{d.exam.hasPaper ? d.exam.name : "No paper"}</b>
         </button>
       )}
-      {d.canClear && !d.isOff && d.note && <div className={styles.note}>{d.note}</div>}
       {d.classes.map(renderClass)}
-      {!d.exam && !d.canClear && (
+      {hasTags(d) && d.canClear && d.note && <div className={styles.note}>{d.note}</div>}
+      {!hasTags(d) && (
         <button className={styles.none} onClick={pick}>
-          <b>{d.note}</b>
-          <span>Add classes</span>
+          <span>{d.note}</span>
+          <b>Add</b>
         </button>
       )}
     </div>
@@ -102,6 +112,20 @@ function DayColumn({ day: d }: { day: WeekDay }) {
 
 function renderDay(d: WeekDay) {
   return <DayColumn key={d.date} day={d} />;
+}
+
+function WeekShelf({ week }: { week: WeekDay[] }) {
+  function widthOf(d: WeekDay, i: number) {
+    return `minmax(0, ${i < 5 || hasTags(d) ? 115 : 66}fr)`;
+  }
+  const s = { "--days": week.map(widthOf).join(" ") } as CSSProperties;
+  return (
+    <div style={s}>
+      <div className={styles.week}>{week.map(renderHead)}</div>
+      <Plank />
+      <div className={styles.week}>{week.map(renderDay)}</div>
+    </div>
+  );
 }
 
 function MonthCell({ day: d }: { day: MonthDay }) {
@@ -152,9 +176,9 @@ function renderMonth(m: MonthView) {
 function renderTask(t: TaskView) {
   return (
     <div key={t.id} className={styles.task}>
-      <b>
+      <span title={t.name}>
         {t.name} {t.isNew && <i>New</i>}
-      </b>
+      </span>
       <span>{t.status}</span>
     </div>
   );
@@ -172,33 +196,47 @@ function DayPanel() {
     return RUNS[n] === d.runsAs;
   }
 
+  function flip() {
+    void act(toggleHoliday(d.date));
+  }
+
   return (
     <aside className={styles.aside}>
       <h2>{d.label}</h2>
-      <div className={styles.line}>
-        <span className={styles.free}>{d.free}</span>
-        <span className={styles.right}>{d.note}</span>
-      </div>
+      <div className={styles.free}>{d.free}</div>
+      {d.note && !d.exam && <div className={styles.right}>{d.note}</div>}
       {d.reminder && <div className={styles.right}>{d.reminder}</div>}
-      {d.exam ? (
-        <div className={styles.exams}>
+      <div className={styles.runs}>
+        {d.exam ? (
           <ExamCard />
-        </div>
-      ) : (
-        <div className={styles.runs}>
-          <p>This day runs as</p>
-          <ChipRow
-            label="This day runs as"
-            names={Object.keys(RUNS)}
-            picked={Object.keys(RUNS).filter(isRun)}
-            onPick={pickRun}
-          />
-        </div>
-      )}
-      {d.newLine && <div className={styles.new}>{d.newLine}</div>}
+        ) : (
+          <>
+            <p>This day runs as</p>
+            <ChipRow
+              label="This day runs as"
+              names={Object.keys(RUNS)}
+              picked={Object.keys(RUNS).filter(isRun)}
+              onPick={pickRun}
+            />
+          </>
+        )}
+      </div>
+      <h3>On the shelf that day</h3>
+      {d.newLine && <div className={styles.right}>{d.newLine}</div>}
       {d.tasks.map(renderTask)}
+      {!d.tasks.length && <div className={styles.quiet}>Nothing planned.</div>}
+      {d.canClear && (
+        <Button className={styles.holiday} onClick={flip}>
+          {d.isOff ? "Holiday. Put classes back" : "It's a holiday"}
+        </Button>
+      )}
     </aside>
   );
+}
+
+function describeMonths(v: View) {
+  const l = `${v.semester ? `${v.semester}. ` : ""}Papers glow, plain numbers are free days.`;
+  return v.labLabel ? `${l} Outlined: ${v.labLabel}.` : l;
 }
 
 export function Timetable() {
@@ -216,42 +254,28 @@ export function Timetable() {
 
   return (
     <>
-      <div className={styles.top}>
-        <h1>{isWeek ? view.weekTitle : "Your semester"}</h1>
+      <Head
+        title={isWeek ? view.weekTitle : "Your semester"}
+        line={
+          isWeek
+            ? "Click a class to cancel it. Clear a day and its time goes back on your shelf."
+            : describeMonths(view)
+        }
+      >
         {isWeek && (
           <>
-            <Chevron side="left" label="Previous week" onClick={goBack} />
-            <Chevron side="right" label="Next week" onClick={goOn} />
+            <IconButton icon="left" label="Previous week" onClick={goBack} />
+            <IconButton icon="right" label="Next week" onClick={goOn} />
           </>
         )}
-        <span className={styles.views}>
-          <ChipRow label="View" names={["Week", "Semester"]} picked={shown} onPick={setShown} />
-        </span>
-      </div>
+        <ChipRow label="View" names={["Week", "Semester"]} picked={shown} onPick={setShown} />
+      </Head>
+      {!isWeek && <Plank className={styles.top} />}
       <div className={styles.layout}>
         {isWeek ? (
-          <div className={styles.week}>{view.week.map(renderDay)}</div>
+          <WeekShelf week={view.week} />
         ) : (
-          <div>
-            <div className={styles.months}>{view.months.map(renderMonth)}</div>
-            <div className={styles.legend}>
-              <span>
-                <i className={styles.classes} />
-                Classes
-              </span>
-              <span>
-                <i className={styles.paper} />
-                Exam paper, with its slot
-              </span>
-              {view.labLabel && (
-                <span>
-                  <i className={styles.lab} />
-                  {view.labLabel}
-                </span>
-              )}
-              <span>Plain number means no classes</span>
-            </div>
-          </div>
+          <div className={styles.months}>{view.months.map(renderMonth)}</div>
         )}
         <DayPanel />
       </div>

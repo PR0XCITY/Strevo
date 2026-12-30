@@ -1,0 +1,26 @@
+.button {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-2);
+}
+
+.button:hover {
+  color: var(--text);
+}
+
+.button:focus-visible {
+  border-radius: 50%;
+}
+
+.tinted {
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.tinted:hover {
+  color: var(--accent-light);
+}

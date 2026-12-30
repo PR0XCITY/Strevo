@@ -1,29 +1,42 @@
 import { useState, type ChangeEvent, type SyntheticEvent } from "react";
 import { addIdea, dropIdea, type IdeaView } from "../api";
+import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
+import { Head } from "../components/Head";
+import { Rack, RackLabel, Stand } from "../components/Rack";
 import { useDesk } from "../desk";
+import { measureShelf, shapeAt, type ShapeName } from "../shapes";
 import styles from "./Parked.module.css";
 
-function IdeaRow({ idea: i }: { idea: IdeaView }) {
+const SCALE = 0.66;
+const ON_SHELF = 3;
+const SHAPES: ShapeName[] = ["small", "squat", "oval", "round", "tall", "rounded"];
+
+function IdeaBottle({ idea: i, shape }: { idea: IdeaView; shape: ShapeName }) {
   const { view, act } = useDesk();
   function drop() {
     void act(dropIdea(view.day.date, i.id));
   }
   return (
     <div className={styles.idea}>
-      <span>
-        <b>{i.name}</b>
-        <span>{i.detail}</span>
-      </span>
-      <Button aria-label={`Drop ${i.name}`} onClick={drop}>
+      <Stand>
+        <span className={styles.glass}>
+          <Bottle shape={shape} scale={SCALE} percent={0} />
+        </span>
+      </Stand>
+      <RackLabel>
+        <b title={i.name}>{i.name}</b>
+        <span className={styles.detail}>{i.detail}</span>
+      </RackLabel>
+      <Button kind="plain" className={styles.drop} aria-label={`Drop ${i.name}`} onClick={drop}>
         Drop it
       </Button>
     </div>
   );
 }
 
-function renderIdea(i: IdeaView) {
-  return <IdeaRow key={i.id} idea={i} />;
+function shapeFor(k: number) {
+  return shapeAt(SHAPES, k);
 }
 
 export function Parked() {
@@ -39,26 +52,39 @@ export function Parked() {
     if (draft.trim() && (await act(addIdea(view.day.date, draft)))) setDraft("");
   }
 
+  const shelves = [];
+  for (let k = 0; k < Math.max(1, view.ideas.length); k += ON_SHELF) {
+    const l = view.ideas.slice(k, k + ON_SHELF);
+    const shapes = l.map(function pick(_, i) {
+      return shapeFor(k + i);
+    });
+    shelves.push(
+      <Rack key={k} height={measureShelf(shapes, SCALE)} className={styles.shelf}>
+        {l.map(function render(i, n) {
+          return <IdeaBottle key={i.id} idea={i} shape={shapeFor(k + n)} />;
+        })}
+      </Rack>,
+    );
+  }
+
   return (
     <>
-      <div>
-        <h1>Good ideas, not now</h1>
-        <div className={styles.lead}>{view.ideasLine}</div>
-      </div>
-      <form className={styles.form} onSubmit={park}>
-        <input
-          aria-label="New idea"
-          placeholder="Got a new idea? Drop it here and go back to work"
-          maxLength={200}
-          value={draft}
-          onChange={type}
-        />
-        <Button kind="main" type="submit">
-          Park it
-        </Button>
-      </form>
-      <div className={styles.ideas}>{view.ideas.map(renderIdea)}</div>
-      {!view.ideas.length && <div className={styles.lead}>Nothing parked yet.</div>}
+      <Head title="Good ideas, not now" line={view.ideasLine}>
+        <form className={styles.form} onSubmit={park}>
+          <input
+            aria-label="New idea"
+            placeholder="A new idea? Cork it here"
+            maxLength={200}
+            value={draft}
+            onChange={type}
+          />
+          <Button kind="main" type="submit">
+            Park it
+          </Button>
+        </form>
+      </Head>
+      {shelves}
+      {!view.ideas.length && <p className={styles.empty}>Nothing parked yet.</p>}
     </>
   );
 }

@@ -16,7 +16,7 @@ import {
   type View,
 } from "./api";
 import { Button } from "./components/Button";
-import { Icon } from "./components/Icon";
+import { IconButton } from "./components/IconButton";
 import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
@@ -277,6 +277,11 @@ export function App() {
     setSheet("wishes");
   }
 
+  function addWish(t: BottleView["tier"]) {
+    setBottle(t);
+    setSheet("reward");
+  }
+
   function editTask(f: TaskForm, from: SheetName | null) {
     setForm(f);
     setFormFrom(from);
@@ -344,6 +349,7 @@ export function App() {
     focusOn,
     bottle,
     openWishes,
+    addWish,
     form,
     formFrom,
     editTask,
@@ -388,9 +394,7 @@ export function App() {
               {TABS.map(renderTab)}
             </nav>
             <span className={styles.date}>
-              <button className={styles.icon} aria-label="Previous day" title="Previous day" onClick={goBack}>
-                <Icon name="left" />
-              </button>
+              <IconButton icon="left" label="Previous day" onClick={goBack} />
               <button
                 className={styles.dateLabel}
                 onClick={goToday}
@@ -399,16 +403,10 @@ export function App() {
               >
                 {day.label}
               </button>
-              <button className={styles.icon} aria-label="Next day" title="Next day" onClick={goOn}>
-                <Icon name="right" />
-              </button>
+              <IconButton icon="right" label="Next day" onClick={goOn} />
             </span>
-            <button className={styles.add} aria-label="Add" title="Add" onClick={openAdd}>
-              <Icon name="add" />
-            </button>
-            <button className={styles.icon} aria-label="Settings" title="Settings" onClick={openSettings}>
-              <Icon name="settings" />
-            </button>
+            <IconButton icon="add" label="Add" isTinted onClick={openAdd} />
+            <IconButton icon="settings" label="Settings" onClick={openSettings} />
           </TitleBar>
           <main key={tab} className={styles.body} onScroll={watchScroll}>
             <div className={styles.column}>

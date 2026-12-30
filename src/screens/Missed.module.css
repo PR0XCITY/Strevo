@@ -1,57 +1,112 @@
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 50px;
+}
+
+.rows {
+  flex: 1;
+  min-width: 0;
+  max-width: 700px;
+}
+
 .row {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 15px 0;
-  border-top: 1px solid var(--line);
+}
+
+.row + .row {
+  margin-top: 11px;
+}
+
+.bottle {
+  width: calc(44px * var(--grow));
+  height: calc(51px * var(--grow));
+  flex: none;
+  display: grid;
+  place-items: center;
 }
 
 .text {
   flex: 1;
   min-width: 0;
-  margin-right: 8px;
+  margin-left: 6px;
 }
 
 .text b {
   display: block;
-  font-size: 17px;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .text span {
-  color: var(--text-list);
+  display: block;
+  color: var(--text-2);
+  font-size: 10.5px;
 }
 
 .empty {
-  padding: 15px 0;
-  border-top: 1px solid var(--line);
   color: var(--text-2);
+}
+
+.goals {
+  flex: none;
+  width: calc(270px * var(--grow));
+}
+
+.goals h2 {
+  margin-bottom: 6px;
 }
 
 .title {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 20px 0 14px;
+  margin-top: 26px;
 }
 
-.week {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 12px;
+.title button {
+  margin-right: -8px;
 }
 
 .day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(130px * var(--grow));
+  text-align: center;
+}
+
+.day:active:not(:disabled) {
+  transform: none;
 }
 
 .day b {
-  margin-top: 8px;
+  display: block;
+  font-size: 12.5px;
 }
 
-.day span {
+.day span span {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 10.5px;
+  white-space: pre;
+}
+
+.ahead b {
+  color: var(--text-2);
+}
+
+.day:hover b,
+.picked b {
+  color: var(--accent);
+}
+
+.streak {
+  margin-top: 24px;
+  color: var(--text-2);
+  font-size: 10.5px;
+  text-align: center;
 }

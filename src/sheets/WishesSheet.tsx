@@ -2,7 +2,6 @@ import { useState, type ChangeEvent, type SyntheticEvent } from "react";
 import {
   deleteWish,
   moveWish,
-  pickWish,
   saveWish,
   type BottleView,
   type EnjoyedView,
@@ -13,6 +12,7 @@ import { Button } from "../components/Button";
 import { Dots, Menu, type MenuItem, type MenuSpot } from "../components/Menu";
 import { Sheet } from "../components/Sheet";
 import { emptyWish, WishFields } from "../components/WishFields";
+import { WishPick } from "../components/WishPick";
 import { useDesk } from "../desk";
 import styles from "./sheets.module.css";
 import list from "./WishesSheet.module.css";
@@ -29,10 +29,6 @@ function WishRow({ wish: w, isFirst, isLast, onEdit }: RowProps) {
   const [spot, setSpot] = useState<MenuSpot | null>(null);
   const [isAsking, setAsking] = useState(false);
   const date = view.day.date;
-
-  function pick() {
-    void act(pickWish(date, w.id));
-  }
 
   function edit() {
     onEdit(w);
@@ -86,16 +82,7 @@ function WishRow({ wish: w, isFirst, isLast, onEdit }: RowProps) {
 
   return (
     <div className={list.row}>
-      <button type="button" className={list.pick} aria-pressed={w.picked !== null} onClick={pick}>
-        <span className={list.mark} aria-hidden="true" />
-        <span className={list.text}>
-          <b>{w.name}</b>
-          <span>
-            {w.detail}
-            {w.picked && <span className={list.picked}>{w.picked}</span>}
-          </span>
-        </span>
-      </button>
+      <WishPick wish={w} />
       {items.length > 0 && <Dots name={w.name} onOpen={setSpot} />}
       {spot && <Menu label={w.name} spot={spot} items={items} onClose={closeMenu} />}
     </div>

@@ -62,34 +62,6 @@
   color: var(--text);
 }
 
-.icon {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: var(--text-2);
-}
-
-.icon:hover {
-  color: var(--text);
-}
-
-.add {
-  width: 28px;
-  height: 28px;
-  margin-right: 4px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--tint);
-  color: var(--accent);
-}
-
-.add:hover {
-  color: var(--accent-light);
-}
-
 .body {
   flex: 1;
   min-height: 0;

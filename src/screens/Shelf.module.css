@@ -1,166 +1,130 @@
-.top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.lead {
-  margin-top: 4px;
-  color: var(--text-2);
-  font-size: 16px;
-}
-
-.places {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-}
-
-.shelf {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 40px;
-  align-items: end;
-  padding-top: 16px;
-}
-
 .item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
+  flex: 1 1 0;
   min-width: 0;
+  max-width: calc(300px * var(--grow));
+  text-align: center;
 }
 
 .bottle {
-  max-width: 100%;
-  margin-top: -10px;
-  padding: 10px 14px 2px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: 100%;
+  display: block;
 }
 
-.bottle:focus-visible {
-  border-radius: 20px;
-  outline-offset: 0;
+.bottle:active:not(:disabled) {
+  transform: none;
 }
 
-.bottle:hover b {
-  color: var(--accent-light);
+.bottle b {
+  display: block;
+  overflow: hidden;
+  font-size: 12.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.item .ask {
+.bottle:hover b,
+.bottle .ask,
+.full {
+  color: var(--accent);
+}
+
+.when {
+  display: block;
   color: var(--text-2);
-  font-weight: 500;
-  font-size: 18px;
-  line-height: 27.5px;
+  font-size: 10.5px;
 }
 
-.item b {
-  max-width: 100%;
-  margin-top: 16px;
-  font-size: 22px;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-
-.item span {
-  color: var(--text-2);
-}
-
-.item .fill {
-  height: 46px;
-  display: flex;
-  align-items: center;
-  margin-top: 14px;
-  padding: 0 24px;
-  border: 1px solid var(--line-strong);
-  border-radius: 23px;
-  font-weight: 600;
-}
-
-.item .full {
-  border-color: var(--tint);
-  color: var(--tint);
-  font-variant-numeric: tabular-nums;
-}
-
-.day {
-  --tint: var(--accent);
-  --solid: var(--accent-deep);
-}
-
-.week {
-  --tint: var(--mark);
-  --solid: var(--mark);
-}
-
-.month {
-  --tint: var(--text-2);
-  --solid: var(--text-2);
+.when.full {
+  color: var(--accent);
 }
 
 .open {
-  height: 46px;
-  margin-top: 14px;
-  padding: 0 24px;
-  border-radius: 23px;
-  background: var(--solid);
-  color: var(--on-accent);
-  font-weight: 700;
+  margin-top: 6px;
 }
 
-.open:hover {
-  background: color-mix(in srgb, var(--solid) 85%, white);
+.lists {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 40px;
+  margin-top: 30px;
+  padding: 0 35px;
+}
+
+.lists section {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(270px * var(--grow));
+}
+
+.lists h2 {
+  margin-bottom: 6px;
+  color: var(--text-2);
+  font-size: 10.5px;
+}
+
+.lists p {
+  color: var(--text-2);
+  font-size: 10.5px;
+}
+
+.links {
+  display: flex;
+  gap: 18px;
+}
+
+.links button {
+  height: 28px;
+  color: var(--accent);
+  font-size: 10.5px;
+}
+
+.links button:hover {
+  color: var(--accent-light);
 }
 
 .enjoy {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   align-items: center;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
+  gap: 6px;
+  margin-top: 26px;
+  padding: 0 35px;
 }
 
-.enjoy > b {
+.enjoy > span:first-child {
   margin-right: 8px;
+  color: var(--text-2);
+  font-size: 10.5px;
 }
 
 .liked {
-  height: 40px;
+  max-width: 260px;
+  height: 28px;
   display: flex;
   align-items: center;
-  padding-left: 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 20px;
+  padding-left: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--pill);
+  color: var(--text-list);
+  font-size: 10.5px;
 }
 
-.remove {
-  width: 36px;
-  height: 38px;
+.liked span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.liked button {
+  flex: none;
+  width: 28px;
+  height: 28px;
   display: grid;
   place-items: center;
   color: var(--text-3);
 }
 
-.remove:hover {
+.liked button:hover {
   color: var(--text);
-}
-
-.more {
-  height: 44px;
-  padding: 0 18px;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-@media (max-width: 1120px) {
-  .shelf {
-    gap: 20px;
-  }
 }

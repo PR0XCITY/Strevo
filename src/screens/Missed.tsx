@@ -2,9 +2,14 @@ import type { TaskView, WeekDay } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { GoalList } from "../components/GoalList";
+import { Head } from "../components/Head";
+import { Rack, RackLabel, Stand } from "../components/Rack";
 import { useDesk } from "../desk";
+import { measureShelf, pickShape } from "../shapes";
 import styles from "./Missed.module.css";
-import split from "./Split.module.css";
+
+const ROW_SCALE = 0.3;
+const WEEK_SCALE = 0.52;
 
 function isStillOpen(t: TaskView) {
   return t.value !== 1;
@@ -20,16 +25,24 @@ function MissedRow({ task: t }: { task: TaskView }) {
   }
   return (
     <div className={styles.row}>
+      <span className={styles.bottle}>
+        <Bottle shape={pickShape(t, view.plan)} scale={ROW_SCALE} percent={t.value * 100} />
+      </span>
       <span className={styles.text}>
-        <b>{t.name}</b>
+        <b title={t.name}>{t.name}</b>
         <span>{t.cost}</span>
       </span>
       {t.value === 0 && (
-        <Button disabled={!view.day.isOpen} onClick={pourHalf}>
-          Did half
+        <Button
+          kind="plain"
+          aria-label="Did half"
+          disabled={!view.day.isOpen}
+          onClick={pourHalf}
+        >
+          Half
         </Button>
       )}
-      <Button kind="soft" disabled={!view.day.isOpen} onClick={pourFull}>
+      <Button disabled={!view.day.isOpen} onClick={pourFull}>
         Did it
       </Button>
     </div>
@@ -41,21 +54,30 @@ function renderRow(t: TaskView) {
 }
 
 function DayBottle({ day: d }: { day: WeekDay }) {
-  const { show } = useDesk();
+  const { view, show } = useDesk();
+  const isAhead = d.date > view.today;
   function pick() {
     show(d.date);
   }
   return (
-    <button className={styles.day} aria-pressed={d.isPicked} onClick={pick}>
-      <Bottle
-        shape="rounded"
-        scale={0.52}
-        isLit={d.isPicked}
-        percent={d.percent}
-        label={d.short}
-      />
-      <b>{d.name}</b>
-      <span>{d.percent}%</span>
+    <button
+      className={`${styles.day} ${d.isPicked ? styles.picked : ""} ${isAhead ? styles.ahead : ""}`}
+      aria-pressed={d.isPicked}
+      onClick={pick}
+    >
+      <Stand isLit={d.isPicked}>
+        <Bottle
+          shape="rounded"
+          scale={WEEK_SCALE}
+          isLit={d.isPicked}
+          percent={d.percent}
+          label={d.short}
+        />
+      </Stand>
+      <RackLabel>
+        <b>{d.name}</b>
+        <span>{d.percent === 100 ? "Full" : isAhead ? " " : `${d.percent}%`}</span>
+      </RackLabel>
     </button>
   );
 }
@@ -73,40 +95,39 @@ export function Missed() {
     open("review");
   }
 
+  const title = d.date === view.today ? "Still empty today" : `Still empty on ${d.label}`;
   return (
-    <div className={split.split}>
-      <div>
-        <h1>{l.length ? `If ${d.weekday} ended now` : "Nothing missed"}</h1>
-        <p className={split.lead}>What's still open, and what leaving it does.</p>
-        {l.map(renderRow)}
-        {!l.length && <div className={styles.empty}>{view.plan.skipped.length ? "Nothing here is open." : "Everything here is poured."}</div>}
-        <div className={styles.title}>
-          <h2>This week</h2>
-          <Button onClick={lookBack}>
-            Look back
-          </Button>
+    <>
+      <Head
+        title={l.length ? title : "Nothing missed"}
+        line="Half of something beats none of it. Half the time you planned counts as half a pour."
+      />
+      <div className={styles.top}>
+        <div className={styles.rows}>
+          {l.map(renderRow)}
+          {!l.length && (
+            <div className={styles.empty}>
+              {view.plan.skipped.length ? "Nothing here is open." : "Everything here is poured."}
+            </div>
+          )}
         </div>
-        <div className={styles.week}>{view.week.map(renderDay)}</div>
-      </div>
-      <div className={split.side}>
-        <section className={split.box}>
-          <h2>Never miss twice</h2>
-          <div>
-            One dry day keeps your streak. Two in a row empties it and you start from zero.
-          </div>
-          {view.streakLine && <div className={split.muted}>{view.streakLine}</div>}
-        </section>
-        <section>
-          <h2>Can't do the full thing?</h2>
-          <div>
-            Half the time you planned counts as half a pour. It keeps the day from being dry.
-          </div>
-        </section>
-        <section>
+        <section className={styles.goals}>
           <h2>What this is all for</h2>
           <GoalList goals={view.goals} />
         </section>
       </div>
-    </div>
+      <div className={styles.title}>
+        <h2>This week</h2>
+        <Button kind="plain" onClick={lookBack}>
+          Look back
+        </Button>
+      </div>
+      <Rack height={measureShelf(["rounded"], WEEK_SCALE)} label="This week">
+        {view.week.map(renderDay)}
+      </Rack>
+      <p className={styles.streak}>
+        {view.streakLine} One dry day keeps your streak. Two in a row and it starts again from zero.
+      </p>
+    </>
   );
 }

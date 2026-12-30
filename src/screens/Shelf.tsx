@@ -1,46 +1,66 @@
-import { claimReward, setAtHome, setEnjoy, type BottleView } from "../api";
+import { claimReward, setAtHome, setEnjoy, type BottleView, type WishList, type WishView } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
 import { Countdown } from "../components/Countdown";
+import { Head } from "../components/Head";
+import { Icon } from "../components/Icon";
+import { Rack, RackLabel, Stand } from "../components/Rack";
+import { WishPick } from "../components/WishPick";
 import { hasNoWish, useDesk } from "../desk";
+import { measureShelf, REWARD_SHAPES } from "../shapes";
 import styles from "./Shelf.module.css";
 
-const SHAPES = {
-  day: { shape: "rounded", scale: 1.36 },
-  week: { shape: "round", scale: 1.42 },
-  month: { shape: "tall", scale: 1.2 },
-} as const;
+const SCALES = { day: 1.36, week: 1.42, month: 1.2 };
+const PLACES = ["At home", "Away"];
+const SHOWN = 4;
 
-const PLACES = ["Away from home", "At home"];
+function heightOf(b: BottleView) {
+  return measureShelf([REWARD_SHAPES[b.tier]], SCALES[b.tier], b.isOpen);
+}
 
 function Slot({ bottle: b }: { bottle: BottleView }) {
   const { view, act, openWishes } = useDesk();
   const isEmpty = hasNoWish(view.wishes, b.tier);
+  const canOpen = b.isFull && !b.isOpen && !isEmpty;
+
   function openList() {
     openWishes(b.tier);
   }
+
   function claim() {
     void act(claimReward(view.day.date, b.tier));
   }
+
   return (
-    <div className={`${styles.item} ${styles[b.tier]}`}>
-      <button className={styles.bottle} aria-label={`Wishes, ${b.name}`} title="See the list" onClick={openList}>
-        <Bottle
-          {...SHAPES[b.tier]}
-          percent={b.percent}
-          label={`${b.name}, ${b.percent}% full`}
-          isLifted={b.isOpen}
-        />
-        <b className={isEmpty && !b.isOpen ? styles.ask : ""}>{b.name}</b>
+    <div className={styles.item}>
+      <button
+        className={styles.bottle}
+        aria-label={`Wishes, ${b.name}`}
+        title="See the list"
+        onClick={openList}
+      >
+        <Stand isLit={canOpen || b.isOpen}>
+          <Bottle
+            shape={REWARD_SHAPES[b.tier]}
+            scale={SCALES[b.tier]}
+            percent={b.percent}
+            label={`${b.name}, ${b.percent}% full`}
+            isWaving
+            isLit={canOpen || b.isOpen}
+            isLifted={b.isOpen}
+          />
+        </Stand>
+        <RackLabel>
+          <b className={isEmpty && !b.isOpen ? styles.ask : ""}>{b.name}</b>
+        </RackLabel>
       </button>
-      <span>{b.when}</span>
-      {b.isFull && !b.isOpen && !isEmpty ? (
-        <button className={styles.open} onClick={claim}>
+      {canOpen ? (
+        <Button className={styles.open} onClick={claim}>
           Open it
-        </button>
+        </Button>
       ) : (
-        <span className={`${styles.fill} ${b.isOpen ? styles.full : ""}`}>
+        <span className={`${styles.when} ${b.isOpen ? styles.full : ""}`}>
           {b.ends ? <Countdown key={b.ends} ends={b.ends} /> : slotText(b)}
         </span>
       )}
@@ -49,11 +69,50 @@ function Slot({ bottle: b }: { bottle: BottleView }) {
 }
 
 function slotText(b: BottleView) {
-  return b.isOpen ? "Opened" : `${b.percent}% full`;
+  if (b.isOpen) return "Opened";
+  return b.tier === "day" ? `${b.percent}% full` : b.when;
 }
 
 function renderBottle(b: BottleView) {
   return <Slot key={b.tier} bottle={b} />;
+}
+
+function renderWish(w: WishView) {
+  return <WishPick key={w.id} wish={w} isShort />;
+}
+
+function Wishes({ list: l }: { list: WishList }) {
+  const { addWish, openWishes } = useDesk();
+
+  function add() {
+    addWish(l.tier);
+  }
+
+  function openList() {
+    openWishes(l.tier);
+  }
+
+  return (
+    <section>
+      <h2>{l.title}</h2>
+      {l.wishes.slice(0, SHOWN).map(renderWish)}
+      {l.lockNote && <p>{l.lockNote}</p>}
+      <div className={styles.links}>
+        <button aria-label={`Add a wish, ${l.title}`} onClick={add}>
+          Add a wish
+        </button>
+        {l.wishes.length > SHOWN && (
+          <button aria-label={`See all, ${l.title}`} onClick={openList}>
+            See all {l.wishes.length}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function renderList(l: WishList) {
+  return <Wishes key={l.tier} list={l} />;
 }
 
 function Liked({ name }: { name: string }) {
@@ -66,11 +125,9 @@ function Liked({ name }: { name: string }) {
   }
   return (
     <span className={styles.liked}>
-      {name}
-      <button className={styles.remove} aria-label={`Remove ${name}`} onClick={remove}>
-        <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-          <path d="M1 1 L9 9 M9 1 L1 9" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+      <span>{name}</span>
+      <button aria-label={`Remove ${name}`} title="Remove" onClick={remove}>
+        <Icon name="close" />
       </button>
     </span>
   );
@@ -84,11 +141,7 @@ export function Shelf() {
   const { view, act, open } = useDesk();
 
   function pickPlace(n: string) {
-    void act(setAtHome(view.day.date, n === PLACES[1]));
-  }
-
-  function openReward() {
-    open("reward");
+    void act(setAtHome(view.day.date, n === PLACES[0]));
   }
 
   function openAdd() {
@@ -97,32 +150,24 @@ export function Shelf() {
 
   return (
     <>
-      <div className={styles.top}>
-        <div>
-          <h1>Your shelf</h1>
-          <div className={styles.lead}>A bottle opens when it's full. Not before.</div>
-        </div>
-        <div className={styles.places}>
-          {view.hasPlaces && (
-            <ChipRow
-              label="Where you are"
-              names={PLACES}
-              picked={PLACES[view.atHome ? 1 : 0] ?? ""}
-              onPick={pickPlace}
-            />
-          )}
-          <Button onClick={openReward}>
-            + Add a wish
-          </Button>
-        </div>
-      </div>
-      <div className={styles.shelf}>{view.shelf.map(renderBottle)}</div>
+      <Head title="Your shelf" line="A bottle opens when it's full. Not before.">
+        {view.hasPlaces && (
+          <ChipRow
+            label="Where you are"
+            names={PLACES}
+            picked={PLACES[view.atHome ? 0 : 1] ?? ""}
+            onPick={pickPlace}
+          />
+        )}
+      </Head>
+      <Rack height={Math.max(...view.shelf.map(heightOf))} label="Rewards">
+        {view.shelf.map(renderBottle)}
+      </Rack>
+      <div className={styles.lists}>{view.wishes.map(renderList)}</div>
       <div className={styles.enjoy}>
-        <b>Things you enjoy</b>
+        <span>Things you enjoy</span>
         {view.enjoy.map(renderLiked)}
-        <button className={styles.more} onClick={openAdd}>
-          + Add another
-        </button>
+        <Button onClick={openAdd}>Add another</Button>
       </div>
     </>
   );

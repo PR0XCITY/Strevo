@@ -39,10 +39,16 @@ const SIZES: Record<string, number> = {
 };
 
 export function AddReward() {
-  return <AddSheet first="Reward" />;
+  const { bottle } = useDesk();
+  return <AddSheet first="Reward" tier={bottle} />;
 }
 
-export function AddSheet({ first = "Deadline" }: { first?: string }) {
+interface Props {
+  first?: string;
+  tier?: WishDraft["tier"];
+}
+
+export function AddSheet({ first = "Deadline", tier = "day" }: Props) {
   const { view, act, close } = useDesk();
   const [kind, setKind] = useState(first);
   const [name, setName] = useState("");
@@ -56,7 +62,7 @@ export function AddSheet({ first = "Deadline" }: { first?: string }) {
     due: form.due,
     minutes: 120,
   });
-  const [wish, setWish] = useState(emptyWish("day"));
+  const [wish, setWish] = useState(emptyWish(tier));
   const date = view.day.date;
 
   function changeWish(w: WishDraft) {

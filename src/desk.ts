@@ -21,6 +21,7 @@ export interface Desk {
   focusOn: (t: TaskView) => void;
   bottle: BottleView["tier"];
   openWishes: (t: BottleView["tier"]) => void;
+  addWish: (t: BottleView["tier"]) => void;
   form: TaskForm | null;
   formFrom: SheetName | null;
   editTask: (f: TaskForm, from: SheetName | null) => void;
