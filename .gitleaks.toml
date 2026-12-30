@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The id of the public updater key, part of every installed app"
+targetRules = ["generic-api-key"]
+regexes = ['''^6976AECAF8D91542$''']
