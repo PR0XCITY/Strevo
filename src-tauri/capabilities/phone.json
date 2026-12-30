@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "phone",
+  "description": "What only the phone needs",
+  "platforms": [
+    "android"
+  ],
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "allow-read-frame",
+    "allow-ask-network",
+    "allow-join-code",
+    "allow-sync-now",
+    "allow-set-address",
+    "allow-read-phone",
+    "allow-set-phone",
+    "allow-ask-notifications",
+    "allow-leave-app",
+    "core:app:allow-register-listener",
+    "core:app:allow-remove-listener"
+  ]
+}

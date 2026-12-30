@@ -1,4 +1,5 @@
 pub mod toast;
+pub mod vault;
 
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::ERROR_SUCCESS;

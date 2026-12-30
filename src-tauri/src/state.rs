@@ -141,6 +141,7 @@ pub fn data_folder(usual: PathBuf) -> PathBuf {
     }
 }
 
+#[cfg(desktop)]
 pub fn write_whole(p: &Path, s: &str) -> std::io::Result<()> {
     let n = p.with_extension("part");
     std::fs::write(&n, s)?;

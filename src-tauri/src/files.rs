@@ -1,14 +1,20 @@
-use crate::state::{today, write_whole, Desk, Problem, Reply, Staged};
+use crate::state::{today, Desk, Problem, Reply, Staged};
 use serde::Serialize;
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::fs::File;
+use std::io::Read;
+#[cfg(mobile)]
+use std::io::Write;
+use std::path::PathBuf;
 use std::sync::PoisonError;
 use strevo_core::full::FullView;
 use strevo_core::profile::{read_profile, Habit, Profile};
 use strevo_core::store::{list_backups, read_export, MAX_EXPORT_BYTES};
 use strevo_core::{Day, Weekday};
 use tauri::{AppHandle, State};
-use tauri_plugin_dialog::DialogExt;
+use tauri_plugin_dialog::{DialogExt, FilePath};
+#[cfg(mobile)]
+use tauri_plugin_fs::{FsExt, OpenOptions};
 
 #[derive(Serialize)]
 #[serde(
@@ -64,20 +70,54 @@ pub async fn pick_file(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<Preview
     let Some(f) = f else {
         return Ok(None);
     };
-    let Ok(p) = f.into_path() else {
-        return Err(Problem("That file could not be opened.".into()));
-    };
-    let (s, v) = read_picked(&k, &p)?;
+    let (s, v) = read_picked(&k, open_picked(&a, &k, f)?)?;
     *k.staged.lock().unwrap_or_else(PoisonError::into_inner) = Some(s);
     Ok(Some(v))
 }
 
-fn read_picked(k: &Desk, p: &Path) -> Reply<(Staged, Preview)> {
-    let m = k.check(std::fs::metadata(p).map_err(Into::into))?;
-    if m.len() > MAX_EXPORT_BYTES as u64 {
+#[cfg(desktop)]
+fn open_picked(_a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
+    let Ok(p) = f.into_path() else {
+        return Err(Problem("That file could not be opened.".into()));
+    };
+    k.check(File::open(p).map_err(Into::into))
+}
+
+#[cfg(mobile)]
+fn open_picked(a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
+    let mut o = OpenOptions::new();
+    o.read(true);
+    k.check(a.fs().open(f, o).map_err(Into::into))
+}
+
+#[cfg(desktop)]
+fn save_picked(_a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
+    let Ok(p) = f.into_path() else {
+        return Err(Problem("That place cannot be used.".into()));
+    };
+    k.check(crate::state::write_whole(&p, t).map_err(Into::into))?;
+    Ok(match p.file_name() {
+        Some(n) => n.to_string_lossy().into_owned(),
+        None => String::new(),
+    })
+}
+
+#[cfg(mobile)]
+fn save_picked(a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
+    let mut o = OpenOptions::new();
+    o.write(true).truncate(true).create(true);
+    let mut w = k.check(a.fs().open(f, o).map_err(Into::into))?;
+    k.check(w.write_all(t.as_bytes()).map_err(Into::into))?;
+    Ok(String::new())
+}
+
+fn read_picked(k: &Desk, f: File) -> Reply<(Staged, Preview)> {
+    let mut b = Vec::new();
+    let most = MAX_EXPORT_BYTES as u64 + 1;
+    k.check(f.take(most).read_to_end(&mut b).map_err(Into::into))?;
+    if b.len() > MAX_EXPORT_BYTES {
         return Err(Problem("The file is larger than 20 MB.".into()));
     }
-    let b = k.check(std::fs::read(p).map_err(Into::into))?;
     if let Ok(e) = read_export(&b) {
         let v = Preview::Export {
             made: e.made.label(),
@@ -183,20 +223,11 @@ pub async fn export_file(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<Strin
     let Some(f) = f else {
         return Ok(None);
     };
-    let Ok(p) = f.into_path() else {
-        return Err(Problem("That place cannot be used.".into()));
+    let t = {
+        let mut o = k.open()?;
+        k.check(o.store()?.export(today()))?
     };
-    let mut o = k.open()?;
-    let t = k.check(o.store()?.export(today()))?;
-    k.check(write_whole(&p, &t).map_err(Into::into))?;
-    Ok(Some(file_name(&p)))
-}
-
-fn file_name(p: &Path) -> String {
-    match p.file_name() {
-        Some(n) => n.to_string_lossy().into_owned(),
-        None => String::new(),
-    }
+    save_picked(&a, &k, f, &t).map(Some)
 }
 
 #[tauri::command]

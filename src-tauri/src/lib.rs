@@ -1,7 +1,10 @@
 mod commands;
 mod files;
 mod jobs;
+mod link;
 mod log;
+#[cfg(target_os = "android")]
+mod phone;
 #[cfg(windows)]
 mod popups;
 #[cfg(windows)]
@@ -11,9 +14,11 @@ mod state;
 mod system;
 #[cfg(windows)]
 mod tray;
+mod vault;
 #[cfg(windows)]
 mod worker;
 
+#[cfg(windows)]
 use jobs::Job;
 use state::Desk;
 use std::sync::mpsc::channel;
@@ -31,7 +36,13 @@ pub fn run() -> tauri::Result<()> {
             .manage(popups::Shell::default())
             .on_window_event(popups::watch_window);
     }
+    #[cfg(target_os = "android")]
+    {
+        b = b.plugin(phone::plugin());
+    }
     b.plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_fs::init())
+        .manage(link::Link::default())
         .setup(prepare)
         .invoke_handler(tauri::generate_handler![
             commands::load_view,
@@ -73,6 +84,32 @@ pub fn run() -> tauri::Result<()> {
             files::export_file,
             files::back_up_now,
             files::data_status,
+            link::read_link,
+            link::remove_device,
+            #[cfg(desktop)]
+            link::host::offer_pairing,
+            #[cfg(desktop)]
+            link::host::cancel_pairing,
+            #[cfg(desktop)]
+            link::host::answer_pairing,
+            #[cfg(target_os = "android")]
+            link::guest::read_frame,
+            #[cfg(target_os = "android")]
+            link::guest::ask_network,
+            #[cfg(target_os = "android")]
+            link::guest::join_code,
+            #[cfg(target_os = "android")]
+            link::guest::sync_now,
+            #[cfg(target_os = "android")]
+            link::guest::set_address,
+            #[cfg(target_os = "android")]
+            phone::read_phone,
+            #[cfg(target_os = "android")]
+            phone::set_phone,
+            #[cfg(target_os = "android")]
+            phone::ask_notifications,
+            #[cfg(target_os = "android")]
+            phone::leave_app,
             #[cfg(windows)]
             startup::take_ask,
             #[cfg(windows)]
@@ -111,7 +148,20 @@ fn prepare(a: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             a.state::<Desk>().tell(Job::Open(None));
         }
     }
-    #[cfg(not(windows))]
+    #[cfg(desktop)]
+    {
+        let h = a.handle().clone();
+        std::thread::spawn(move || link::host::refresh(&h));
+    }
+    #[cfg(target_os = "android")]
+    {
+        let h = a.handle().clone();
+        std::thread::spawn(move || link::guest::work(&h, &jobs));
+        if let Some(w) = a.config().app.windows.first().cloned() {
+            tauri::WebviewWindowBuilder::from_config(a, &w)?.build()?;
+        }
+    }
+    #[cfg(not(any(windows, target_os = "android")))]
     drop(jobs);
     Ok(())
 }
@@ -135,6 +185,7 @@ fn open_again(a: &AppHandle, args: Vec<String>, _cwd: String) {
 
 fn watch_exit(_a: &AppHandle, e: RunEvent) {
     match e {
+        #[cfg(desktop)]
         RunEvent::ExitRequested {
             code: None, api, ..
         } => api.prevent_exit(),

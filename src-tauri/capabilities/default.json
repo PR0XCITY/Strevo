@@ -44,6 +44,10 @@
     "allow-import-file",
     "allow-export-file",
     "allow-back-up-now",
-    "allow-data-status"
+    "allow-data-status",
+    "allow-read-link",
+    "allow-remove-device",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
   ]
 }

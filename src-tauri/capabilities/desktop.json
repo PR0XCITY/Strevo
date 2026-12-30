@@ -1,15 +1,24 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "desktop",
-  "description": "Window buttons and dragging in our own title bar",
-  "platforms": ["windows", "linux", "macOS"],
-  "windows": ["main"],
+  "description": "Our own title bar, and pairing a phone",
+  "platforms": [
+    "windows",
+    "linux",
+    "macOS"
+  ],
+  "windows": [
+    "main"
+  ],
   "permissions": [
     "core:window:allow-close",
     "core:window:allow-minimize",
     "core:window:allow-toggle-maximize",
     "core:window:allow-is-maximized",
     "core:window:allow-start-dragging",
-    "core:window:allow-request-user-attention"
+    "core:window:allow-request-user-attention",
+    "allow-offer-pairing",
+    "allow-cancel-pairing",
+    "allow-answer-pairing"
   ]
 }

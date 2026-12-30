@@ -13,8 +13,6 @@
     "allow-read-startup",
     "allow-set-startup",
     "allow-set-nudge-minutes",
-    "allow-open-notification-settings",
-    "core:event:allow-listen",
-    "core:event:allow-unlisten"
+    "allow-open-notification-settings"
   ]
 }
