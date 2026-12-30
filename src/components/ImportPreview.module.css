@@ -20,12 +20,12 @@
 .day .free {
   flex: none;
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   white-space: nowrap;
 }
 
 .series {
-  min-height: 48px;
+  min-height: 58px;
 }
 
 .series > span:first-child {
@@ -36,7 +36,7 @@
 .series small {
   display: block;
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .step {

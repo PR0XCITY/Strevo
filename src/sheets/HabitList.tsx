@@ -2,11 +2,17 @@ import { useState } from "react";
 import { setTaskState, type HabitView, type PlanView, type TaskState } from "../api";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
-import { useDesk } from "../desk";
+import { useDesk, type SheetName } from "../desk";
 import styles from "./HabitList.module.css";
 import sheets from "./sheets.module.css";
 
-function HabitRow({ habit: h, isRemoved }: { habit: HabitView; isRemoved: boolean }) {
+interface RowProps {
+  habit: HabitView;
+  isRemoved: boolean;
+  from: SheetName;
+}
+
+function HabitRow({ habit: h, isRemoved, from }: RowProps) {
   const { view, act, editTask } = useDesk();
 
   function change(s: TaskState) {
@@ -22,7 +28,7 @@ function HabitRow({ habit: h, isRemoved }: { habit: HabitView; isRemoved: boolea
   }
 
   function edit() {
-    editTask(h.form, "settings");
+    editTask(h.form, from);
   }
 
   return (
@@ -49,15 +55,28 @@ function HabitRow({ habit: h, isRemoved }: { habit: HabitView; isRemoved: boolea
   );
 }
 
-function renderHabit(h: HabitView) {
-  return <HabitRow key={h.form.key} habit={h} isRemoved={false} />;
+export function HabitRows({ from }: { from: SheetName }) {
+  const { view } = useDesk();
+  const p = view.plan;
+
+  function renderHabit(h: HabitView) {
+    return <HabitRow key={h.form.key} habit={h} isRemoved={false} from={from} />;
+  }
+
+  function renderRemoved(h: HabitView) {
+    return <HabitRow key={h.form.key} habit={h} isRemoved from={from} />;
+  }
+
+  return (
+    <div className={styles.list}>
+      {p.habits.map(renderHabit)}
+      {p.removed.length > 0 && <span className={styles.removed}>Removed from your plan</span>}
+      {p.removed.map(renderRemoved)}
+    </div>
+  );
 }
 
-function renderRemoved(h: HabitView) {
-  return <HabitRow key={h.form.key} habit={h} isRemoved />;
-}
-
-function countHabits(p: PlanView) {
+export function countHabits(p: PlanView) {
   let n = 0;
   for (const h of p.habits) if (h.isOn) n += 1;
   return `${n} on, ${p.removed.length || "none"} removed.`;
@@ -89,13 +108,7 @@ export function HabitList() {
           {isOpen ? "Close" : "Open"}
         </Button>
       </div>
-      {isOpen && (
-        <div className={styles.list}>
-          {p.habits.map(renderHabit)}
-          {p.removed.length > 0 && <span className={styles.removed}>Removed from your plan</span>}
-          {p.removed.map(renderRemoved)}
-        </div>
-      )}
+      {isOpen && <HabitRows from="settings" />}
     </section>
   );
 }

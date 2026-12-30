@@ -4,7 +4,7 @@
   padding: 0 14px;
   border-radius: var(--pill);
   font-weight: 600;
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   white-space: nowrap;
 }
 
@@ -16,7 +16,7 @@
   text-overflow: ellipsis;
   background: var(--accent);
   color: var(--on-accent);
-  font-size: 11px;
+  font-size: var(--size-small);
 }
 
 .main:hover:not(:disabled) {
@@ -50,4 +50,14 @@
 
 .button:disabled {
   opacity: 0.45;
+}
+
+:global([data-phone]) .button {
+  font-size: var(--size-body);
+}
+
+:global([data-phone]) .main {
+  height: 44px;
+  overflow: clip;
+  overflow-clip-margin: 4px;
 }

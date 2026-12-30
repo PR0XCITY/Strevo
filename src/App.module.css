@@ -18,7 +18,7 @@
 
 .brand {
   margin-right: 15px;
-  font-size: 14px;
+  font-size: var(--size-section);
   line-height: var(--bar);
 }
 
@@ -31,7 +31,7 @@
   padding: 0 11px;
   border-radius: var(--pill);
   color: var(--text-2);
-  font-size: 11px;
+  font-size: var(--size-small);
 }
 
 .tab:hover {
@@ -55,7 +55,7 @@
   height: 28px;
   padding: 0 3px;
   color: var(--text-2);
-  font-size: 11px;
+  font-size: var(--size-small);
 }
 
 .dateLabel:hover {
@@ -135,4 +135,10 @@
     width: calc(100% + 112px);
     margin: -4px -112px 6px -11px;
   }
+}
+
+:global([data-phone]) .toast {
+  bottom: calc(var(--foot) + 70px);
+  width: max-content;
+  max-width: calc(100vw - 2 * var(--side));
 }

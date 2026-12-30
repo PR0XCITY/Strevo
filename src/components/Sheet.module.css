@@ -45,7 +45,7 @@
 
 .top h2 {
   min-width: 0;
-  font-size: 17px;
+  font-size: var(--size-sheet);
   line-height: 1.2;
 }
 
@@ -61,4 +61,32 @@
 
 .body > * {
   flex: none;
+}
+
+:global([data-phone]) .layer {
+  padding: 0;
+}
+
+:global([data-phone]) .layer[open] {
+  align-items: end;
+}
+
+:global([data-phone]) .sheet {
+  width: 100%;
+  max-height: calc(100vh - var(--safe-top) - 12px);
+  border-width: 1px 0 0;
+  border-radius: 22px 22px 0 0;
+}
+
+:global([data-phone]) .tall {
+  height: calc(100vh - var(--safe-top) - 12px);
+}
+
+:global([data-phone]) .top {
+  padding: 18px 14px 8px var(--side);
+}
+
+:global([data-phone]) .body {
+  padding: 4px var(--side) 24px;
+  scrollbar-gutter: auto;
 }

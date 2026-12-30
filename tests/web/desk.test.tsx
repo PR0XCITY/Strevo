@@ -33,9 +33,9 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan, wishes, hasPlaces: true }) as View;
+  view = structuredClone({ ...sample, plan, wishes, ahead: null, hasPlaces: true }) as View;
   calls = [];
-  replies = { take_ask: nothing, read_startup: startup, set_startup: startup };
+  replies = { take_ask: nothing, read_link: alone, read_startup: startup, set_startup: startup };
   mockWindows("main");
   mockIPC(answer, { shouldMockEvents: true });
   HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
@@ -56,6 +56,10 @@ afterEach(async function stop() {
 
 function startup() {
   return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15], name: "Sam", colour: "amber" };
+}
+
+function alone() {
+  return { line: "Only on this computer", devices: [], problem: null, offer: null, guest: null, code: null };
 }
 
 function nothing() {

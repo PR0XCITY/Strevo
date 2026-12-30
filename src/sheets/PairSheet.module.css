@@ -1,0 +1,42 @@
+.text {
+  color: var(--text-list);
+}
+
+.quiet {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.error {
+  color: var(--mark);
+}
+
+.code {
+  width: 230px;
+  align-self: center;
+  border-radius: 14px;
+  background: var(--text);
+  fill: var(--bg);
+}
+
+.digits {
+  align-self: center;
+  color: var(--accent);
+  font-size: 37px;
+  letter-spacing: 0.14em;
+  line-height: 1.6;
+}
+
+.camera {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 22px;
+  background: var(--bg);
+  object-fit: cover;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}

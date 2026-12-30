@@ -24,3 +24,22 @@
   align-items: center;
   gap: 9px;
 }
+
+:global([data-phone]) .head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+:global([data-phone]) .line {
+  margin-top: 3px;
+}
+
+:global([data-phone]) .action:empty {
+  display: none;
+}
+
+:global([data-phone]) .action:has(form) {
+  width: 100%;
+}

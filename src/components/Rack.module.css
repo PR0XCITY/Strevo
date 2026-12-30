@@ -58,3 +58,7 @@
 .glass {
   position: relative;
 }
+
+:global([data-phone]) .rack {
+  padding: 0;
+}

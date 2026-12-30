@@ -1,0 +1,70 @@
+.row {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.day {
+  width: 30px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.today {
+  color: var(--accent);
+}
+
+.bottle {
+  width: 32px;
+  display: grid;
+  place-items: center;
+}
+
+.rest .bottle {
+  opacity: 0.35;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text b,
+.text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text span,
+.part span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.row button:last-child {
+  font-size: var(--size-detail);
+}
+
+.plank {
+  margin: 12px 0 20px;
+}
+
+.part {
+  margin-bottom: 22px;
+}
+
+.part span {
+  display: block;
+  margin-top: 2px;
+}
+
+.part .mark {
+  color: var(--mark);
+}
+
+.part button {
+  margin-top: 12px;
+}

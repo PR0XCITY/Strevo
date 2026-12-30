@@ -118,7 +118,7 @@ function RewardBottle({ bottle: b, scale }: { bottle: BottleView; scale: number 
   );
 }
 
-function NextButton() {
+export function NextButton() {
   const { view, act, pour, focusOn } = useDesk();
   const d = view.day;
   const b = view.shelf[0];

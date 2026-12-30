@@ -1,0 +1,27 @@
+.row {
+  width: 100%;
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+
+.row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.row b,
+.row span span {
+  display: block;
+}
+
+.row span span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.row svg {
+  color: var(--text-3);
+}

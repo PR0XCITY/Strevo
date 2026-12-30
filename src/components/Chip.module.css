@@ -4,7 +4,7 @@
   border: 1px solid var(--line);
   border-radius: var(--pill);
   color: var(--text-list);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   white-space: nowrap;
 }
 
@@ -25,4 +25,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+:global([data-phone]) .row {
+  gap: 20px 8px;
 }

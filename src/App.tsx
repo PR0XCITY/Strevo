@@ -3,6 +3,7 @@ import styles from "./App.module.css";
 import {
   endFocus,
   loadView,
+  readPhone,
   readStartup,
   pourTask,
   startFocus,
@@ -30,6 +31,8 @@ import { Today } from "./screens/Today";
 import { Workout } from "./screens/Workout";
 import { Sheets } from "./sheets/Sheets";
 import { TimeUpSheet } from "./sheets/TimeUpSheet";
+import { useSync } from "./link";
+import { PhoneFrame } from "./phone/PhoneFrame";
 import { followAsks, isDesktop } from "./window";
 
 const TABS = [
@@ -63,6 +66,7 @@ export function App() {
   const [bottle, setBottle] = useState<BottleView["tier"]>("day");
   const [form, setForm] = useState<TaskForm | null>(null);
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
+  const [held, setHeld] = useState<TaskView | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [motion, setMotion] = useState({ drops: 0, parties: 0, dropTask: "" });
@@ -133,7 +137,8 @@ export function App() {
   useEffect(
     function readDevice() {
       async function read() {
-        const s = await readStartup();
+        const s = await (isDesktop ? readStartup() : readPhone());
+        if ("top" in s) document.documentElement.style.setProperty("--safe-top", `${s.top}px`);
         setName(s.name);
         showColour(s.colour);
       }
@@ -141,6 +146,8 @@ export function App() {
     },
     [isReady],
   );
+
+  useSync(refresh);
 
   useEffect(
     function followTray() {
@@ -290,6 +297,11 @@ export function App() {
     setSheet("task");
   }
 
+  function hold(t: TaskView) {
+    setHeld(t);
+    setSheet("actions");
+  }
+
   function removeTask(f: TaskForm) {
     setForm(f);
     setSheet("remove");
@@ -352,6 +364,8 @@ export function App() {
     bottle,
     openWishes,
     addWish,
+    held,
+    hold,
     form,
     formFrom,
     editTask,
@@ -388,7 +402,9 @@ export function App() {
 
   return (
     <DeskContext value={desk}>
-      {view.isReady ? (
+      {!view.isReady ? (
+        <Setup />
+      ) : isDesktop ? (
         <div className={styles.app}>
           <TitleBar className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
             <span className={styles.brand}>Strevo</span>
@@ -417,7 +433,7 @@ export function App() {
           </main>
         </div>
       ) : (
-        <Setup />
+        <PhoneFrame tab={tab} goTo={goTo} />
       )}
       {sheet && <Sheets name={sheet} />}
       {(view.focus || picked?.focus) && (

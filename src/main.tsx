@@ -3,7 +3,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./tokens.css";
 import "./base.css";
-import { readWindowLabel } from "./window";
+import { isDesktop, readWindowLabel } from "./window";
 
 function markHidden() {
   document.documentElement.toggleAttribute("data-hidden", document.hidden);
@@ -23,6 +23,7 @@ async function pickScreen() {
 const r = document.getElementById("root");
 if (r) {
   document.documentElement.toggleAttribute("data-popup", readWindowLabel() === "panel");
+  document.documentElement.toggleAttribute("data-phone", !isDesktop);
   const Screen = await pickScreen();
   createRoot(r).render(
     <StrictMode>

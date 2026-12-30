@@ -43,7 +43,7 @@
 
 .text span {
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .text .picked {
@@ -67,4 +67,8 @@
   flex: 0 1 auto;
   text-align: right;
   text-transform: lowercase;
+}
+
+:global([data-phone]) .pick {
+  min-height: 48px;
 }

@@ -12,7 +12,7 @@
 
 .line span {
   width: 130px;
-  font-size: 12.5px;
+  font-size: var(--size-name);
 }
 
 .line .home {
@@ -31,9 +31,27 @@
   height: 28px;
   padding: 0 8px;
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .ask:hover {
   color: var(--accent-light);
+}
+
+:global([data-phone]) .line {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+:global([data-phone]) .line span {
+  width: auto;
+}
+
+:global([data-phone]) .line input {
+  flex: none;
+}
+
+:global([data-phone]) .chips {
+  padding: 4px 0;
 }

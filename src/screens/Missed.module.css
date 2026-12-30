@@ -38,7 +38,7 @@
 .text b {
   display: block;
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: var(--size-name);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -46,7 +46,7 @@
 .text span {
   display: block;
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .empty {
@@ -86,12 +86,12 @@
 
 .day b {
   display: block;
-  font-size: 12.5px;
+  font-size: var(--size-name);
 }
 
 .day span span {
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   white-space: pre;
 }
 
@@ -107,6 +107,20 @@
 .streak {
   margin-top: 24px;
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   text-align: center;
+}
+
+:global([data-phone]) .top {
+  flex-direction: column;
+  gap: 26px;
+}
+
+:global([data-phone]) .rows,
+:global([data-phone]) .goals {
+  width: 100%;
+}
+
+:global([data-phone]) .row {
+  min-height: 52px;
 }

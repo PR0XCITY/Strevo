@@ -187,7 +187,7 @@ export function WishesSheet({ tier }: { tier: BottleView["tier"] }) {
     );
   }
   return (
-    <Sheet key="list" title={l.title} onClose={close}>
+    <Sheet key="list" title={l.title} isTall onClose={close}>
       {l.lockNote && <p className={list.note}>{l.lockNote}</p>}
       {count > 0 ? (
         <div>{l.wishes.map(renderWish)}</div>

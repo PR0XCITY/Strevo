@@ -2,10 +2,14 @@ import { useDesk, type SheetName } from "../desk";
 import { AddReward, AddSheet } from "./AddSheet";
 import { DeadlineSheet } from "./DeadlineSheet";
 import { EnjoySheet } from "./EnjoySheet";
+import { HabitsSheet } from "./HabitsSheet";
 import { ImportSheet } from "./ImportSheet";
+import { PairSheet } from "./PairSheet";
 import { RemoveSheet } from "./RemoveSheet";
 import { ReviewSheet } from "./ReviewSheet";
+import { RunsSheet } from "./RunsSheet";
 import { SettingsSheet } from "./SettingsSheet";
+import { TaskActions } from "./TaskActions";
 import { TaskSheet } from "./TaskSheet";
 import { UnlockSheet } from "./UnlockSheet";
 import { WishesSheet } from "./WishesSheet";
@@ -20,6 +24,10 @@ const SHEETS = {
   workout: WorkoutSheet,
   unlock: UnlockSheet,
   import: ImportSheet,
+  habits: HabitsSheet,
+  pair: PairSheet,
+  actions: TaskActions,
+  runs: RunsSheet,
 };
 
 export function Sheets({ name }: { name: SheetName }) {

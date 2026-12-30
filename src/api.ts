@@ -346,6 +346,7 @@ export interface View {
   ideasLine: string;
   added: AddedItem[];
   plan: PlanView;
+  ahead: string | null;
   hasPlaces: boolean;
   wishes: WishList[];
 }
@@ -387,6 +388,24 @@ export interface Startup {
   choices: number[];
   name: string;
   colour: Colour;
+}
+
+export interface Phone {
+  name: string;
+  colour: Colour;
+  reminder: string;
+  choices: string[];
+  isMuted: boolean;
+  top: number;
+}
+
+export interface LinkView {
+  line: string;
+  devices: { device: string; name: string; line: string }[];
+  problem: string | null;
+  offer: { size: number; cells: boolean[]; seconds: number } | null;
+  guest: { name: string; code: string } | null;
+  code: string | null;
 }
 
 export type Colour = "amber" | "sage" | "blue" | "rose";
@@ -599,4 +618,60 @@ export function popupReady(height: number) {
 
 export function openMain() {
   return invoke<null>("open_main");
+}
+
+export function readLink() {
+  return invoke<LinkView>("read_link");
+}
+
+export function removeDevice(device: string) {
+  return invoke<LinkView>("remove_device", { device });
+}
+
+export function offerPairing() {
+  return invoke<LinkView>("offer_pairing");
+}
+
+export function cancelPairing() {
+  return invoke<LinkView>("cancel_pairing");
+}
+
+export function answerPairing(yes: boolean) {
+  return invoke<LinkView>("answer_pairing", { yes });
+}
+
+export function askNetwork() {
+  return invoke<boolean>("ask_network");
+}
+
+export function readFrame(width: number, height: number, grey: string) {
+  return invoke<string | null>("read_frame", { width, height, grey });
+}
+
+export function joinCode(code: string) {
+  return invoke<LinkView>("join_code", { code });
+}
+
+export function syncNow() {
+  return invoke<null>("sync_now");
+}
+
+export function setAddress(address: string) {
+  return invoke<LinkView>("set_address", { address });
+}
+
+export function readPhone() {
+  return invoke<Phone>("read_phone");
+}
+
+export function setPhone(change: { colour?: Colour; reminder?: string }) {
+  return invoke<Phone>("set_phone", change);
+}
+
+export function askNotifications() {
+  return invoke<Phone>("ask_notifications");
+}
+
+export function leaveApp() {
+  return invoke<null>("leave_app");
 }

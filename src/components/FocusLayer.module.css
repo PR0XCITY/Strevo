@@ -18,7 +18,7 @@
 }
 
 .brand {
-  font-size: 14px;
+  font-size: var(--size-section);
   line-height: var(--bar);
 }
 
@@ -76,7 +76,7 @@
 }
 
 .option span {
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .option[aria-pressed='true'] {
@@ -104,4 +104,21 @@
 .main {
   height: 38px;
   padding: 0 26px;
+}
+
+:global([data-phone]) .brand {
+  display: none;
+}
+
+:global([data-phone]) .body {
+  padding: calc(var(--safe-top) + 24px) var(--side) 24px;
+}
+
+:global([data-phone]) .options {
+  gap: 10px;
+}
+
+:global([data-phone]) .buttons {
+  flex-direction: column;
+  gap: 22px;
 }

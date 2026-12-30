@@ -9,7 +9,7 @@
 
 .day span {
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .lines {
@@ -19,7 +19,7 @@
 
 .lines b {
   color: var(--text);
-  font-size: 12.5px;
+  font-size: var(--size-name);
 }
 
 .fix {
@@ -33,5 +33,5 @@
 .fix b {
   display: block;
   color: var(--accent);
-  font-size: 12.5px;
+  font-size: var(--size-name);
 }

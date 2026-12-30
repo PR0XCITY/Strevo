@@ -29,7 +29,7 @@
 
 .line {
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   text-align: center;
 }
 

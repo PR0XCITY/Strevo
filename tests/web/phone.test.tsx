@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+import { clearMocks, mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { View } from "../../src/api";
+import plan from "../fixtures/plan-menu.json";
+import sample from "../fixtures/view.json";
+import wishes from "../fixtures/wishes.json";
+
+vi.mock("../../src/window", async function phoneWindow(load) {
+  return { ...(await load<object>()), isDesktop: false, thisDevice: "this phone" };
+});
+
+const { App } = await import("../../src/App");
+
+type Args = Record<string, unknown>;
+
+let view: View;
+let calls: [string, Args][];
+let replies: Record<string, unknown>;
+
+function link(change: object) {
+  return { line: "Only on this phone", devices: [], problem: null, offer: null, guest: null, code: null, ...change };
+}
+
+function phone(change: object) {
+  return {
+    name: "Sam",
+    colour: "amber",
+    reminder: "Evening",
+    choices: ["Off", "Morning", "Afternoon", "Evening"],
+    isMuted: false,
+    top: 24,
+    ...change,
+  };
+}
+
+function answer(c: string, a: unknown) {
+  calls.push([c, (a ?? {}) as Args]);
+  return c in replies ? replies[c] : view;
+}
+
+function sent(c: string) {
+  function isSame(x: [string, Args]) {
+    return x[0] === c;
+  }
+  return calls.filter(isSame).map(function args(x) {
+    return x[1];
+  });
+}
+
+beforeEach(function start() {
+  view = structuredClone({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true }) as View;
+  calls = [];
+  replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null };
+  mockWindows("main");
+  mockIPC(answer, { shouldMockEvents: true });
+  HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
+    this.removeAttribute("popover");
+  };
+  HTMLDialogElement.prototype.showModal = function open(this: HTMLDialogElement) {
+    this.open = true;
+  };
+});
+
+afterEach(async function stop() {
+  cleanup();
+  await new Promise(function settle(done) {
+    setTimeout(done, 0);
+  });
+  clearMocks();
+});
+
+test("the phone opens on Today with the status line and asks for a sync", async function run() {
+  replies.read_link = link({ line: "2 logs waiting for your PC" });
+  render(<App />);
+  expect(await screen.findByText("2 logs waiting for your PC")).toBeTruthy();
+  expect(screen.getByText("Midterm in 9 days")).toBeTruthy();
+  await waitFor(function asked() {
+    expect(sent("sync_now").length).toBeGreaterThan(0);
+  });
+  await waitFor(function inset() {
+    expect(document.documentElement.style.getPropertyValue("--safe-top")).toBe("24px");
+  });
+});
+
+test("a tap pours and a long press opens the sheet with Half", async function run() {
+  render(<App />);
+  const b = await screen.findByRole("button", { name: /^One coding problem/ });
+  await userEvent.click(b);
+  expect(sent("pour_task")).toEqual([{ date: "2030-09-03", task: "code", value: 1 }]);
+  fireEvent.contextMenu(b);
+  await userEvent.click(await screen.findByRole("button", { name: "Half" }));
+  expect(sent("pour_task").at(-1)).toEqual({ date: "2030-09-03", task: "code", value: 0.5 });
+});
+
+test("the bottom bar reaches every screen", async function run() {
+  render(<App />);
+  const names = { Week: "On the shelf that day", Workout: "Your own week", Shelf: "Your shelf", More: "Settings" };
+  for (const [n, text] of Object.entries(names)) {
+    await userEvent.click(await screen.findByRole("button", { name: n }));
+    expect(await screen.findByText(text)).toBeTruthy();
+  }
+});
+
+test("choosing a reminder asks for notifications only when they are off", async function run() {
+  replies.read_phone = phone({ isMuted: true, reminder: "Off" });
+  replies.ask_notifications = phone({});
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "More" }));
+  await userEvent.click(await screen.findByRole("button", { name: /^Settings/ }));
+  await userEvent.click(await screen.findByRole("button", { name: "Morning" }));
+  expect(sent("set_phone")).toEqual([{ reminder: "Morning" }]);
+  await waitFor(function asked() {
+    expect(sent("ask_notifications")).toHaveLength(1);
+  });
+});
+
+test("connecting stops with a sentence when the network is refused", async function run() {
+  replies.ask_network = false;
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "More" }));
+  await userEvent.click(await screen.findByRole("button", { name: /^Settings/ }));
+  await userEvent.click(await screen.findByRole("button", { name: "Connect" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Scan the code" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/network permission/);
+});

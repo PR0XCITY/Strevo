@@ -31,6 +31,13 @@
   --due-cap-end: #54251c;
   --close: #c42b1c;
 
+  --size-detail: 10.5px;
+  --size-small: 11px;
+  --size-body: 11.5px;
+  --size-name: 12.5px;
+  --size-section: 14px;
+  --size-sheet: 17px;
+  --size-title: 20px;
   --font: 'Quicksand Variable', sans-serif;
   --bar: 44px;
   --column: 1000px;
@@ -79,4 +86,20 @@
     --column: 1180px;
     --grow: 1.15;
   }
+}
+
+[data-phone] {
+  --size-detail: 11.5px;
+  --size-small: 13px;
+  --size-body: 13px;
+  --size-name: 13px;
+  --size-title: 18px;
+  --bar: 0px;
+  --side: 22px;
+  --reach: 48px;
+  --foot: 65px;
+  --safe-top: 0px;
+  --gap-title: 20px;
+  --gap-label: 8px;
+  --gap-shelf: 24px;
 }

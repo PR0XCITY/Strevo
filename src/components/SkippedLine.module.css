@@ -6,7 +6,7 @@
   gap: 0 14px;
   padding: 0 40px;
   color: var(--text-2);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .item {
@@ -32,4 +32,8 @@
 
 .back:hover {
   color: var(--accent-light);
+}
+
+:global([data-phone]) .line {
+  padding: 0;
 }

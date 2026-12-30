@@ -20,7 +20,7 @@ import { Plank } from "../components/Plank";
 import { useDesk } from "../desk";
 import styles from "./Timetable.module.css";
 
-const RUNS: Record<string, Weekday | null> = {
+export const RUNS: Record<string, Weekday | null> = {
   Mon: "mon",
   Tue: "tue",
   Wed: "wed",
@@ -161,7 +161,7 @@ function renderPad(_: unknown, i: number) {
   return <span key={`pad-${i}`} />;
 }
 
-function renderMonth(m: MonthView) {
+export function renderMonth(m: MonthView) {
   return (
     <section key={m.name}>
       <h2>{m.name}</h2>
@@ -234,7 +234,7 @@ function DayPanel() {
   );
 }
 
-function describeMonths(v: View) {
+export function describeMonths(v: View) {
   const l = `${v.semester ? `${v.semester}. ` : ""}Papers glow, plain numbers are free days.`;
   return v.labLabel ? `${l} Outlined: ${v.labLabel}.` : l;
 }

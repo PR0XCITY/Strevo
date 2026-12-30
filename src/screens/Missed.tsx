@@ -6,10 +6,11 @@ import { Head } from "../components/Head";
 import { Rack, RackLabel, Stand } from "../components/Rack";
 import { useDesk } from "../desk";
 import { measureShelf, pickShape } from "../shapes";
+import { isDesktop } from "../window";
 import styles from "./Missed.module.css";
 
 const ROW_SCALE = 0.3;
-const WEEK_SCALE = 0.52;
+const WEEK_SCALE = isDesktop ? 0.52 : 0.42;
 
 function isStillOpen(t: TaskView) {
   return t.value !== 1;

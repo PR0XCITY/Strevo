@@ -18,11 +18,12 @@ interface Props {
   title: string;
   closeLabel?: string;
   width?: number;
+  isTall?: boolean;
   onClose: () => void;
   children: ReactNode;
 }
 
-export function Sheet({ title, closeLabel = "Close", width = 460, onClose, children }: Props) {
+export function Sheet({ title, closeLabel = "Close", width = 460, isTall = false, onClose, children }: Props) {
   const r = useRef<HTMLDialogElement>(null);
 
   const [opener] = useState(readFocus);
@@ -55,7 +56,7 @@ export function Sheet({ title, closeLabel = "Close", width = 460, onClose, child
       onClose={onClose}
       onMouseDown={closeOutside}
     >
-      <div className={styles.sheet}>
+      <div className={`${styles.sheet} ${isTall ? styles.tall : ""}`}>
         <div className={styles.top}>
           <h2>{title}</h2>
           <Button kind="plain" onClick={onClose}>

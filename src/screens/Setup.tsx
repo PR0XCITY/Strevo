@@ -17,6 +17,7 @@ import { RewardForm } from "../components/RewardForm";
 import { TitleBar } from "../components/TitleBar";
 import { errorText, useDesk } from "../desk";
 import { measureShelf } from "../shapes";
+import { isDesktop, thisDevice } from "../window";
 import styles from "./Setup.module.css";
 
 const STEPS = 3;
@@ -24,7 +25,7 @@ const SCALE = 1.5;
 const HEADS = ["What do you actually enjoy?", "What do you get for it?", "Your classes come first"];
 
 export function Setup() {
-  const { view, act } = useDesk();
+  const { view, act, open } = useDesk();
   const [step, setStep] = useState(0);
   const [enjoy, setLiked] = useState(view.enjoy);
   const [rewards, setNames] = useState<RewardNames>({
@@ -77,6 +78,10 @@ export function Setup() {
     setBusy(false);
   }
 
+  function connect() {
+    open("pair");
+  }
+
   function goBack() {
     setStep(step - 1);
   }
@@ -111,6 +116,11 @@ export function Setup() {
                 <p className={styles.lead}>
                   Pick anything you look forward to after a long day. Your rewards come from here.
                 </p>
+                {!isDesktop && (
+                  <button className={styles.link} onClick={connect}>
+                    Strevo is on my PC already. Connect it
+                  </button>
+                )}
                 <EnjoyPicker picked={enjoy} onChange={setLiked} />
                 <button className={styles.link} disabled={isBusy} onClick={choose}>
                   {hasFile ? "Your file is ready. Choose another" : "I have a Strevo file"}
@@ -130,7 +140,7 @@ export function Setup() {
                 <p className={styles.lead}>
                   {hasFile || view.hasProfile
                     ? "Your calendar is in too, so holidays, exams and lab exams already change the plan."
-                    : "Choose your Strevo file. It holds your timetable, holidays, exams and habits, and it stays on this computer."}
+                    : `Choose your Strevo file. It holds your timetable, holidays, exams and habits, and it stays on ${thisDevice}.`}
                 </p>
                 {file && <ImportPreview preview={file} parts={parts} onParts={setParts} />}
                 {hasFile ? (

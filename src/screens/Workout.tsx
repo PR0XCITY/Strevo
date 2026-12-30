@@ -9,7 +9,7 @@ import styles from "./Workout.module.css";
 
 const SCALE = 0.72;
 
-function useLog() {
+export function useLog() {
   const { view, act, show } = useDesk();
   return async function log(s: SessionView) {
     const back = view.day.date;

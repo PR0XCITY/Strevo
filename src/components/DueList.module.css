@@ -24,7 +24,7 @@
 
 .when {
   color: var(--text);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .near,
@@ -35,18 +35,22 @@
 
 .short {
   width: 100%;
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .note {
   margin-bottom: 8px;
   color: var(--text-3);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .more {
   height: 28px;
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
   font-weight: 600;
+}
+
+:global([data-phone]) .row {
+  min-height: 48px;
 }

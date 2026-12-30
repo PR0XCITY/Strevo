@@ -8,7 +8,7 @@
 }
 
 .box h1 {
-  font-size: 14px;
+  font-size: var(--size-section);
   line-height: 1.3;
 }
 
@@ -26,7 +26,7 @@
 
 .head span {
   color: var(--accent);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .panel ul {
@@ -53,7 +53,7 @@
 
 .panel li b {
   color: var(--mark);
-  font-size: 10.5px;
+  font-size: var(--size-detail);
 }
 
 .panel p {

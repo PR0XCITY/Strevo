@@ -1,5 +1,6 @@
 import type { Preview, ProfilePreview, SeriesLine } from "../api";
 import { Icon } from "./Icon";
+import { thisDevice } from "../window";
 import styles from "./ImportPreview.module.css";
 
 type Parts = Record<string, number>;
@@ -70,7 +71,7 @@ export function ImportPreview({ preview, parts, onParts }: Props) {
     return (
       <p>
         This is your own data, saved on {preview.made}, with {preview.logs} logs. Anything newer on
-        this computer stays.
+        {thisDevice} stays.
       </p>
     );
   }

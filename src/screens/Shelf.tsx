@@ -12,7 +12,7 @@ import { measureShelf, REWARD_SHAPES } from "../shapes";
 import styles from "./Shelf.module.css";
 
 const SCALES = { day: 1.36, week: 1.42, month: 1.2 };
-const PLACES = ["At home", "Away"];
+export const PLACES = ["At home", "Away"];
 const SHOWN = 4;
 
 function heightOf(b: BottleView) {
@@ -137,15 +137,25 @@ function renderLiked(n: string) {
   return <Liked key={n} name={n} />;
 }
 
+export function Enjoyed() {
+  const { view, open } = useDesk();
+  function openAdd() {
+    open("enjoy");
+  }
+  return (
+    <div className={styles.enjoy}>
+      <span>Things you enjoy</span>
+      {view.enjoy.map(renderLiked)}
+      <Button onClick={openAdd}>Add another</Button>
+    </div>
+  );
+}
+
 export function Shelf() {
-  const { view, act, open } = useDesk();
+  const { view, act } = useDesk();
 
   function pickPlace(n: string) {
     void act(setAtHome(view.day.date, n === PLACES[0]));
-  }
-
-  function openAdd() {
-    open("enjoy");
   }
 
   return (
@@ -164,11 +174,7 @@ export function Shelf() {
         {view.shelf.map(renderBottle)}
       </Rack>
       <div className={styles.lists}>{view.wishes.map(renderList)}</div>
-      <div className={styles.enjoy}>
-        <span>Things you enjoy</span>
-        {view.enjoy.map(renderLiked)}
-        <Button onClick={openAdd}>Add another</Button>
-      </div>
+      <Enjoyed />
     </>
   );
 }

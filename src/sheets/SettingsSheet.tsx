@@ -17,10 +17,12 @@ import {
 import { Button } from "../components/Button";
 import { Chip, ChipRow } from "../components/Chip";
 import { Sheet } from "../components/Sheet";
-import { COLOURS, showColour } from "../colour";
 import { errorText, useDesk } from "../desk";
-import { isDesktop } from "../window";
+import { isDesktop, thisDevice } from "../window";
+import { ColourRow } from "./ColourRow";
 import { HabitList } from "./HabitList";
+import { LinkSection } from "./LinkSection";
+import { PhoneSection } from "./PhoneSection";
 import styles from "./sheets.module.css";
 
 function AddedRow({ item: i }: { item: AddedItem }) {
@@ -93,27 +95,8 @@ function StartupSection() {
     }
   }
 
-  async function paint(c: Colour) {
-    await change(setColour(c));
-    showColour(c);
-  }
-
-  function renderSwatch(c: (typeof COLOURS)[number]) {
-    function pickColour() {
-      void paint(c.id);
-    }
-    return (
-      <button
-        key={c.id}
-        type="button"
-        className={styles.swatch}
-        data-colour={c.id}
-        aria-label={c.name}
-        aria-pressed={startup?.colour === c.id}
-        title={c.name}
-        onClick={pickColour}
-      />
-    );
+  function paint(c: Colour) {
+    return change(setColour(c));
   }
 
   return (
@@ -151,15 +134,7 @@ function StartupSection() {
           <Button onClick={openWindows}>Open Windows settings</Button>
         </div>
       )}
-      <div className={styles.section}>
-        <span>
-          <b>Colour</b>
-          <span>Changes the liquid and the buttons.</span>
-        </span>
-        <div className={styles.swatches} role="group" aria-label="Colour">
-          {COLOURS.map(renderSwatch)}
-        </div>
-      </div>
+      <ColourRow picked={startup.colour} onPick={paint} />
     </>
   );
 }
@@ -183,7 +158,7 @@ export function SettingsSheet() {
   async function save() {
     try {
       const n = await exportFile();
-      if (n) say(`Saved as ${n}`);
+      if (n !== null) say(n ? `Saved as ${n}` : "Saved.");
     } catch (e) {
       say(errorText(e));
     }
@@ -199,10 +174,12 @@ export function SettingsSheet() {
   }
 
   return (
-    <Sheet title="Settings" width={500} onClose={close}>
+    <Sheet title="Settings" width={500} isTall onClose={close}>
       <div>
-        {isDesktop && <StartupSection />}
-        <HabitList />
+        {!isDesktop && <LinkSection />}
+        {isDesktop ? <StartupSection /> : <PhoneSection />}
+        {isDesktop && <LinkSection />}
+        {isDesktop && <HabitList />}
         <div className={styles.section}>
           <span>
             <b>Timetable</b>
@@ -233,7 +210,7 @@ export function SettingsSheet() {
               Every day by itself, the last 7 are kept.
               {status?.lastBackup && ` Last one ${status.lastBackup}.`}
             </span>
-            {status && <span className={styles.path}>{status.folder}</span>}
+            {status && isDesktop && <span className={styles.path}>{status.folder}</span>}
           </span>
           <Button kind="plain" onClick={backUp}>
             Back up now
@@ -242,7 +219,7 @@ export function SettingsSheet() {
         {view.added.map(renderAdded)}
       </div>
       <span className={styles.muted}>
-        Strevo {status?.version}. Everything stays on this computer.
+        Strevo {status?.version}. Everything stays on {thisDevice}.
       </span>
     </Sheet>
   );

@@ -1,0 +1,120 @@
+.arrows {
+  display: flex;
+  gap: 20px;
+  margin-right: -7px;
+}
+
+.week {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 -4px 6px;
+}
+
+.day {
+  width: 44px;
+  padding: 4px 0;
+  border-radius: 11px;
+  text-align: center;
+}
+
+.day b,
+.day span {
+  display: block;
+}
+
+.day span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.day[aria-pressed='true'] {
+  background: var(--tint);
+}
+
+.day[aria-pressed='true'] b {
+  color: var(--accent);
+}
+
+.class {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+}
+
+.class b {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.time,
+.room {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.time {
+  width: 38px;
+  color: var(--accent);
+}
+
+.off b {
+  text-decoration: line-through;
+}
+
+.off b,
+.off .time,
+.off .room {
+  color: var(--text-3);
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 24px;
+}
+
+.runs {
+  height: 28px;
+  margin-left: auto;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.title {
+  margin-bottom: 4px;
+}
+
+.task {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 4px 0;
+  color: var(--text-list);
+}
+
+.task span:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.task span:last-child {
+  flex: none;
+  color: var(--text);
+}
+
+.task i,
+.mark {
+  color: var(--mark);
+  font-size: var(--size-detail);
+  font-style: normal;
+}
+
+.none {
+  padding: 14px 0;
+  color: var(--text-2);
+}

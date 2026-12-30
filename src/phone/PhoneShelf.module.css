@@ -1,0 +1,48 @@
+.row {
+  min-height: 130px;
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+  padding-top: 20px;
+}
+
+.bottle {
+  flex: none;
+  width: 118px;
+  display: flex;
+  justify-content: center;
+}
+
+.bottle:active:not(:disabled) {
+  transform: none;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  min-height: 88px;
+}
+
+.text b {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text span {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.link {
+  height: 28px;
+  margin-top: 4px;
+  color: var(--accent);
+  font-size: var(--size-detail);
+}
+
+.text button {
+  margin-top: 6px;
+}
