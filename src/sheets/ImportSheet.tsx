@@ -33,7 +33,7 @@ export function ImportSheet() {
   }
 
   return (
-    <Sheet title="Import a file" closeLabel="Cancel" width={640} onClose={close}>
+    <Sheet title="Import a file" closeLabel="Cancel" width={500} onClose={close}>
       <p className={styles.muted}>
         A profile replaces your timetable, exams and habits. An export brings back your own data.
         Your logs are never removed.

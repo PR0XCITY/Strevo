@@ -6,15 +6,18 @@ import {
   readDataStatus,
   readStartup,
   removeAdded,
+  setColour,
   setNudgeMinutes,
   setStartup,
   type AddedItem,
+  type Colour,
   type DataStatus,
   type Startup,
 } from "../api";
 import { Button } from "../components/Button";
 import { Chip, ChipRow } from "../components/Chip";
 import { Sheet } from "../components/Sheet";
+import { COLOURS, showColour } from "../colour";
 import { errorText, useDesk } from "../desk";
 import { isDesktop } from "../window";
 import { HabitList } from "./HabitList";
@@ -31,7 +34,7 @@ function AddedRow({ item: i }: { item: AddedItem }) {
         <b>{i.name}</b>
         <span>{i.detail}</span>
       </span>
-      <Button aria-label={`Remove ${i.name}`} onClick={remove}>
+      <Button kind="plain" aria-label={`Remove ${i.name}`} onClick={remove}>
         Remove
       </Button>
     </div>
@@ -90,35 +93,74 @@ function StartupSection() {
     }
   }
 
-  return (
-    <div className={`${styles.section} ${styles.startup}`}>
-      <span id="startup">
-        <b>Start with Windows</b>
-        <span>Sits in the tray. No window pops up.</span>
-      </span>
-      <div role="group" aria-labelledby="startup">
-        <Chip name={startup.isOn ? "On" : "Off"} isOn={startup.isOn} onPick={toggle} />
-      </div>
-      <span>
-        <span>First nudge, after you log in</span>
-      </span>
-      <ChipRow
-        label="First nudge, after you log in"
-        names={startup.choices.map(minuteName)}
-        picked={minuteName(startup.minutes)}
-        onPick={pick}
+  async function paint(c: Colour) {
+    await change(setColour(c));
+    showColour(c);
+  }
+
+  function renderSwatch(c: (typeof COLOURS)[number]) {
+    function pickColour() {
+      void paint(c.id);
+    }
+    return (
+      <button
+        key={c.id}
+        type="button"
+        className={styles.swatch}
+        data-colour={c.id}
+        aria-label={c.name}
+        aria-pressed={startup?.colour === c.id}
+        title={c.name}
+        onClick={pickColour}
       />
+    );
+  }
+
+  return (
+    <>
+      <div className={styles.section}>
+        <span id="startup">
+          <b>Start with Windows</b>
+          <span>Sits in the tray. No window opens.</span>
+        </span>
+        <div role="group" aria-labelledby="startup">
+          <Chip
+            name={startup.isOn ? "On" : "Off"}
+            isOn={startup.isOn}
+            onPick={toggle}
+          />
+        </div>
+      </div>
+      <div className={styles.section}>
+        <span>
+          <b>First nudge</b>
+          <span>After you log in.</span>
+        </span>
+        <ChipRow
+          label="First nudge, after you log in"
+          names={startup.choices.map(minuteName)}
+          picked={minuteName(startup.minutes)}
+          onPick={pick}
+        />
+      </div>
       {startup.isMuted && (
-        <>
+        <div className={styles.muffled}>
           <span role="status">
-            <span>Notifications for Strevo are off in Windows, so no nudge can show.</span>
+            Notifications for Strevo are off in Windows, so no nudge can show.
           </span>
-          <Button onClick={openWindows}>
-            Open Windows settings
-          </Button>
-        </>
+          <Button onClick={openWindows}>Open Windows settings</Button>
+        </div>
       )}
-    </div>
+      <div className={styles.section}>
+        <span>
+          <b>Colour</b>
+          <span>Changes the liquid and the buttons.</span>
+        </span>
+        <div className={styles.swatches} role="group" aria-label="Colour">
+          {COLOURS.map(renderSwatch)}
+        </div>
+      </div>
+    </>
   );
 }
 
@@ -157,42 +199,48 @@ export function SettingsSheet() {
   }
 
   return (
-    <Sheet title="Settings" width={600} onClose={close}>
-      <div className={styles.section}>
-        <span>
-          <b>Timetable and habits</b>
-          <span>{view.semester ? `${view.semester} is loaded.` : "Nothing is loaded."}</span>
-        </span>
-        <Button onClick={openImport}>
-          Import a file
-        </Button>
-      </div>
-      <div className={styles.section}>
-        <span>
-          <b>Your data</b>
-          <span>Save everything to one file you keep.</span>
-        </span>
-        <Button onClick={save}>
-          Export
-        </Button>
-      </div>
-      <div className={styles.section}>
-        <span>
-          <b>Backup</b>
+    <Sheet title="Settings" width={500} onClose={close}>
+      <div>
+        {isDesktop && <StartupSection />}
+        <HabitList />
+        <div className={styles.section}>
           <span>
-            {error && `${error} `}
-            Every day by itself, the last 7 are kept.
-            {status?.lastBackup && ` Last one ${status.lastBackup}.`}
+            <b>Timetable</b>
+            <span>
+              {view.semester
+                ? `${view.semester} is loaded.`
+                : "Nothing is loaded."}
+            </span>
           </span>
-          {status && <span className={styles.path}>{status.folder}</span>}
-        </span>
-        <Button onClick={backUp}>
-          Back up now
-        </Button>
+          <Button kind="plain" onClick={openImport}>
+            Import a file
+          </Button>
+        </div>
+        <div className={styles.section}>
+          <span>
+            <b>Your data</b>
+            <span>Save everything to one file you keep.</span>
+          </span>
+          <Button kind="plain" onClick={save}>
+            Export
+          </Button>
+        </div>
+        <div className={styles.section}>
+          <span>
+            <b>Backup</b>
+            <span>
+              {error && `${error} `}
+              Every day by itself, the last 7 are kept.
+              {status?.lastBackup && ` Last one ${status.lastBackup}.`}
+            </span>
+            {status && <span className={styles.path}>{status.folder}</span>}
+          </span>
+          <Button kind="plain" onClick={backUp}>
+            Back up now
+          </Button>
+        </div>
+        {view.added.map(renderAdded)}
       </div>
-      {isDesktop && <StartupSection />}
-      <HabitList />
-      {view.added.map(renderAdded)}
       <span className={styles.muted}>
         Strevo {status?.version}. Everything stays on this computer.
       </span>

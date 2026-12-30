@@ -19,6 +19,7 @@ import { Button } from "./components/Button";
 import { IconButton } from "./components/IconButton";
 import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
+import { showColour } from "./colour";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
 import { Missed } from "./screens/Missed";
 import { Parked } from "./screens/Parked";
@@ -130,10 +131,11 @@ export function App() {
   const isReady = view?.isReady ?? false;
 
   useEffect(
-    function readName() {
-      if (!isReady) return;
+    function readDevice() {
       async function read() {
-        setName((await readStartup()).name);
+        const s = await readStartup();
+        setName(s.name);
+        showColour(s.colour);
       }
       read().catch(ignore);
     },

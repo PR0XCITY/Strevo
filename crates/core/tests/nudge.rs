@@ -226,6 +226,18 @@ fn a_running_focus_is_an_alarm_until_it_ends() {
 }
 
 #[test]
+fn the_colour_stays_on_this_computer() {
+    let mut s = sample_store();
+    assert_eq!(s.colour().unwrap(), "amber");
+    s.set_colour("rose").unwrap();
+    assert_eq!(s.colour().unwrap(), "rose");
+    assert!(s.set_colour("purple").is_err());
+    assert_eq!(s.colour().unwrap(), "rose");
+    let x = s.export(day(TODAY)).unwrap();
+    assert!(!serde_json::to_string(&x).unwrap().contains("colour"));
+}
+
+#[test]
 fn nudge_settings_stay_on_this_computer() {
     let mut s = sample_store();
     assert_eq!(s.nudge_minutes().unwrap(), 10);

@@ -5,8 +5,10 @@ use crate::{Day, Error, Result};
 
 pub const STARTUP: &str = "startup";
 pub const NUDGE_CHOICES: [u32; 3] = [5, 10, 15];
+pub const COLOURS: [&str; 4] = ["amber", "sage", "blue", "rose"];
 const USUAL_MINUTES: u32 = 10;
 const MINUTES: &str = "nudge_minutes";
+const COLOUR: &str = "colour";
 const STATE: &str = "nudge_state";
 
 impl Store {
@@ -22,6 +24,22 @@ impl Store {
             return Err(Error::Invalid("Pick 5, 10 or 15 minutes.".into()));
         }
         self.save_local(MINUTES, m.to_string())
+    }
+
+    pub fn colour(&self) -> Result<String> {
+        if let Some(s) = self.find::<Setting>(&[COLOUR])? {
+            if COLOURS.contains(&s.value.as_str()) {
+                return Ok(s.value);
+            }
+        }
+        Ok(COLOURS[0].into())
+    }
+
+    pub fn set_colour(&mut self, c: &str) -> Result<()> {
+        if !COLOURS.contains(&c) {
+            return Err(Error::Invalid("Pick one of the four colours.".into()));
+        }
+        self.save_local(COLOUR, c.into())
     }
 
     pub fn nudge_state(&self, today: Day) -> Result<NudgeState> {

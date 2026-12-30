@@ -2,15 +2,28 @@ import { saveReview, type WeekDay } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { ChipRow } from "../components/Chip";
+import { Rack, RackLabel, Stand } from "../components/Rack";
 import { Sheet } from "../components/Sheet";
 import { useDesk } from "../desk";
+import { measureShelf } from "../shapes";
 import styles from "./ReviewSheet.module.css";
+
+const SCALE = 0.4;
 
 function renderDay(d: WeekDay) {
   return (
     <div key={d.date} className={styles.day}>
-      <Bottle shape="rounded" scale={0.4} percent={d.percent} label={`${d.short}, ${d.percent}% full`} />
-      <span>{d.name}</span>
+      <Stand>
+        <Bottle
+          shape="rounded"
+          scale={SCALE}
+          percent={d.percent}
+          label={`${d.short}, ${d.percent}% full`}
+        />
+      </Stand>
+      <RackLabel>
+        <span>{d.name}</span>
+      </RackLabel>
     </div>
   );
 }
@@ -34,7 +47,9 @@ export function ReviewSheet() {
   const fix = r.whys.find(isPicked)?.fix;
   return (
     <Sheet title="Your week" width={500} onClose={close}>
-      <div className={styles.week}>{view.week.map(renderDay)}</div>
+      <Rack height={measureShelf(["rounded"], SCALE)} className={styles.week}>
+        {view.week.map(renderDay)}
+      </Rack>
       <div className={styles.lines}>
         <b>{r.line}</b>
         <br />

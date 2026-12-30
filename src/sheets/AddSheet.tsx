@@ -88,12 +88,11 @@ export function AddSheet({ first = "Deadline", tier = "day" }: Props) {
   }
 
   return (
-    <Sheet title="Add something" closeLabel="Cancel" onClose={close}>
+    <Sheet title="Put something on the shelf" closeLabel="Cancel" onClose={close}>
       <form className={styles.form} onSubmit={save}>
         <ChipRow label="Kind" names={Object.keys(KINDS)} picked={kind} onPick={setKind} />
         <input
           data-first
-          className={styles.name}
           aria-label="Name"
           placeholder={kind === "Deadline" ? form.hint : KINDS[kind]?.hint}
           maxLength={200}

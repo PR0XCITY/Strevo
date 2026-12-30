@@ -120,7 +120,6 @@ function WishForm({ first, onDone }: FormProps) {
     <form className={styles.form} onSubmit={save}>
       <input
         data-first
-        className={styles.name}
         aria-label="Name"
         placeholder="What is it?"
         maxLength={200}

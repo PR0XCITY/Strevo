@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { loadPanel, openMain, type Glance } from "../api";
 import { Button } from "../components/Button";
+import { showColour } from "../colour";
 import { errorText } from "../desk";
 import { closeWindow } from "../window";
 import styles from "./popups.module.css";
@@ -28,7 +29,11 @@ export function Panel() {
     function fail(e: unknown) {
       setError(errorText(e));
     }
-    loadPanel().then(setGlance, fail);
+    function show(g: Glance) {
+      showColour(g.colour);
+      setGlance(g);
+    }
+    loadPanel().then(show, fail);
   }, []);
 
   useEffect(function closeOnEscape() {
@@ -59,7 +64,7 @@ export function Panel() {
       </div>
       {note ? <p>{note}</p> : <ul>{g?.lines.map(renderLine)}</ul>}
       {!note && g !== null && g.more > 0 && <p>and {g.more} more</p>}
-      <Button onClick={open}>Open Strevo</Button>
+      <Button kind="main" isWide onClick={open}>Open Strevo</Button>
     </main>
   );
 }

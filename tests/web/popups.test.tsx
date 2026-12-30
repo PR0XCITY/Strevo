@@ -27,6 +27,7 @@ beforeEach(function start() {
       { name: "Easy run", due: null },
     ],
     more: 2,
+    colour: "rose",
   };
   mockWindows("panel");
   mockIPC(answer);
@@ -46,6 +47,7 @@ test("the panel lists today", async function run() {
   expect(await screen.findByText("20 of 130 ml")).toBeTruthy();
   expect(screen.getByText("Due Thu 5 Sep")).toBeTruthy();
   expect(screen.getByText("and 2 more")).toBeTruthy();
+  expect(document.documentElement.dataset.colour).toBe("rose");
   await waitFor(function sized() {
     expect(calls).toContainEqual(["popup_ready", { height: 0 }]);
   });

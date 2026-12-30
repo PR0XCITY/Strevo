@@ -25,6 +25,14 @@ pub struct Startup {
     minutes: u32,
     choices: [u32; 3],
     name: String,
+    colour: String,
+}
+
+#[derive(Serialize)]
+pub struct PanelView {
+    #[serde(flatten)]
+    glance: Glance,
+    colour: String,
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
@@ -71,6 +79,7 @@ fn describe(a: &AppHandle, k: &Desk) -> Reply<Startup> {
             Some(p) => p.name.trim().into(),
             None => String::new(),
         },
+        colour: k.check(s.colour())?,
     })
 }
 
@@ -80,15 +89,29 @@ pub fn read_startup(a: AppHandle, k: State<Desk>) -> Reply<Startup> {
 }
 
 #[tauri::command]
-pub fn set_startup(a: AppHandle, k: State<Desk>, on: bool) -> Reply<Startup> {
+pub fn set_startup(
+    a: AppHandle,
+    k: State<Desk>,
+    on: Option<bool>,
+    colour: Option<String>,
+) -> Reply<Startup> {
+    if let Some(c) = colour {
+        k.check(k.open()?.store()?.set_colour(&c))?;
+    }
+    if let Some(on) = on {
+        switch_startup(&a, &k, on)?;
+    }
+    describe(&a, &k)
+}
+
+fn switch_startup(a: &AppHandle, k: &Desk, on: bool) -> Reply<()> {
     let m = a.autolaunch();
     let r = if on { m.enable() } else { m.disable() };
     if let Err(e) = r {
         k.note(&format!("{e:?}"));
         return Err(Problem("Windows did not allow that change.".into()));
     }
-    k.check(k.open()?.store()?.set_flag(STARTUP, on, true))?;
-    describe(&a, &k)
+    k.check(k.open()?.store()?.set_flag(STARTUP, on, true))
 }
 
 #[tauri::command]
@@ -112,9 +135,13 @@ pub fn take_ask(s: State<Shell>) -> Option<Ask> {
 }
 
 #[tauri::command]
-pub fn load_panel(k: State<Desk>) -> Reply<Glance> {
+pub fn load_panel(k: State<Desk>) -> Reply<PanelView> {
     let mut o = k.open()?;
-    k.glance(o.store()?, today(), Moment::now())
+    let s = o.store()?;
+    Ok(PanelView {
+        glance: k.glance(s, today(), Moment::now())?,
+        colour: k.check(s.colour())?,
+    })
 }
 
 #[tauri::command]

@@ -40,7 +40,6 @@ export function TaskSheet({ form: f, onDone }: { form: TaskForm; onDone: () => v
         <div className={styles.group}>
           <input
             data-first
-            className={styles.name}
             aria-label="Name"
             placeholder="Give it a name"
             maxLength={200}

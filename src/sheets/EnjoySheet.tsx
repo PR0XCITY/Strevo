@@ -23,7 +23,6 @@ export function EnjoySheet() {
       <form className={styles.form} onSubmit={save}>
         <input
           data-first
-          className={styles.name}
           aria-label="Name"
           placeholder="What would you enjoy?"
           maxLength={200}

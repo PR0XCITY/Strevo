@@ -38,7 +38,7 @@ export function RewardForm({ names, enjoy, onChange }: Props) {
     }
     return (
       <div key={t.id} className={styles.tier}>
-        <label className={`${styles.line} ${styles[t.id]}`}>
+        <label className={styles.line}>
           <span>{t.name}</span>
           <input
             placeholder="Pick one below, or type your own"

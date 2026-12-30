@@ -1,77 +1,69 @@
 .page {
-  --bar: 44px;
   height: 100vh;
   display: flex;
   flex-direction: column;
+  background: radial-gradient(660px 390px at 50% 0, rgb(var(--glow) / 0.125), transparent 72%);
+}
+
+.brand {
+  font-size: 14px;
+  line-height: var(--bar);
 }
 
 .scroll {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: hidden auto;
 }
 
 .setup {
+  width: min(var(--column), calc(100% - 56px));
   min-height: 100%;
-  max-width: 1480px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 64px;
-  padding: 4px 72px 34px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 70px;
+  padding: calc(14px + clamp(0px, (100vh - 780px) / 2, 40px)) 0 20px;
 }
 
 .step {
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-  min-width: 0;
+  gap: 18px;
   animation: rise 0.25s ease-out;
 }
 
 .top {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   color: var(--text-2);
-}
-
-.top b {
-  color: var(--text);
-  font-size: 22px;
+  font-size: 10.5px;
 }
 
 .step h1 {
-  margin-top: 20px;
-  font-size: 46px;
-  line-height: 1.1;
+  margin-top: -12px;
 }
 
 .lead {
-  max-width: 560px;
+  max-width: 520px;
+  margin-top: -10px;
   color: var(--text-2);
-  font-size: 17px;
 }
 
 .add {
   display: flex;
-  gap: 10px;
-  max-width: 520px;
+  align-items: center;
+  gap: 9px;
+  max-width: 420px;
 }
 
 .add input {
   flex: 1;
 }
 
-.add button {
-  height: 48px;
-}
-
 .link {
   align-self: flex-start;
-  min-height: 44px;
+  min-height: 28px;
   color: var(--accent);
-  font-weight: 600;
 }
 
 .link:hover {
@@ -83,35 +75,18 @@
 }
 
 .buttons {
-  display: flex;
-  gap: 12px;
   position: sticky;
   bottom: 0;
-  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
   padding: 14px 0;
-  background: linear-gradient(transparent, var(--bg) 14px);
+  background: var(--bg);
 }
 
 .bottle {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-@media (max-width: 1120px), (max-height: 780px) {
-  .setup {
-    gap: 40px;
-    padding: 0 44px 14px;
-  }
-
-  .step {
-    gap: 16px;
-  }
-
-  .step h1 {
-    margin-top: 6px;
-    font-size: 38px;
-  }
+  align-self: start;
+  padding-top: 40px;
 }
 
 @media (max-width: 860px) {

@@ -55,7 +55,7 @@ export function WorkoutSheet() {
   }
 
   return (
-    <Sheet title="Your week of workouts" closeLabel="Cancel" width={640} onClose={close}>
+    <Sheet title="Your week of workouts" closeLabel="Cancel" width={500} onClose={close}>
       <form className={styles.form} onSubmit={save}>
         <div className={styles.group}>{week.map(renderDay)}</div>
         <span className={styles.muted}>Leave a day empty for rest. Exam days stay a short walk.</span>

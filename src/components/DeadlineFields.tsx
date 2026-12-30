@@ -11,6 +11,12 @@ function hourName(h: number) {
   return `${h} h`;
 }
 
+function readDate(d: string) {
+  return new Date(`${d}T00:00`)
+    .toDateString()
+    .replace(/^(\w+) (\w+) 0?(\d+) \d+$/, "$1 $3 $2");
+}
+
 const NAMES = HOURS.map(hourName);
 
 interface Props {
@@ -29,7 +35,12 @@ export function DeadlineFields({ draft, onChange }: Props) {
         if (!isOld) setVerdict(v);
       }
       function fail(e: unknown) {
-        show({ fit: "short", title: "Not yet", detail: errorText(e), already: null });
+        show({
+          fit: "short",
+          title: "Not yet",
+          detail: errorText(e),
+          already: null,
+        });
       }
       function ask() {
         judgeDeadline(draft).then(show, fail);
@@ -65,14 +76,17 @@ export function DeadlineFields({ draft, onChange }: Props) {
       />
       <label className={styles.due}>
         <b>Due</b>
-        <input
-          type="date"
-          min={view.deadlineForm.first}
-          value={draft.due}
-          onChange={pickDue}
-        />
+        <span className={styles.date}>
+          <input
+            type="date"
+            min={view.deadlineForm.first}
+            value={draft.due}
+            onChange={pickDue}
+          />
+          <span aria-hidden="true">{readDate(draft.due)}</span>
+        </span>
       </label>
-      <div className={styles.group}>
+      <div className={styles.hours}>
         <b>How long will it take?</b>
         <ChipRow
           label="How long will it take?"
@@ -84,7 +98,9 @@ export function DeadlineFields({ draft, onChange }: Props) {
       <div className={styles.verdict} role="status">
         <b className={verdict ? styles[verdict.fit] : ""}>{verdict?.title}</b>
         <span>{verdict?.detail}</span>
-        {verdict?.already && <p className={styles.already}>{verdict.already}</p>}
+        {verdict?.already && (
+          <p className={styles.already}>{verdict.already}</p>
+        )}
       </div>
     </>
   );

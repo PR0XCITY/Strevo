@@ -1,8 +1,10 @@
-import { setTaskState, type HabitView, type TaskState } from "../api";
+import { useState } from "react";
+import { setTaskState, type HabitView, type PlanView, type TaskState } from "../api";
 import { Button } from "../components/Button";
 import { Chip } from "../components/Chip";
 import { useDesk } from "../desk";
 import styles from "./HabitList.module.css";
+import sheets from "./sheets.module.css";
 
 function HabitRow({ habit: h, isRemoved }: { habit: HabitView; isRemoved: boolean }) {
   const { view, act, editTask } = useDesk();
@@ -55,15 +57,45 @@ function renderRemoved(h: HabitView) {
   return <HabitRow key={h.form.key} habit={h} isRemoved />;
 }
 
+function countHabits(p: PlanView) {
+  let n = 0;
+  for (const h of p.habits) if (h.isOn) n += 1;
+  return `${n} on, ${p.removed.length || "none"} removed.`;
+}
+
 export function HabitList() {
-  const { plan: p } = useDesk().view;
+  const { view, formFrom } = useDesk();
+  const p = view.plan;
+  const [isOpen, setOpen] = useState(formFrom === "settings");
   if (!p.habits.length && !p.removed.length) return null;
+
+  function flip() {
+    setOpen(!isOpen);
+  }
+
   return (
-    <section className={styles.list}>
-      <b className={styles.title}>Your habits</b>
-      {p.habits.map(renderHabit)}
-      {p.removed.length > 0 && <span className={styles.removed}>Removed from your plan</span>}
-      {p.removed.map(renderRemoved)}
+    <section>
+      <div className={sheets.section}>
+        <span>
+          <b>Your habits</b>
+          <span>{countHabits(p)}</span>
+        </span>
+        <Button
+          kind="plain"
+          aria-label={isOpen ? "Close your habits" : "Open your habits"}
+          aria-expanded={isOpen}
+          onClick={flip}
+        >
+          {isOpen ? "Close" : "Open"}
+        </Button>
+      </div>
+      {isOpen && (
+        <div className={styles.list}>
+          {p.habits.map(renderHabit)}
+          {p.removed.length > 0 && <span className={styles.removed}>Removed from your plan</span>}
+          {p.removed.map(renderRemoved)}
+        </div>
+      )}
     </section>
   );
 }

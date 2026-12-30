@@ -1,37 +1,22 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: 18px;
-}
-
-.name {
-  height: 54px;
-  padding: 0 20px;
-  font-size: 17px;
+  gap: 14px;
 }
 
 .group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
 .section {
+  min-height: 55px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding-top: 16px;
+  gap: 20px;
+  padding: 10px 0;
   border-top: 1px solid var(--line);
-}
-
-.startup {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  row-gap: 12px;
-}
-
-.startup > :nth-child(even) {
-  justify-self: end;
 }
 
 .section > span {
@@ -41,47 +26,91 @@
 
 .section b {
   display: block;
-  font-size: 17px;
+  font-size: 12.5px;
   overflow-wrap: anywhere;
 }
 
 .section span span {
   color: var(--text-2);
+  font-size: 10.5px;
 }
 
-.section:first-child {
-  padding-top: 0;
-  border-top: 0;
+.section > button {
+  margin-right: -8px;
 }
 
-.path {
+.section .path {
   display: block;
+  color: var(--text-3);
   overflow-wrap: anywhere;
-  font-size: 13px;
   user-select: text;
+}
+
+.muffled {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 0 12px;
+  color: var(--mark);
+  font-size: 10.5px;
+}
+
+.muffled span {
+  flex: 1;
+}
+
+.swatches {
+  display: flex;
+  margin-right: -4px;
+}
+
+.swatch {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+}
+
+.swatch:focus-visible {
+  border-radius: 50%;
+}
+
+.swatch::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.swatch[aria-pressed='true']::before {
+  box-shadow:
+    0 0 0 2px var(--sheet),
+    0 0 0 3.5px var(--accent);
 }
 
 .muted {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 10.5px;
 }
 
 .amount {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 4px 16px;
+  gap: 8px 16px;
 }
 
 .buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  align-items: center;
+  gap: 9px;
 }
 
 .day {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: 34px minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 8px;
   align-items: center;
 }

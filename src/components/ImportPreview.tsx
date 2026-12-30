@@ -1,4 +1,5 @@
 import type { Preview, ProfilePreview, SeriesLine } from "../api";
+import { Icon } from "./Icon";
 import styles from "./ImportPreview.module.css";
 
 type Parts = Record<string, number>;
@@ -47,7 +48,7 @@ export function ImportPreview({ preview, parts, onParts }: Props) {
           disabled={n <= 0}
           onClick={less}
         >
-          &minus;
+          <Icon name="less" />
         </button>
         <span className={styles.count} aria-live="polite">
           {n} of {s.total}
@@ -59,7 +60,7 @@ export function ImportPreview({ preview, parts, onParts }: Props) {
           disabled={n >= s.total}
           onClick={more}
         >
-          +
+          <Icon name="more" />
         </button>
       </div>
     );

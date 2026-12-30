@@ -1,9 +1,7 @@
 .tier {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line);
+  gap: 8px;
 }
 
 .line {
@@ -13,56 +11,29 @@
 }
 
 .line span {
-  width: 170px;
-  font-weight: 600;
-  font-size: 17px;
+  width: 130px;
+  font-size: 12.5px;
 }
 
 .line .home {
   color: var(--text-2);
-  font-weight: 400;
-  font-size: 15px;
 }
 
 .line input {
   flex: 1;
-  font-weight: 600;
-}
-
-.day input {
-  border-color: var(--accent-deep);
-}
-
-.week input {
-  border-color: var(--mark);
-}
-
-.month input {
-  border-color: var(--text-2);
 }
 
 .chips {
-  padding-left: 186px;
+  padding-left: 146px;
 }
 
 .ask {
-  height: 44px;
-  padding: 0 10px;
+  height: 28px;
+  padding: 0 8px;
   color: var(--accent);
-  font-weight: 600;
+  font-size: 10.5px;
 }
 
-@media (max-width: 860px) {
-  .line {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .line span {
-    width: 100%;
-  }
-
-  .chips {
-    padding-left: 0;
-  }
+.ask:hover {
+  color: var(--accent-light);
 }

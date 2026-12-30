@@ -19,7 +19,7 @@ export function RemoveSheet({ form: f }: { form: TaskForm }) {
   }
 
   return (
-    <Sheet title="Remove from my plan?" closeLabel="Cancel" width={480} onClose={close}>
+    <Sheet title="Remove from my plan?" closeLabel="Cancel" onClose={close}>
       <p>{f.removal}</p>
       <div className={styles.buttons}>
         <Button kind="main" onClick={remove}>

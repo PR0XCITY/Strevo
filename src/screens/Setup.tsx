@@ -12,12 +12,15 @@ import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { EnjoyPicker } from "../components/EnjoyPicker";
 import { ImportPreview, startingParts } from "../components/ImportPreview";
+import { Rack, Stand } from "../components/Rack";
 import { RewardForm } from "../components/RewardForm";
 import { TitleBar } from "../components/TitleBar";
 import { errorText, useDesk } from "../desk";
+import { measureShelf } from "../shapes";
 import styles from "./Setup.module.css";
 
 const STEPS = 3;
+const SCALE = 1.5;
 const HEADS = ["What do you actually enjoy?", "What do you get for it?", "Your classes come first"];
 
 export function Setup() {
@@ -93,15 +96,14 @@ export function Setup() {
 
   return (
     <div className={styles.page}>
-      <TitleBar />
+      <TitleBar>
+        <span className={styles.brand}>Strevo</span>
+      </TitleBar>
       <div className={styles.scroll}>
         <main className={styles.setup}>
           <div key={step} className={styles.step}>
             <div className={styles.top}>
-              <b>Strevo</b>
-              <span>
-                Step {step + 1} of {STEPS}
-              </span>
+              Step {step + 1} of {STEPS}
             </div>
             <h1>{HEADS[step]}</h1>
             {step === 0 && (
@@ -156,23 +158,29 @@ export function Setup() {
                 </Button>
               )}
               {isRestoring && step < STEPS - 1 ? (
-                <Button kind="main" isWide disabled={isBusy} onClick={finish}>
+                <Button kind="main" disabled={isBusy} onClick={finish}>
                   Bring my data back
                 </Button>
               ) : (
-                <Button kind="main" isWide disabled={isStuck || isBusy} onClick={goOn}>
+                <Button kind="main" disabled={isStuck || isBusy} onClick={goOn}>
                   {step < STEPS - 1 ? "Next" : "Start"}
                 </Button>
               )}
             </div>
           </div>
           <div className={styles.bottle}>
-            <Bottle
-              shape="round"
-              scale={1.8}
-              percent={Math.round(((step + 1) / STEPS) * 100)}
-              label={`Step ${step + 1} of ${STEPS}`}
-            />
+            <Rack height={measureShelf(["round"], SCALE)}>
+              <Stand isLit>
+                <Bottle
+                  shape="round"
+                  scale={SCALE}
+                  percent={Math.round(((step + 1) / STEPS) * 100)}
+                  label={`Step ${step + 1} of ${STEPS}`}
+                  isLit
+                  isWaving
+                />
+              </Stand>
+            </Rack>
           </div>
         </main>
       </div>

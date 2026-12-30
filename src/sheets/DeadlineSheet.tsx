@@ -57,7 +57,6 @@ export function DeadlineSheet({ due: q }: { due: DueView }) {
         <span className={styles.muted}>{q.logged}</span>
         <input
           data-first
-          className={styles.name}
           aria-label="Name"
           maxLength={200}
           value={draft.name}

@@ -386,7 +386,10 @@ export interface Startup {
   minutes: number;
   choices: number[];
   name: string;
+  colour: Colour;
 }
+
+export type Colour = "amber" | "sage" | "blue" | "rose";
 
 export type Ask = { kind: "add" } | { kind: "today" } | { kind: "focus"; task: string };
 
@@ -397,6 +400,7 @@ export interface Glance {
   isFull: boolean;
   lines: { name: string; due: string | null }[];
   more: number;
+  colour: Colour;
 }
 
 export interface WorkoutPlan {
@@ -567,6 +571,10 @@ export function readStartup() {
 
 export function setStartup(on: boolean) {
   return invoke<Startup>("set_startup", { on });
+}
+
+export function setColour(colour: Colour) {
+  return invoke<Startup>("set_startup", { colour });
 }
 
 export function setNudgeMinutes(minutes: number) {

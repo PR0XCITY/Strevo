@@ -55,7 +55,7 @@ afterEach(async function stop() {
 });
 
 function startup() {
-  return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15], name: "Sam" };
+  return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15], name: "Sam", colour: "amber" };
 }
 
 function nothing() {
@@ -401,12 +401,12 @@ test("Add in the tray menu opens the add sheet in an open window", async functio
     return { kind: "add" };
   };
   await emit("asked");
-  expect(await screen.findByRole("dialog", { name: "Add something" })).toBeTruthy();
+  expect(await screen.findByRole("dialog", { name: "Put something on the shelf" })).toBeTruthy();
 });
 
 test("start-up settings show and change", async function run() {
   replies.set_nudge_minutes = function set(a) {
-    return { isOn: true, isMuted: false, minutes: a.minutes, choices: [5, 10, 15], name: "Sam" };
+    return { isOn: true, isMuted: false, minutes: a.minutes, choices: [5, 10, 15], name: "Sam", colour: "amber" };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -434,7 +434,7 @@ test("a click on a nudge goes back to Today", async function run() {
 test("settings say when Windows keeps nudges quiet", async function run() {
   let isMuted = true;
   replies.read_startup = function read() {
-    return { isOn: true, isMuted, minutes: 10, choices: [5, 10, 15], name: "Sam" };
+    return { isOn: true, isMuted, minutes: 10, choices: [5, 10, 15], name: "Sam", colour: "amber" };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -522,6 +522,8 @@ test("settings switch habits, edit them and bring removed ones back", async func
   view.plan.removed = h;
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  expect(screen.getByText("5 on, 1 removed.")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Open your habits" }));
   const g = within(screen.getByRole("group", { name: "One coding problem" }));
   await userEvent.click(g.getByRole("button", { name: "On" }));
   await userEvent.click(screen.getByRole("button", { name: "Bring back Review classes" }));
@@ -697,4 +699,19 @@ test("the greeting has the name only on the real day", async function run() {
   view.today = "2030-09-02";
   render(<App />);
   expect(await screen.findByRole("heading", { name: view.day.label })).toBeTruthy();
+});
+
+test("the colour is picked in Settings and shown at once", async function run() {
+  replies.set_startup = function set(a) {
+    return { ...startup(), colour: a.colour };
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  const g = within(await screen.findByRole("group", { name: "Colour" }));
+  expect(g.getAllByRole("button")).toHaveLength(4);
+  expect(g.getByRole("button", { name: "Amber" }).getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(g.getByRole("button", { name: "Sage" }));
+  expect(sent("set_startup")).toEqual([{ colour: "sage" }]);
+  expect(g.getByRole("button", { name: "Sage" }).getAttribute("aria-pressed")).toBe("true");
+  expect(document.documentElement.dataset.colour).toBe("sage");
 });

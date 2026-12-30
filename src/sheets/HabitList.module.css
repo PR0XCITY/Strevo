@@ -1,29 +1,16 @@
 .list {
-  display: flex;
-  flex-direction: column;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-}
-
-.title {
-  margin-bottom: 4px;
-  font-size: 17px;
+  padding: 0 0 8px;
 }
 
 .row {
-  min-height: 60px;
+  min-height: 42px;
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 0;
 }
 
-.row + .row {
-  border-top: 1px solid var(--line);
-}
-
-.row [role="group"] button {
-  min-width: 62px;
+.row [role='group'] button {
+  min-width: 44px;
 }
 
 .text {
@@ -34,13 +21,12 @@
 .text b {
   display: block;
   overflow-wrap: anywhere;
-  font-weight: 600;
 }
 
 .text span,
 .removed {
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 10.5px;
 }
 
 .text .quiet {
@@ -48,5 +34,6 @@
 }
 
 .removed {
-  margin-top: 10px;
+  display: block;
+  margin-top: 8px;
 }
