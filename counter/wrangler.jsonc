@@ -1,0 +1,14 @@
+{
+  "name": "strevo-counter",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "strevo-counter", "database_id": "paste-the-id-here" }
+  ],
+  "ratelimits": [
+    { "name": "LIMIT", "namespace_id": "4761", "simple": { "limit": 30, "period": 60 } }
+  ]
+}

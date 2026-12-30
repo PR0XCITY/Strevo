@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS total (
+  week TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  name TEXT NOT NULL,
+  n INTEGER NOT NULL,
+  PRIMARY KEY (week, kind, name)
+) STRICT;
