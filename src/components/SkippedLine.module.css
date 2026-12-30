@@ -1,0 +1,35 @@
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.item {
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-soft);
+}
+
+.back {
+  height: 32px;
+  color: var(--blue);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.back:hover {
+  color: var(--blue-hover);
+}

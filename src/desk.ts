@@ -1,7 +1,7 @@
 import { createContext, useContext } from "react";
-import type { DueView, TaskView, View } from "./api";
+import type { DueView, TaskForm, TaskView, View } from "./api";
 
-export type SheetName = "add" | "enjoy" | "deadline" | "review" | "settings" | "rewards" | "workout" | "unlock" | "import";
+export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "rewards" | "workout" | "unlock" | "import";
 
 export interface Desk {
   view: View;
@@ -17,6 +17,10 @@ export interface Desk {
   edited: DueView | null;
   editDue: (d: DueView) => void;
   focusOn: (t: TaskView) => void;
+  form: TaskForm | null;
+  formFrom: SheetName | null;
+  editTask: (f: TaskForm, from: SheetName | null) => void;
+  removeTask: (f: TaskForm) => void;
 }
 
 export const DeskContext = createContext<Desk | null>(null);

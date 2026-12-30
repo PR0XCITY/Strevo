@@ -1,11 +1,13 @@
-import { useId } from "react";
+import { useId, useState, type MouseEvent } from "react";
 import type { TaskView } from "../api";
+import { Dots, Menu, spotOf, type MenuItem, type MenuSpot } from "./Menu";
 import styles from "./TaskRow.module.css";
 
 interface Props {
   task: TaskView;
   isOpen: boolean;
   freshIndex: number | null;
+  items: MenuItem[];
   onPour: (t: TaskView, v: TaskView["value"]) => void;
   onFocus: (t: TaskView) => void;
 }
@@ -13,19 +15,32 @@ interface Props {
 const FILLS = { 0: "M0 24h18v0H0Z", 0.5: "M0 14h18v10H0Z", 1: "M0 0h18v24H0Z" };
 const DROP = "M9 1 C9 1 17 11 17 16 A8 7 0 0 1 1 16 C1 11 9 1 9 1Z";
 
-export function TaskRow({ task: t, isOpen, freshIndex, onPour, onFocus }: Props) {
+export function TaskRow({ task: t, isOpen, freshIndex, items, onPour, onFocus }: Props) {
   function toggle() {
     onPour(t, t.value === 1 ? 0 : 1);
   }
   function focus() {
     onFocus(t);
   }
+  const [spot, setSpot] = useState<MenuSpot | null>(null);
+
+  function openHere(e: MouseEvent<HTMLElement>) {
+    if (!items.length) return;
+    e.preventDefault();
+    setSpot(spotOf(e));
+  }
+
+  function closeMenu() {
+    setSpot(null);
+  }
+
   const isFresh = freshIndex !== null;
   const clip = useId();
   return (
     <div
       className={`${styles.row} ${isFresh ? styles.fresh : ""}`}
       style={isFresh ? { animationDelay: `${freshIndex * 40}ms` } : undefined}
+      onContextMenu={openHere}
     >
       <button
         className={styles.main}
@@ -73,6 +88,14 @@ export function TaskRow({ task: t, isOpen, freshIndex, onPour, onFocus }: Props)
           </svg>
         </button>
       )}
+      {items.length > 0 && (
+        <Dots
+          name={t.name}
+          className={`${styles.more} ${spot ? styles.held : ""}`}
+          onOpen={setSpot}
+        />
+      )}
+      {spot && <Menu label={t.name} spot={spot} items={items} onClose={closeMenu} />}
     </div>
   );
 }

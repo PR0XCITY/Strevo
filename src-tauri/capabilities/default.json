@@ -8,6 +8,10 @@
   "permissions": [
     "allow-load-view",
     "allow-pour-task",
+    "allow-skip-task",
+    "allow-bring-back-task",
+    "allow-edit-task",
+    "allow-set-task-state",
     "allow-toggle-holiday",
     "allow-run-day-as",
     "allow-toggle-class",

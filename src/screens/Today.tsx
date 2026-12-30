@@ -1,10 +1,11 @@
-import { claimReward, toggleClass, toggleHoliday, type ClassSlot, type TaskView } from "../api";
+import { bringBackTask, claimReward, skipTask, toggleClass, toggleHoliday, type ClassSlot, type TaskView } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { Countdown } from "../components/Countdown";
 import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { GoalList } from "../components/GoalList";
+import { SkippedLine } from "../components/SkippedLine";
 import { TaskRow } from "../components/TaskRow";
 import { YearStrip } from "../components/YearStrip";
 import { useDesk } from "../desk";
@@ -58,9 +59,49 @@ function College() {
 }
 
 export function Today() {
-  const { view, drops, parties, isFresh, pour, act, open, focusOn } = useDesk();
+  const { view, drops, parties, isFresh, pour, act, open, focusOn, say, editTask, removeTask } =
+    useDesk();
   const d = view.day;
   const b = view.shelf[0];
+
+  async function skip(t: TaskView) {
+    if (!(await act(skipTask(d.date, t.id)))) return;
+    function undo() {
+      void act(bringBackTask(d.date, t.id));
+    }
+    say(`Skipped: ${t.name}`, undo);
+  }
+
+  function menuFor(t: TaskView) {
+    const m = view.plan.menus[t.id];
+    const f = m?.form;
+    const l = [];
+    if (m?.canSkip) {
+      l.push({
+        name: d.date === view.today ? "Not today" : "Not this day",
+        onPick: function skipIt() {
+          void skip(t);
+        },
+      });
+    }
+    if (f) {
+      l.push(
+        {
+          name: "Edit",
+          onPick: function edit() {
+            editTask(f, null);
+          },
+        },
+        {
+          name: "Remove from my plan",
+          onPick: function remove() {
+            removeTask(f);
+          },
+        },
+      );
+    }
+    return l;
+  }
 
   function renderTask(t: TaskView, i: number) {
     return (
@@ -69,6 +110,7 @@ export function Today() {
         task={t}
         isOpen={d.isOpen}
         freshIndex={isFresh ? i : null}
+        items={menuFor(t)}
         onPour={pour}
         onFocus={focusOn}
       />
@@ -108,8 +150,9 @@ export function Today() {
           )}
           {d.newLine && <div className={styles.new}>{d.newLine}</div>}
           {d.tasks.map(renderTask)}
+          <SkippedLine />
           {d.dropLine && <div className={styles.dropped}>{d.dropLine}</div>}
-          {!d.tasks.length && (
+          {!d.tasks.length && !view.plan.skipped.length && (
             <div className={styles.empty}>Nothing planned. Add something with + Add.</div>
           )}
         </div>

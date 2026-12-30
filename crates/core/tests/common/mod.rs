@@ -46,6 +46,18 @@ pub fn deadline(id: &str, start: Day, due: Day, hours: u32) -> Deadline {
     }
 }
 
+pub fn same_fixture(name: &str, v: &impl serde::Serialize) {
+    let p = root().join("tests/fixtures").join(name);
+    let t = serde_json::to_string_pretty(v).unwrap() + "\n";
+    if std::env::var_os("STREVO_WRITE_FIXTURE").is_some() {
+        std::fs::write(&p, &t).unwrap();
+    }
+    assert!(
+        std::fs::read_to_string(&p).unwrap() == t,
+        "run with STREVO_WRITE_FIXTURE=1"
+    );
+}
+
 pub fn same_tasks(at: &str, got: &[Task], want: &[Row]) {
     assert_eq!(got.len(), want.len(), "{at}: task count, got {got:?}");
     for (g, w) in got.iter().zip(want) {

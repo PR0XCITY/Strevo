@@ -32,8 +32,12 @@ pub fn day_fill(i: &Input, d: Day) -> Fill {
             None => Fill::default(),
         };
     }
-    let mut f = Fill::default();
-    for t in plan_day(i, d).tasks {
+    let p = plan_day(i, d);
+    let mut f = Fill {
+        poured_halves: 0,
+        total: p.skipped_ml,
+    };
+    for t in p.tasks {
         f.total += t.ml;
         if let Some(l) = i.log(d, &t.id) {
             f.poured_halves += t.ml * l.value.halves();

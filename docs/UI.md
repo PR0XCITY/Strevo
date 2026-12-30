@@ -11,6 +11,9 @@ Font Red Hat Display 400, 500, 600, 700. Body 15 px on desktop, smallest 13 px. 
 - **Bottle**: cap, neck, rounded glass, liquid with a moving wave. Sizes: today 214x288, setup and focus larger, shelf in three shapes (rounded, round, square), mini for weeks. The liquid is clipped by the inner glass and touches the bottom. The number stays readable over glass and liquid.
 - **TaskRow**: drop icon, name, one line of detail, ml or Poured or Half. The whole row toggles.
 - **Focus button** on a row: a 16 px timer icon before the ml, only on tasks of today that take time and are not poured.
+- **Row menu**: three dots just outside the right edge of the row, in the gap, so nothing in the row moves. Shown on hover and focus. A right click opens the same menu at the pointer. 224 px wide, 44 px rows, arrows and Escape work. On the phone a long press opens it.
+- **Skipped line**: one quiet 14 px line under the list, each name with Bring back, then a short note when a further skip still counts.
+- **Stepper**: minus, number, plus. Used for minutes and ml.
 - **YearStrip**: 365 boxes in week columns, filled from the bottom by the day's fill. Orange outline for papers, orange fill for marked dates, white outline for today. Hover shows date and percent.
 - **Chip**, **Sheet** (modal with focus trap), **Button** (primary, outline, plain).
 

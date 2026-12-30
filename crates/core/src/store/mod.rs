@@ -1,4 +1,5 @@
 mod actions;
+mod changes;
 mod claims;
 mod clock;
 mod deadlines;
@@ -220,6 +221,8 @@ impl Store {
         for r in self.all::<Log>()? {
             i.logs.entry(r.date).or_default().push(r);
         }
+        i.skips = self.all()?;
+        i.changes = self.all()?;
         Ok(i)
     }
 }

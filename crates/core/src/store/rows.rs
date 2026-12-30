@@ -1,4 +1,4 @@
-use crate::planner::{Cancel, CustomTask, DayKind, Log};
+use crate::planner::{Cancel, CustomTask, DayKind, Log, TaskChange, TaskSkip};
 use crate::{Day, Error, Moment, Result, Weekday};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -7,6 +7,7 @@ const MAX_PARTS: u32 = 10_000;
 const MAX_NAME: usize = 200;
 const MAX_MINUTES: u32 = 60_000;
 const MAX_ML: u32 = 100;
+const MAX_TASK_MINUTES: u32 = 600;
 const MAX_DEADLINE_DAYS: i64 = 730;
 
 pub trait Record: Serialize + DeserializeOwned {
@@ -238,6 +239,7 @@ pub struct Setting {
 }
 
 record!(DayOverride, "day_override", ["date"]);
+record!(TaskSkip, "task_skip", ["date", "task_id"]);
 record!(Cancel, "class_cancel", ["date", "start", "course"]);
 record!(PaperOverride, "paper_override", ["date"]);
 record!(HabitRow, "habit_state", ["habit_id"]);
@@ -328,6 +330,27 @@ impl Record for Log {
     }
 }
 
+impl Record for TaskChange {
+    const TABLE: &'static str = "task_change";
+    const KEYS: &'static [&'static str] = &["task_key", "since"];
+
+    fn check(&self) -> Result<()> {
+        if let Some(s) = &self.name {
+            check_name(s)?;
+        }
+        if self.detail.as_deref().is_some_and(is_long) {
+            return Err(Error::Invalid("That detail is too long.".into()));
+        }
+        if !(1..=MAX_ML).contains(&self.ml.unwrap_or(1)) {
+            return Err(Error::Invalid("Pick between 1 and 100 ml.".into()));
+        }
+        if !(1..=MAX_TASK_MINUTES).contains(&self.minutes.unwrap_or(1)) {
+            return Err(Error::Invalid("Pick between 1 minute and 10 hours.".into()));
+        }
+        Ok(())
+    }
+}
+
 impl Record for DeadlineRow {
     const TABLE: &'static str = "deadline";
     const KEYS: &'static [&'static str] = &["id"];
@@ -355,10 +378,14 @@ fn check_name(s: &str) -> Result<()> {
     if s.trim().is_empty() {
         return Err(Error::Invalid("Give it a name first.".into()));
     }
-    if s.chars().count() > MAX_NAME {
+    if is_long(s) {
         return Err(Error::Invalid("That name is too long.".into()));
     }
     Ok(())
+}
+
+fn is_long(s: &str) -> bool {
+    s.chars().count() > MAX_NAME
 }
 
 fn check_amounts(ml: u32, m: u32) -> Result<()> {

@@ -264,7 +264,7 @@ fn mark_shown(s: &mut NudgeState) {
 }
 
 fn has_work(g: &Glance) -> bool {
-    g.total > 0 && !g.is_full
+    g.first.is_some()
 }
 
 fn is_ahead(t: Option<Moment>, now: Moment) -> bool {

@@ -1,3 +1,4 @@
+use super::change::{TaskChange, TaskSkip};
 use crate::profile::Profile;
 use crate::{Clock, Day, Weekday};
 use serde::{Deserialize, Serialize};
@@ -38,6 +39,8 @@ pub struct Input {
     pub workouts: BTreeMap<Weekday, (String, String)>,
     pub deadlines: Vec<Deadline>,
     pub logs: BTreeMap<Day, Vec<Log>>,
+    pub skips: Vec<TaskSkip>,
+    pub changes: Vec<TaskChange>,
 }
 
 #[derive(Clone, Debug)]
@@ -226,6 +229,8 @@ impl Input {
             workouts: BTreeMap::new(),
             deadlines: Vec::new(),
             logs: BTreeMap::new(),
+            skips: Vec::new(),
+            changes: Vec::new(),
         }
     }
 
@@ -292,6 +297,7 @@ impl Input {
             n += match self.log(x, id) {
                 Some(l) if x < self.today || l.value == Pour::Full => l.parts,
                 None if x < self.today => 0,
+                _ if self.is_skipped(x, id) || self.is_resting(x, id, id, id) => 0,
                 _ => parts_asked(total - n, due, x),
             };
             x = x.plus(1);

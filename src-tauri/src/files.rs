@@ -3,9 +3,9 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::PoisonError;
+use strevo_core::full::FullView;
 use strevo_core::profile::{read_profile, Habit, Profile};
 use strevo_core::store::{list_backups, read_export, MAX_EXPORT_BYTES};
-use strevo_core::view::View;
 use strevo_core::{Day, Weekday};
 use tauri::{AppHandle, State};
 use tauri_plugin_dialog::DialogExt;
@@ -149,7 +149,11 @@ fn preview_profile(p: &Profile) -> Preview {
 }
 
 #[tauri::command]
-pub fn import_file(k: State<Desk>, date: Option<Day>, parts: BTreeMap<String, u32>) -> Reply<View> {
+pub fn import_file(
+    k: State<Desk>,
+    date: Option<Day>,
+    parts: BTreeMap<String, u32>,
+) -> Reply<FullView> {
     let mut g = k.staged.lock().unwrap_or_else(PoisonError::into_inner);
     let mut o = k.open()?;
     let s = o.store()?;

@@ -1,6 +1,6 @@
 use super::rows::*;
 use super::{key_filter, read_cells, to_cell, write, Cell, Fields, Store};
-use crate::planner::{Cancel, CustomTask, Log};
+use crate::planner::{Cancel, CustomTask, Log, TaskChange, TaskSkip};
 use crate::{Day, Error, Result};
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 
 pub const MAX_EXPORT_BYTES: usize = 20_000_000;
 const FORMAT: &str = "strevo-export";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 const STAMPS: [&str; 3] = ["updated", "device", "deleted"];
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -37,6 +37,8 @@ macro_rules! for_each_table {
         $f::<Cancel>($($a),*)?;
         $f::<PaperOverride>($($a),*)?;
         $f::<CustomTask>($($a),*)?;
+        $f::<TaskSkip>($($a),*)?;
+        $f::<TaskChange>($($a),*)?;
         $f::<HabitRow>($($a),*)?;
         $f::<DeadlineRow>($($a),*)?;
         $f::<Log>($($a),*)?;

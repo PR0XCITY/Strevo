@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
 import type { ProfilePreview, View } from "../../src/api";
+import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
 
 type Args = Record<string, unknown>;
@@ -31,7 +32,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone(sample) as View;
+  view = structuredClone({ ...sample, plan }) as View;
   calls = [];
   replies = { take_ask: nothing, read_startup: startup, set_startup: startup };
   mockWindows("main");
@@ -412,7 +413,8 @@ test("start-up settings show and change", async function run() {
   await userEvent.click(b);
   expect(b.getAttribute("aria-pressed")).toBe("true");
   expect(sent("set_nudge_minutes")).toEqual([{ minutes: 5 }]);
-  await userEvent.click(screen.getByRole("button", { name: "On" }));
+  const g = within(screen.getByRole("group", { name: /^Start with Windows/ }));
+  await userEvent.click(g.getByRole("button", { name: "On" }));
   expect(sent("set_startup")).toEqual([{ on: false }]);
 });
 
@@ -441,4 +443,91 @@ test("settings say when Windows keeps nudges quiet", async function run() {
   await waitFor(function cleared() {
     expect(screen.queryByRole("button", { name: "Open Windows settings" })).toBeNull();
   });
+});
+
+async function openMenu(name: string) {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: `More for ${name}` }));
+  return within(screen.getByRole("menu", { name }));
+}
+
+test("Not today skips a task and can be undone", async function run() {
+  replies.skip_task = function skip() {
+    const n = structuredClone(view);
+    n.day.tasks.splice(1, 1);
+    n.plan.skipped = [{ id: "code", name: "One coding problem" }];
+    view = n;
+    return n;
+  };
+  const m = await openMenu("One coding problem");
+  await userEvent.click(m.getByRole("menuitem", { name: "Not today" }));
+  expect(sent("skip_task")).toEqual([{ date: "2030-09-03", task: "code" }]);
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bring back One coding problem" }));
+  expect(sent("bring_back_task")).toEqual([
+    { date: "2030-09-03", task: "code" },
+    { date: "2030-09-03", task: "code" },
+  ]);
+});
+
+test("a right click opens the same menu, a workout can only be skipped", async function run() {
+  render(<App />);
+  const t = view.day.tasks.find(function isWorkout(x) {
+    return x.id === "wrk";
+  });
+  fireEvent.contextMenu(await screen.findByRole("button", { name: new RegExp(`^${t?.name}`) }));
+  const m = within(screen.getByRole("menu"));
+  expect(m.getAllByRole("menuitem")).toHaveLength(1);
+  expect(m.getByRole("menuitem", { name: "Not today" })).toBe(document.activeElement);
+});
+
+test("an edit sends only what changed", async function run() {
+  const m = await openMenu("One coding problem");
+  await userEvent.keyboard("{ArrowDown}{Enter}");
+  expect(m).toBeTruthy();
+  const d = within(screen.getByRole("dialog", { name: "Edit task" }));
+  const n = d.getByRole("textbox", { name: "Name" });
+  await userEvent.clear(n);
+  await userEvent.type(n, "Two problems");
+  await userEvent.click(d.getByRole("button", { name: "5 ml more" }));
+  await userEvent.click(d.getByRole("button", { name: "Save" }));
+  expect(sent("edit_task")).toEqual([
+    {
+      date: "2030-09-03",
+      key: "code",
+      edit: { name: "Two problems", detail: null, ml: 35, minutes: null },
+    },
+  ]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("removing asks once and can be undone", async function run() {
+  const m = await openMenu("Review classes");
+  await userEvent.click(m.getByRole("menuitem", { name: "Remove from my plan" }));
+  expect(sent("set_task_state")).toHaveLength(0);
+  const d = within(screen.getByRole("dialog"));
+  expect(d.getByText(/will stop from today on/)).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "Remove it" }));
+  await userEvent.click(screen.getByRole("button", { name: "Undo" }));
+  expect(sent("set_task_state")).toEqual([
+    { date: "2030-09-03", key: "rev", state: "removed" },
+    { date: "2030-09-03", key: "rev", state: "on" },
+  ]);
+});
+
+test("settings switch habits, edit them and bring removed ones back", async function run() {
+  const h = view.plan.habits.splice(2, 1);
+  view.plan.removed = h;
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  const g = within(screen.getByRole("group", { name: "One coding problem" }));
+  await userEvent.click(g.getByRole("button", { name: "On" }));
+  await userEvent.click(screen.getByRole("button", { name: "Bring back Review classes" }));
+  expect(sent("set_task_state")).toEqual([
+    { date: "2030-09-03", key: "code", state: "off" },
+    { date: "2030-09-03", key: "rev", state: "on" },
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Edit One coding problem" }));
+  await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.getByRole("dialog", { name: "Settings" })).toBeTruthy();
 });

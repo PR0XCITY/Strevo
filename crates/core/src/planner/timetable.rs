@@ -1,7 +1,10 @@
+use super::change::{Known, EXAM_PRACTICE, EXAM_REVISION};
 use super::input::parts_asked;
 use super::words::{count_of, lower_first};
 use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Pour, Task, When};
-use crate::profile::{Class, Exam, Habit, LabExam, OffKind, Paper, Profile, ShortVersion};
+use crate::profile::{
+    Class, Exam, ExamVersion, Habit, LabExam, OffKind, Paper, Profile, ShortVersion,
+};
 use crate::{Day, Weekday};
 
 const PAPER_DAY_MINUTES: i64 = 330;
@@ -62,6 +65,8 @@ pub fn plan(i: &Input, p: &Profile, d: Day) -> DayPlan {
         lab: lab_exam_between(p, d, d).map(lab_course),
         reminder: reminder_for(p, d),
         dropped: Vec::new(),
+        skipped: Vec::new(),
+        skipped_ml: 0,
         tasks: t,
         capacity: capacity_of(p, &s),
         spare: 0,
@@ -353,25 +358,29 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
         else {
             continue;
         };
-        if i.is_paused(id) {
-            continue;
+        if !i.is_resting(d, id, id, &e.id) {
+            r.push(exam_version_task(id, e, focus.is_some()));
         }
-        r.push(Task {
-            id: e.id.clone(),
-            name: e.name.clone(),
-            detail: e.detail.clone(),
-            ml: e.ml,
-            minutes: e.minutes,
-            order: 6,
-            cost: "Exams are when habits die. The small version saves it.".into(),
-            has_levels: focus.is_some(),
-            ..Task::default()
-        });
     }
     if let Some(w) = &p.workout {
         r.push(exam_walk(&w.exam_day, w.order));
     }
     r
+}
+
+fn exam_version_task(id: &str, e: &ExamVersion, levels: bool) -> Task {
+    Task {
+        id: e.id.clone(),
+        key: format!("{id}:exam"),
+        name: e.name.clone(),
+        detail: e.detail.clone(),
+        ml: e.ml,
+        minutes: e.minutes,
+        order: 6,
+        cost: "Exams are when habits die. The small version saves it.".into(),
+        has_levels: levels,
+        ..Task::default()
+    }
 }
 
 fn next_paper_task(q: &Paper, d: Day) -> Task {
@@ -382,13 +391,25 @@ fn next_paper_task(q: &Paper, d: Day) -> Task {
         format!("That paper is on {l}. This gap is your head start.")
     };
     Task {
-        id: "rev".into(),
         name: format!("Revise {}", paper_name(q)),
+        tail: paper_name(q),
         detail: format!("Paper on {}", q.date.label()),
+        cost: c,
+        ..revision_task()
+    }
+}
+
+fn revision_task() -> Task {
+    Task {
+        id: "rev".into(),
+        key: EXAM_REVISION.into(),
+        name: "Revise for exams".into(),
+        head: "Revise".into(),
+        tail: "for exams".into(),
+        writes_detail: true,
         ml: 40,
         minutes: 180,
         order: 2,
-        cost: c,
         ..Task::default()
     }
 }
@@ -396,6 +417,7 @@ fn next_paper_task(q: &Paper, d: Day) -> Task {
 fn exam_walk(e: &ShortVersion, o: u8) -> Task {
     Task {
         id: "wrk".into(),
+        key: "wrk".into(),
         name: e.name.clone(),
         detail: e.detail.clone(),
         ml: e.ml,
@@ -413,7 +435,7 @@ fn usual_tasks(i: &Input, p: &Profile, s: &Shape, soon: Option<&Papers>, d: Day)
     }
     r.extend(workout_task(i, p, d));
     for h in &p.habits {
-        r.extend(daily_task(i, h, d));
+        r.extend(daily_task(h, d));
     }
     if let Some(w) = soon {
         r.push(early_revision_task(w, s, d));
@@ -438,15 +460,17 @@ fn usual_tasks(i: &Input, p: &Profile, s: &Shape, soon: Option<&Papers>, d: Day)
     }
     if s.is_free() {
         for h in &p.habits {
-            r.extend(free_day_task(i, h, d, s.auto.is_some()));
+            if is_in_season(h, d) {
+                r.extend(free_day_task(h, s.auto.is_some()));
+            }
         }
         return r;
     }
     if s.cancelled {
-        r.extend(cancelled_class_task(i, p));
+        r.extend(cancelled_class_task(i, p, d));
     }
     for h in &p.habits {
-        r.extend(review_task(i, h));
+        r.extend(review_task(h));
     }
     r
 }
@@ -470,7 +494,7 @@ fn series_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
     };
     let n = groups * per_group;
     let k = i.parts_done_before(id, (*done_at_import, *done_as_of), (n, *due), d);
-    if k >= n || i.is_paused(id) {
+    if k >= n {
         return None;
     }
     let m = match i.log(d, id) {
@@ -479,7 +503,11 @@ fn series_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
     };
     Some(Task {
         id: id.clone(),
+        key: id.clone(),
         name: series_name(name, k, m, *per_group),
+        head: series_head(name),
+        tail: series_name(series_marks(name), k, m, *per_group),
+        writes_detail: true,
         detail: series_detail(i64::from(n - k), m, *due, d),
         ml: *ml,
         minutes: *minutes,
@@ -502,6 +530,18 @@ fn series_name(name: &str, done: u32, count: u32, per_group: u32) -> String {
     let w = if count == 2 { "and" } else { "to" };
     let t = &name[e + 1..];
     format!("{} {w} {}", &a[..a.len() - t.len()], &b[s..])
+}
+
+fn series_marks(name: &str) -> &str {
+    match (name.find('{'), name.rfind('}')) {
+        (Some(s), Some(e)) => &name[s..=e],
+        _ => "",
+    }
+}
+
+fn series_head(name: &str) -> String {
+    let s = name.replace(series_marks(name), " ");
+    s.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 fn part_name(name: &str, done: u32, per_group: u32) -> String {
@@ -572,6 +612,7 @@ fn workout_task(i: &Input, p: &Profile, d: Day) -> Option<Task> {
     };
     Some(Task {
         id: "wrk".into(),
+        key: "wrk".into(),
         name: n.clone(),
         detail: t.clone(),
         ml: w.ml,
@@ -582,7 +623,7 @@ fn workout_task(i: &Input, p: &Profile, d: Day) -> Option<Task> {
     })
 }
 
-fn daily_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
+fn daily_task(h: &Habit, d: Day) -> Option<Task> {
     let Habit::Daily {
         id,
         name,
@@ -597,9 +638,6 @@ fn daily_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
     else {
         return None;
     };
-    if i.is_paused(id) {
-        return None;
-    }
     let c = match goal_date {
         Some(g) if g.days_since(d) > 0 => format!(
             "2 tomorrow. One a day to {} is {}.",
@@ -610,6 +648,7 @@ fn daily_task(i: &Input, h: &Habit, d: Day) -> Option<Task> {
     };
     Some(Task {
         id: id.clone(),
+        key: id.clone(),
         has_levels: focus.is_some(),
         name: name.clone(),
         detail: detail.clone(),
@@ -626,36 +665,53 @@ fn early_revision_task(w: &Papers, s: &Shape, d: Day) -> Task {
     let q = w.real[(n - 1) as usize % w.real.len()];
     let h = if s.is_free() { 3 } else { 2 };
     Task {
-        id: "rev".into(),
         name: format!("Revise {}", paper_name(q)),
+        tail: paper_name(q),
         detail: format!("{h} hours, slot {} on {}", q.slot, q.date.label()),
-        ml: 40,
         minutes: h * 60,
-        order: 2,
         cost: format!(
             "{} starts in {}, then a paper almost every day. You only get one clean pass per subject.",
             w.exam.name,
             count_of(n, "day")
         ),
-        ..Task::default()
+        ..revision_task()
     }
 }
 
 fn lab_practice_task(label: &str, l: &LabExam) -> Task {
     let n = label.strip_prefix("Lab ").unwrap_or(label);
     Task {
-        id: "lab".into(),
         name: format!("Practise for {} {n}", l.course),
+        tail: format!("{} {n}", l.course),
         detail: format!("{label} on {}", l.date.label()),
+        cost: format!("{label} is hands on. Reading about it the night before does not work."),
+        ..practice_task(label)
+    }
+}
+
+fn practice_task(label: &str) -> Task {
+    Task {
+        id: "lab".into(),
+        key: EXAM_PRACTICE.into(),
+        name: format!("Practise for {label}"),
+        head: "Practise for".into(),
+        tail: label.into(),
+        writes_detail: true,
         ml: 30,
         minutes: 90,
         order: 3,
-        cost: format!("{label} is hands on. Reading about it the night before does not work."),
         ..Task::default()
     }
 }
 
-fn free_day_task(i: &Input, h: &Habit, d: Day, freed: bool) -> Option<Task> {
+fn is_in_season(h: &Habit, d: Day) -> bool {
+    match h {
+        Habit::FreeDay { from, to, .. } => from.unwrap_or(d) <= d && d <= to.unwrap_or(d),
+        _ => true,
+    }
+}
+
+fn free_day_task(h: &Habit, freed: bool) -> Option<Task> {
     let Habit::FreeDay {
         id,
         name,
@@ -665,18 +721,18 @@ fn free_day_task(i: &Input, h: &Habit, d: Day, freed: bool) -> Option<Task> {
         order,
         drop_rank,
         from,
-        to,
         cost,
         ..
     } = h
     else {
         return None;
     };
-    if i.is_paused(id) || from.unwrap_or(d) > d || to.unwrap_or(d) < d {
-        return None;
-    }
     Some(Task {
         id: id.clone(),
+        key: match from {
+            Some(f) => format!("{id}:{f}"),
+            None => id.clone(),
+        },
         name: name.clone(),
         detail: detail.clone(),
         ml: *ml,
@@ -689,38 +745,45 @@ fn free_day_task(i: &Input, h: &Habit, d: Day, freed: bool) -> Option<Task> {
     })
 }
 
-fn cancelled_class_task(i: &Input, p: &Profile) -> Option<Task> {
+fn cancelled_class_task(i: &Input, p: &Profile, d: Day) -> Option<Task> {
     for h in &p.habits {
-        let Habit::FreeDay {
-            id,
-            order,
-            drop_rank,
-            cancelled_class_version: Some(v),
-            ..
-        } = h
-        else {
+        let Some(t) = cancelled_version_task(h) else {
             continue;
         };
-        if i.is_paused(id) {
-            continue;
+        if !i.is_resting(d, &t.id, h.id(), &t.id) && !i.is_resting(d, &t.id, &t.key, &t.id) {
+            return Some(t);
         }
-        return Some(Task {
-            id: id.clone(),
-            name: v.name.clone(),
-            detail: v.detail.clone(),
-            ml: v.ml,
-            minutes: v.minutes,
-            order: *order,
-            drop_rank: *drop_rank,
-            cost: "A free hour gone to scrolling.".into(),
-            is_new: true,
-            ..Task::default()
-        });
     }
     None
 }
 
-fn review_task(i: &Input, h: &Habit) -> Option<Task> {
+fn cancelled_version_task(h: &Habit) -> Option<Task> {
+    let Habit::FreeDay {
+        id,
+        order,
+        drop_rank,
+        cancelled_class_version: Some(v),
+        ..
+    } = h
+    else {
+        return None;
+    };
+    Some(Task {
+        id: id.clone(),
+        key: format!("{id}:cancelled"),
+        name: v.name.clone(),
+        detail: v.detail.clone(),
+        ml: v.ml,
+        minutes: v.minutes,
+        order: *order,
+        drop_rank: *drop_rank,
+        cost: "A free hour gone to scrolling.".into(),
+        is_new: true,
+        ..Task::default()
+    })
+}
+
+fn review_task(h: &Habit) -> Option<Task> {
     let Habit::Review {
         id,
         name,
@@ -734,11 +797,9 @@ fn review_task(i: &Input, h: &Habit) -> Option<Task> {
     else {
         return None;
     };
-    if i.is_paused(id) {
-        return None;
-    }
     Some(Task {
         id: id.clone(),
+        key: id.clone(),
         name: name.clone(),
         detail: detail.clone(),
         ml: *ml,
@@ -748,4 +809,40 @@ fn review_task(i: &Input, h: &Habit) -> Option<Task> {
         cost: cost.clone(),
         ..Task::default()
     })
+}
+
+pub fn known_tasks(i: &Input, p: &Profile, d: Day) -> Vec<Known> {
+    let mut r = Vec::new();
+    for h in &p.habits {
+        let (t, starts) = match h {
+            Habit::Series { .. } => (series_task(i, h, d), None),
+            Habit::Daily { .. } => (daily_task(h, d), None),
+            Habit::Review { .. } => (review_task(h), None),
+            Habit::FreeDay { to: Some(e), .. } if *e < d => (None, None),
+            Habit::FreeDay { from, .. } => (free_day_task(h, false), *from),
+        };
+        if let Some(task) = t {
+            r.push(Known {
+                starts,
+                ..Known::habit(task)
+            });
+        }
+    }
+    for h in &p.habits {
+        if let Habit::Daily {
+            id,
+            exam_version: Some(e),
+            focus,
+            ..
+        } = h
+        {
+            r.push(Known::extra(exam_version_task(id, e, focus.is_some())));
+        }
+        if let Some(t) = cancelled_version_task(h) {
+            r.push(Known::extra(t));
+        }
+    }
+    r.push(Known::extra(revision_task()));
+    r.push(Known::extra(practice_task(lab_label(p))));
+    r
 }

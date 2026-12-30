@@ -5,6 +5,7 @@ import { askForAttention } from "../window";
 import { Bottle } from "./Bottle";
 import { Button } from "./Button";
 import styles from "./FocusLayer.module.css";
+import { Stepper } from "./Stepper";
 import { TitleBar } from "./TitleBar";
 
 const MINUTE = 60000;
@@ -22,14 +23,6 @@ function Pick({ name, plan: p, onStart, onQuit }: PickProps) {
   }
   const [minutes, setMinutes] = useState(p.minutes);
   const [level, setLevel] = useState(p.options.find(isUsual)?.level ?? null);
-
-  function less() {
-    setMinutes(Math.max(p.least, minutes - p.step));
-  }
-
-  function more() {
-    setMinutes(Math.min(p.most, minutes + p.step));
-  }
 
   function start() {
     onStart(minutes, level);
@@ -58,13 +51,15 @@ function Pick({ name, plan: p, onStart, onQuit }: PickProps) {
         {p.options.map(renderOption)}
       </div>
       <div className={styles.stepper}>
-        <button aria-label="5 minutes less" disabled={minutes <= p.least} onClick={less}>
-          &minus;
-        </button>
-        <b aria-live="polite">{minutes} min</b>
-        <button aria-label="5 minutes more" disabled={minutes >= p.most} onClick={more}>
-          +
-        </button>
+        <Stepper
+          what="minutes"
+          unit="min"
+          value={minutes}
+          least={p.least}
+          most={p.most}
+          step={p.step}
+          onChange={setMinutes}
+        />
       </div>
       <div className={styles.buttons}>
         <Button kind="primary" size="large" data-first onClick={start}>

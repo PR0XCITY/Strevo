@@ -1,3 +1,4 @@
+use super::change::Known;
 use super::input::{WeekSetup, WORKOUT_CHOICES};
 use super::{custom_task, CustomTask, DayKind, DayPlan, Input, Override, Task, When};
 use crate::Day;
@@ -111,11 +112,11 @@ pub fn plan(i: &Input, w: &WeekSetup, d: Day) -> DayPlan {
         _ => usual,
     };
     let mut t = match k {
-        DayKind::Light => light_tasks(i, w),
+        DayKind::Light => light_tasks(i, w, d),
         _ => chosen_tasks(i, w, d),
     };
     if k == DayKind::Free {
-        t.extend(free_day_extras(i, w, usual == DayKind::Busy));
+        t.extend(free_day_extras(i, w, d, usual == DayKind::Busy));
     }
     for c in &i.customs {
         if is_custom_on(c, d, k) {
@@ -166,33 +167,27 @@ fn known_habit(s: &str) -> Option<&'static Habit> {
     None
 }
 
-fn active_habits<'a>(i: &Input, w: &'a WeekSetup) -> Vec<&'a str> {
+fn active_habits<'a>(i: &Input, w: &'a WeekSetup, d: Day) -> Vec<&'a str> {
     let mut r = Vec::new();
     for h in &w.habits {
-        if !i.is_paused(h) {
+        if !i.is_resting(d, h, h, h) {
             r.push(h.as_str());
         }
     }
     r
 }
 
-fn light_tasks(i: &Input, w: &WeekSetup) -> Vec<Task> {
+fn light_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
     let mut r = Vec::new();
-    for h in active_habits(i, w) {
+    for h in active_habits(i, w, d) {
         if h == WORKOUT || r.len() == 2 {
             continue;
         }
-        r.push(Task {
-            name: format!("{h}, 10 minutes"),
-            detail: "Tiny version, still counts".into(),
-            ml: 10,
-            minutes: 10,
-            cost: "Ten minutes keeps the habit alive on a hard day.".into(),
-            ..habit_task(h)
-        });
+        r.push(light_task(h));
     }
     r.push(Task {
         id: "wrk".into(),
+        key: "wrk".into(),
         name: "Walk, 10 minutes".into(),
         detail: "Only if you feel up to it".into(),
         ml: 10,
@@ -204,9 +199,21 @@ fn light_tasks(i: &Input, w: &WeekSetup) -> Vec<Task> {
     r
 }
 
+fn light_task(h: &str) -> Task {
+    Task {
+        key: format!("{h}:light"),
+        name: format!("{h}, 10 minutes"),
+        detail: "Tiny version, still counts".into(),
+        ml: 10,
+        minutes: 10,
+        cost: "Ten minutes keeps the habit alive on a hard day.".into(),
+        ..habit_task(h)
+    }
+}
+
 fn chosen_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
     let mut r = Vec::new();
-    for h in active_habits(i, w) {
+    for h in active_habits(i, w, d) {
         if h == WORKOUT {
             r.extend(workout_task(i, w, d));
         } else {
@@ -220,6 +227,7 @@ fn habit_task(s: &str) -> Task {
     let Some(h) = known_habit(s) else {
         return Task {
             id: s.into(),
+            key: s.into(),
             name: s.into(),
             detail: "Added by you".into(),
             ml: 20,
@@ -231,6 +239,7 @@ fn habit_task(s: &str) -> Task {
     };
     Task {
         id: h.name.into(),
+        key: h.name.into(),
         name: h.title.into(),
         detail: h.detail.into(),
         ml: h.ml,
@@ -255,6 +264,7 @@ fn workout_task(i: &Input, w: &WeekSetup, d: Day) -> Option<Task> {
     }
     Some(Task {
         id: "wrk".into(),
+        key: "wrk".into(),
         name: a.into(),
         detail: b.into(),
         ml: 20,
@@ -265,28 +275,41 @@ fn workout_task(i: &Input, w: &WeekSetup, d: Day) -> Option<Task> {
     })
 }
 
-fn free_day_extras(i: &Input, w: &WeekSetup, freed: bool) -> Vec<Task> {
+fn free_day_extras(i: &Input, w: &WeekSetup, d: Day, freed: bool) -> Vec<Task> {
     let mut r = Vec::new();
-    for h in active_habits(i, w) {
+    for h in active_habits(i, w, d) {
         if h == WORKOUT {
             continue;
         }
-        r.push(Task {
-            id: "deep".into(),
-            name: format!("A longer session: {}", h.to_lowercase()),
-            detail: "2 hours, no rush".into(),
-            ml: 30,
-            minutes: 120,
-            order: 6,
-            drop_rank: 2,
-            cost: "Free days are where the big jumps happen.".into(),
-            is_new: freed,
-            ..Task::default()
-        });
+        r.push(long_session_task(&h.to_lowercase(), freed));
         break;
     }
-    r.push(Task {
+    r.push(put_off_task(freed));
+    r
+}
+
+fn long_session_task(habit: &str, freed: bool) -> Task {
+    Task {
+        id: "deep".into(),
+        key: "deep".into(),
+        name: format!("A longer session: {habit}"),
+        head: "A longer session:".into(),
+        tail: habit.into(),
+        detail: "2 hours, no rush".into(),
+        ml: 30,
+        minutes: 120,
+        order: 6,
+        drop_rank: 2,
+        cost: "Free days are where the big jumps happen.".into(),
+        is_new: freed,
+        ..Task::default()
+    }
+}
+
+fn put_off_task(freed: bool) -> Task {
+    Task {
         id: "late".into(),
+        key: "late".into(),
         name: "One thing you keep putting off".into(),
         detail: "You know which one".into(),
         ml: 20,
@@ -296,7 +319,22 @@ fn free_day_extras(i: &Input, w: &WeekSetup, freed: bool) -> Vec<Task> {
         cost: "It gets heavier every week you carry it.".into(),
         is_new: freed,
         ..Task::default()
-    });
+    }
+}
+
+pub fn known_tasks(w: &WeekSetup) -> Vec<Known> {
+    let mut r = Vec::new();
+    let mut e = vec![
+        Known::extra(long_session_task("your first habit", false)),
+        Known::extra(put_off_task(false)),
+    ];
+    for h in &w.habits {
+        if h != WORKOUT {
+            r.push(Known::habit(habit_task(h)));
+            e.push(Known::extra(light_task(h)));
+        }
+    }
+    r.append(&mut e);
     r
 }
 

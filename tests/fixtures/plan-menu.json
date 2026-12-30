@@ -1,0 +1,152 @@
+{
+  "menus": {
+    "code": {
+      "canSkip": true,
+      "form": {
+        "key": "code",
+        "title": "One coding problem",
+        "name": "One coding problem",
+        "tail": "",
+        "detail": "Any difficulty counts",
+        "writesDetail": false,
+        "ml": 30,
+        "minutes": 40,
+        "removal": "One coding problem will stop from today on, and past days stay as they are."
+      }
+    },
+    "course": {
+      "canSkip": false,
+      "form": {
+        "key": "course",
+        "title": "Online course 1.3",
+        "name": "Online course",
+        "tail": "1.3",
+        "detail": "",
+        "writesDetail": true,
+        "ml": 30,
+        "minutes": 60,
+        "removal": "Online course has 9 parts left, due 15 Sep, and will stop from tomorrow on."
+      }
+    },
+    "rev": {
+      "canSkip": true,
+      "form": {
+        "key": "rev",
+        "title": "Review classes",
+        "name": "Review classes",
+        "tail": "",
+        "detail": "While it is fresh",
+        "writesDetail": false,
+        "ml": 20,
+        "minutes": 30,
+        "removal": "Review classes will stop from today on, and past days stay as they are."
+      }
+    },
+    "wrk": {
+      "canSkip": true,
+      "form": null
+    }
+  },
+  "skipped": [],
+  "skipNote": null,
+  "canBringBack": true,
+  "habits": [
+    {
+      "name": "Online course",
+      "detail": "30 ml, 60 min",
+      "isOn": true,
+      "form": {
+        "key": "course",
+        "title": "Online course 1.3",
+        "name": "Online course",
+        "tail": "1.3",
+        "detail": "",
+        "writesDetail": true,
+        "ml": 30,
+        "minutes": 60,
+        "removal": "Online course has 9 parts left, due 15 Sep, and will stop from tomorrow on."
+      }
+    },
+    {
+      "name": "One coding problem",
+      "detail": "30 ml, 40 min",
+      "isOn": true,
+      "form": {
+        "key": "code",
+        "title": "One coding problem",
+        "name": "One coding problem",
+        "tail": "",
+        "detail": "Any difficulty counts",
+        "writesDetail": false,
+        "ml": 30,
+        "minutes": 40,
+        "removal": "One coding problem will stop from today on, and past days stay as they are."
+      }
+    },
+    {
+      "name": "Review classes",
+      "detail": "20 ml, 30 min",
+      "isOn": true,
+      "form": {
+        "key": "rev",
+        "title": "Review classes",
+        "name": "Review classes",
+        "tail": "",
+        "detail": "While it is fresh",
+        "writesDetail": false,
+        "ml": 20,
+        "minutes": 30,
+        "removal": "Review classes will stop from today on, and past days stay as they are."
+      }
+    },
+    {
+      "name": "Class project, 2 hours",
+      "detail": "30 ml, 120 min",
+      "isOn": true,
+      "form": {
+        "key": "proj",
+        "title": "Class project, 2 hours",
+        "name": "Class project, 2 hours",
+        "tail": "",
+        "detail": "Next step only",
+        "writesDetail": false,
+        "ml": 30,
+        "minutes": 120,
+        "removal": "Class project, 2 hours will stop from today on, and past days stay as they are."
+      }
+    },
+    {
+      "name": "Own project, 2 hours",
+      "detail": "30 ml, 120 min, from 14 Dec",
+      "isOn": true,
+      "form": {
+        "key": "proj:2030-12-14",
+        "title": "Own project, 2 hours",
+        "name": "Own project, 2 hours",
+        "tail": "",
+        "detail": "Next step only",
+        "writesDetail": false,
+        "ml": 30,
+        "minutes": 120,
+        "removal": "Own project, 2 hours will stop from today on, and past days stay as they are."
+      }
+    },
+    {
+      "name": "Language, one lesson",
+      "detail": "20 ml, 45 min",
+      "isOn": true,
+      "form": {
+        "key": "lang",
+        "title": "Language, one lesson",
+        "name": "Language, one lesson",
+        "tail": "",
+        "detail": "Say it out loud",
+        "writesDetail": false,
+        "ml": 20,
+        "minutes": 45,
+        "removal": "Language, one lesson will stop from today on, and past days stay as they are."
+      }
+    }
+  ],
+  "removed": []
+}

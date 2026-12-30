@@ -66,6 +66,13 @@
   font-size: 14px;
 }
 
+.amount {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 4px 16px;
+}
+
 .buttons {
   display: flex;
   flex-wrap: wrap;

@@ -1,5 +1,6 @@
 mod day;
 mod error;
+pub mod full;
 pub mod glance;
 pub mod nudge;
 pub mod planner;

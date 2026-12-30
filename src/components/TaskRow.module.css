@@ -45,6 +45,26 @@
   color: var(--blue);
 }
 
+.more {
+  position: absolute;
+  top: 50%;
+  right: -30px;
+  margin-top: -22px;
+  opacity: 0;
+}
+
+.row:hover .more,
+.more:focus-visible,
+.held {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .more {
+    opacity: 1;
+  }
+}
+
 .fresh {
   animation: row 0.35s ease-out backwards;
 }

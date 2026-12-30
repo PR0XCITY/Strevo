@@ -1,0 +1,52 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.title {
+  margin-bottom: 4px;
+  font-size: 17px;
+}
+
+.row {
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.row + .row {
+  border-top: 1px solid var(--line);
+}
+
+.row [role="group"] button {
+  min-width: 62px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.text span,
+.removed {
+  color: var(--text-2);
+  font-size: 14px;
+}
+
+.text .quiet {
+  color: var(--text-2);
+}
+
+.removed {
+  margin-top: 10px;
+}

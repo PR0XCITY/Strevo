@@ -36,6 +36,10 @@ pub fn run() -> tauri::Result<()> {
         .invoke_handler(tauri::generate_handler![
             commands::load_view,
             commands::pour_task,
+            commands::skip_task,
+            commands::bring_back_task,
+            commands::edit_task,
+            commands::set_task_state,
             commands::toggle_holiday,
             commands::run_day_as,
             commands::toggle_class,

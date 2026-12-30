@@ -3,6 +3,10 @@ use tauri_build::{try_build, AppManifest, Attributes};
 const COMMANDS: &[&str] = &[
     "load_view",
     "pour_task",
+    "skip_task",
+    "bring_back_task",
+    "edit_task",
+    "set_task_state",
     "toggle_holiday",
     "run_day_as",
     "toggle_class",

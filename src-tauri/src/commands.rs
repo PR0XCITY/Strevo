@@ -1,11 +1,12 @@
 use crate::state::{today, Desk, Problem, Reply};
 use serde::Deserialize;
-use strevo_core::planner::{CustomTask, Level, Pour, When};
+use strevo_core::full::FullView;
+use strevo_core::planner::{CustomTask, Level, Pour, TaskEdit, TaskState, When};
 use strevo_core::store::{
     new_id, DeadlineDraft, FocusResult, GoalRow, Idea, RewardRow, Tier, WorkoutPlan, AT_HOME,
     SETUP_DONE, WEIGHTS_OPEN,
 };
-use strevo_core::view::{VerdictView, View};
+use strevo_core::view::VerdictView;
 use strevo_core::{Clock, Day, Moment, Weekday};
 use tauri::State;
 
@@ -29,13 +30,13 @@ pub enum Added {
 }
 
 #[tauri::command]
-pub fn load_view(k: State<Desk>, date: Option<Day>) -> Reply<View> {
+pub fn load_view(k: State<Desk>, date: Option<Day>) -> Reply<FullView> {
     let mut o = k.open()?;
     k.view(o.store()?, date)
 }
 
 #[tauri::command]
-pub fn pour_task(k: State<Desk>, date: Day, task: String, value: Pour) -> Reply<View> {
+pub fn pour_task(k: State<Desk>, date: Day, task: String, value: Pour) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.pour(today(), date, &task, value))?;
@@ -43,7 +44,39 @@ pub fn pour_task(k: State<Desk>, date: Day, task: String, value: Pour) -> Reply<
 }
 
 #[tauri::command]
-pub fn toggle_holiday(k: State<Desk>, date: Day) -> Reply<View> {
+pub fn skip_task(k: State<Desk>, date: Day, task: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.skip_task(today(), date, &task))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn bring_back_task(k: State<Desk>, date: Day, task: String) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.bring_back_task(today(), date, &task))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn edit_task(k: State<Desk>, date: Day, key: String, edit: TaskEdit) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.edit_task(today(), &key, &edit))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn set_task_state(k: State<Desk>, date: Day, key: String, state: TaskState) -> Reply<FullView> {
+    let mut o = k.open()?;
+    let s = o.store()?;
+    k.check(s.set_task_state(today(), &key, state))?;
+    k.view(s, Some(date))
+}
+
+#[tauri::command]
+pub fn toggle_holiday(k: State<Desk>, date: Day) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.toggle_holiday(today(), date))?;
@@ -51,7 +84,7 @@ pub fn toggle_holiday(k: State<Desk>, date: Day) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn run_day_as(k: State<Desk>, date: Day, weekday: Option<Weekday>) -> Reply<View> {
+pub fn run_day_as(k: State<Desk>, date: Day, weekday: Option<Weekday>) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.run_day_as(today(), date, weekday))?;
@@ -59,7 +92,7 @@ pub fn run_day_as(k: State<Desk>, date: Day, weekday: Option<Weekday>) -> Reply<
 }
 
 #[tauri::command]
-pub fn toggle_class(k: State<Desk>, date: Day, start: Clock, course: String) -> Reply<View> {
+pub fn toggle_class(k: State<Desk>, date: Day, start: Clock, course: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.toggle_class(today(), date, start, &course))?;
@@ -67,7 +100,7 @@ pub fn toggle_class(k: State<Desk>, date: Day, start: Clock, course: String) -> 
 }
 
 #[tauri::command]
-pub fn toggle_paper(k: State<Desk>, date: Day) -> Reply<View> {
+pub fn toggle_paper(k: State<Desk>, date: Day) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.toggle_paper(today(), date))?;
@@ -75,7 +108,7 @@ pub fn toggle_paper(k: State<Desk>, date: Day) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn add_task(k: State<Desk>, date: Day, name: String, when: When, ml: u32) -> Reply<View> {
+pub fn add_task(k: State<Desk>, date: Day, name: String, when: When, ml: u32) -> Reply<FullView> {
     if !TASK_SIZES.contains(&ml) {
         return Err(Problem("Pick one of the sizes.".into()));
     }
@@ -93,7 +126,7 @@ pub fn add_task(k: State<Desk>, date: Day, name: String, when: When, ml: u32) ->
 }
 
 #[tauri::command]
-pub fn add_goal(k: State<Desk>, date: Day, name: String) -> Reply<View> {
+pub fn add_goal(k: State<Desk>, date: Day, name: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.save(&GoalRow {
@@ -107,14 +140,12 @@ pub fn add_goal(k: State<Desk>, date: Day, name: String) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn remove_added(k: State<Desk>, date: Day, kind: Added, id: String) -> Reply<View> {
+pub fn remove_added(k: State<Desk>, date: Day, kind: Added, id: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     match kind {
         Added::Task => {
-            if let Some(r) = k.check(s.find::<CustomTask>(&[&id]))? {
-                k.check(s.remove(&r))?;
-            }
+            k.check(s.set_task_state(today(), &id, TaskState::Removed))?;
         }
         Added::Goal => {
             if let Some(r) = k.check(s.find::<GoalRow>(&[&id]))? {
@@ -126,7 +157,7 @@ pub fn remove_added(k: State<Desk>, date: Day, kind: Added, id: String) -> Reply
 }
 
 #[tauri::command]
-pub fn add_idea(k: State<Desk>, date: Day, name: String) -> Reply<View> {
+pub fn add_idea(k: State<Desk>, date: Day, name: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     let d = today();
@@ -140,7 +171,7 @@ pub fn add_idea(k: State<Desk>, date: Day, name: String) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn drop_idea(k: State<Desk>, date: Day, id: String) -> Reply<View> {
+pub fn drop_idea(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     if let Some(r) = k.check(s.find::<Idea>(&[&id]))? {
@@ -150,7 +181,7 @@ pub fn drop_idea(k: State<Desk>, date: Day, id: String) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn set_enjoy(k: State<Desk>, date: Day, items: Vec<String>) -> Reply<View> {
+pub fn set_enjoy(k: State<Desk>, date: Day, items: Vec<String>) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_enjoyed(&items))?;
@@ -158,7 +189,7 @@ pub fn set_enjoy(k: State<Desk>, date: Day, items: Vec<String>) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn set_rewards(k: State<Desk>, date: Day, rewards: RewardNames) -> Reply<View> {
+pub fn set_rewards(k: State<Desk>, date: Day, rewards: RewardNames) -> Reply<FullView> {
     let mut l = Vec::new();
     for (tier, name) in [
         (Tier::Day, rewards.day),
@@ -179,7 +210,7 @@ pub fn set_rewards(k: State<Desk>, date: Day, rewards: RewardNames) -> Reply<Vie
 }
 
 #[tauri::command]
-pub fn set_at_home(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
+pub fn set_at_home(k: State<Desk>, date: Day, on: bool) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_flag(AT_HOME, on, true))?;
@@ -187,7 +218,7 @@ pub fn set_at_home(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn set_weights_open(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
+pub fn set_weights_open(k: State<Desk>, date: Day, on: bool) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_flag(WEIGHTS_OPEN, on, false))?;
@@ -195,7 +226,7 @@ pub fn set_weights_open(k: State<Desk>, date: Day, on: bool) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn set_workout_week(k: State<Desk>, date: Day, week: Vec<WorkoutPlan>) -> Reply<View> {
+pub fn set_workout_week(k: State<Desk>, date: Day, week: Vec<WorkoutPlan>) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_workout_week(&week))?;
@@ -203,7 +234,7 @@ pub fn set_workout_week(k: State<Desk>, date: Day, week: Vec<WorkoutPlan>) -> Re
 }
 
 #[tauri::command]
-pub fn finish_setup(k: State<Desk>) -> Reply<View> {
+pub fn finish_setup(k: State<Desk>) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.set_flag(SETUP_DONE, true, false))?;
@@ -217,7 +248,7 @@ pub fn judge_deadline(k: State<Desk>, draft: DeadlineDraft) -> Reply<VerdictView
 }
 
 #[tauri::command]
-pub fn save_deadline(k: State<Desk>, date: Day, draft: DeadlineDraft) -> Reply<View> {
+pub fn save_deadline(k: State<Desk>, date: Day, draft: DeadlineDraft) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.save_deadline(today(), &draft))?;
@@ -225,7 +256,7 @@ pub fn save_deadline(k: State<Desk>, date: Day, draft: DeadlineDraft) -> Reply<V
 }
 
 #[tauri::command]
-pub fn close_deadline(k: State<Desk>, date: Day, id: String, done: bool) -> Reply<View> {
+pub fn close_deadline(k: State<Desk>, date: Day, id: String, done: bool) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.close_deadline(&id, done))?;
@@ -233,7 +264,7 @@ pub fn close_deadline(k: State<Desk>, date: Day, id: String, done: bool) -> Repl
 }
 
 #[tauri::command]
-pub fn delete_deadline(k: State<Desk>, date: Day, id: String) -> Reply<View> {
+pub fn delete_deadline(k: State<Desk>, date: Day, id: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.delete_deadline(&id))?;
@@ -246,7 +277,7 @@ pub fn start_focus(
     task: String,
     minutes: u32,
     level: Option<Level>,
-) -> Reply<View> {
+) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.start_focus(today(), Moment::now(), &task, minutes, level))?;
@@ -254,7 +285,7 @@ pub fn start_focus(
 }
 
 #[tauri::command]
-pub fn end_focus(k: State<Desk>, id: String, result: FocusResult) -> Reply<View> {
+pub fn end_focus(k: State<Desk>, id: String, result: FocusResult) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.end_focus(today(), Moment::now(), &id, result))?;
@@ -262,7 +293,7 @@ pub fn end_focus(k: State<Desk>, id: String, result: FocusResult) -> Reply<View>
 }
 
 #[tauri::command]
-pub fn claim_reward(k: State<Desk>, date: Day, tier: Tier) -> Reply<View> {
+pub fn claim_reward(k: State<Desk>, date: Day, tier: Tier) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.claim_reward(today(), Moment::now(), date, tier))?;
@@ -270,7 +301,7 @@ pub fn claim_reward(k: State<Desk>, date: Day, tier: Tier) -> Reply<View> {
 }
 
 #[tauri::command]
-pub fn end_reward(k: State<Desk>, date: Day, tier: Tier, period: String) -> Reply<View> {
+pub fn end_reward(k: State<Desk>, date: Day, tier: Tier, period: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.end_reward(tier, &period))?;
@@ -278,7 +309,7 @@ pub fn end_reward(k: State<Desk>, date: Day, tier: Tier, period: String) -> Repl
 }
 
 #[tauri::command]
-pub fn save_review(k: State<Desk>, date: Day, why: String) -> Reply<View> {
+pub fn save_review(k: State<Desk>, date: Day, why: String) -> Reply<FullView> {
     let mut o = k.open()?;
     let s = o.store()?;
     k.check(s.save_review(today(), date, &why))?;

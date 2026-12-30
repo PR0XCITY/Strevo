@@ -222,6 +222,53 @@ export interface RewardNames {
   month: string;
 }
 
+export interface TaskForm {
+  key: string;
+  title: string;
+  name: string;
+  tail: string;
+  detail: string;
+  writesDetail: boolean;
+  ml: number;
+  minutes: number;
+  removal: string;
+}
+
+export interface TaskEdit {
+  name: string | null;
+  detail: string | null;
+  ml: number | null;
+  minutes: number | null;
+}
+
+export type TaskState = "on" | "off" | "removed";
+
+export interface TaskMenu {
+  canSkip: boolean;
+  form: TaskForm | null;
+}
+
+export interface SkippedView {
+  id: string;
+  name: string;
+}
+
+export interface HabitView {
+  name: string;
+  detail: string;
+  isOn: boolean;
+  form: TaskForm;
+}
+
+export interface PlanView {
+  menus: Record<string, TaskMenu>;
+  skipped: SkippedView[];
+  skipNote: string | null;
+  canBringBack: boolean;
+  habits: HabitView[];
+  removed: HabitView[];
+}
+
 export interface IdeaView {
   id: string;
   name: string;
@@ -263,6 +310,7 @@ export interface View {
   ideas: IdeaView[];
   ideasLine: string;
   added: AddedItem[];
+  plan: PlanView;
 }
 
 export interface SeriesLine {
@@ -325,6 +373,22 @@ export function loadView(date: string | null) {
 
 export function pourTask(date: string, task: string, value: Pour) {
   return invoke<View>("pour_task", { date, task, value });
+}
+
+export function skipTask(date: string, task: string) {
+  return invoke<View>("skip_task", { date, task });
+}
+
+export function bringBackTask(date: string, task: string) {
+  return invoke<View>("bring_back_task", { date, task });
+}
+
+export function editTask(date: string, key: string, edit: TaskEdit) {
+  return invoke<View>("edit_task", { date, key, edit });
+}
+
+export function setTaskState(date: string, key: string, state: TaskState) {
+  return invoke<View>("set_task_state", { date, key, state });
 }
 
 export function toggleHoliday(date: string) {

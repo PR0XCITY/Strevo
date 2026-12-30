@@ -43,6 +43,15 @@ Each task has id, name, detail, ml, minutes, order, dropRank, cost, isNew. Add t
 
 User tasks (Every day, Class days, Free days, Just this day) are added after this with order 5. Inside an exam window only "Just this day" tasks appear.
 
+**Changes by the user.** They come after the tasks above and the user's own tasks, and before deadlines are placed.
+- Skipped, "Not today": the task leaves that date only. Its minutes are free for deadlines.
+- Edited: name, detail, ml and minutes hold from the day of the edit on. Earlier days keep what they had. A series and exam revision keep their part number or subject after the new name, and write their own detail line while it is empty.
+- Off or removed: the task leaves from that day on, until it is switched on again. Earlier days keep it. A habit that is off takes its exam version and cancelled class version with it. An exam version can also be removed alone.
+- A task that is already poured on a day stays on that day, whatever was changed.
+- A skipped, off or removed series day counts no parts, so the next day asks for them.
+- Deadlines, the exam paper and the lab exam cannot be skipped or changed here. The workout can only be skipped.
+- Skips are for today and later days. Past days never change.
+
 ## 3. Tasks for a day, public version
 No timetable. Each day is Busy, Free or Light. Busy weekdays and the hour the user is free from come from setup.
 - Light: first two habits as 10 minute versions, 10 ml each, plus a 10 minute walk. Nothing else.
@@ -85,6 +94,8 @@ It never blocks. The user can add it anyway. Unfinished minutes roll forward bec
 
 ## 6. Pouring
 - Done = full ml, half = half ml, undone = 0. Day fill = poured / total.
+- Skips: the first skip of a day also takes its ml out of the total. Every further skip keeps its ml in the total, so that day cannot fill up. When the first one is brought back, the next one is the first. A day needs at least one finished task to be full.
+- After a skip, an edit or a removal, today's logs get the new ml and total, so a full day stays full tomorrow.
 - A finished day keeps the total it had, stored on the day's last log, so later plan changes never rewrite the past.
 - Full day = 100 percent. Week reward = 5 full days Monday to Sunday. Month reward = 20 full days in the calendar month.
 - Streak counts days with at least one half pour. One dry day does not break it, two in a row do.

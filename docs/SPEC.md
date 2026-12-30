@@ -18,6 +18,10 @@ With a profile imported it knows classes, holidays, exams and personal habits. W
 
 **Today.** Headline, task list, bottle, next button, classes or kind of day, Still due, cost of leaving the next thing, 365 day strip, goals. Exam days show the paper and a "No paper for this one" button.
 
+Every task row has a small menu, on the dots or a right click. "Not today" hides it for that date, with Undo and Bring back. "Edit" changes name, detail, ml and minutes from today on. "Remove from my plan" asks once, then stops it from today on, and a series says how many parts are left and when it is due. Past days and logs never change. Skipped and removed tasks are not missed and not in the look back. Rules are in PLANNER.md.
+
+**Your habits (Settings).** Each habit and repeating task can be on or off and edited. Removed ones are listed with Bring back. Importing the profile again keeps all of this.
+
 **Timetable.** Week view with each class. Tap a class to cancel it, Holiday to clear a day, "This day runs as" to follow another weekday, on any date. New tasks fill freed time and are tagged New. Semester view shows classes, papers and lab exams.
 
 **+ Add.** Deadline, Task, Goal, Reward, Idea.
@@ -67,6 +71,8 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | class_cancel | date, start, course |
 | paper_override | date, has_paper |
 | task_custom | id, name, ml, minutes, when, date |
+| task_skip | date, task_id |
+| task_change | task_key, since, state (on, off, removed), name, detail, ml, minutes |
 | habit_state | habit_id, done_count, paused |
 | deadline | id, name, type, start, due, minutes_needed, minutes_done, status |
 | log | date, task_id, value (0, 0.5, 1), minutes, day_total, source (user, focus, leetcode), parts (series parts this log added) |
@@ -84,7 +90,7 @@ All ids are UUIDv7 text. All rows that sync have `updated` (hybrid logical clock
 | change | seq, hlc, device, table_name, row_id, json |
 | peer | device_id, name, key_ref, last_seen_hlc |
 
-Primary keys: `log` is (date, task_id), `reward_claim` is (tier, period), day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
+Primary keys: `log` and `task_skip` are (date, task_id), `task_change` is (task_key, since) and the newest row up to a day holds for that day, `reward_claim` is (tier, period), day tables use date. Settings such as nudge delay, start with Windows and paired devices stay on the device and never sync. Rows in `setting` carry a `local` flag for this.
 
 ## Profile file
 `personal/seed.json` is the shape. Validate it fully before writing anything: known schema number, real dates, times in order, unique ids, text lengths, file under 1 MB. A bad file changes nothing and names the first problem. On import, ask how many parts of a series are already done, starting from the value in the file. Importing again replaces the profile, never the logs.

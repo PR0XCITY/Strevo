@@ -17,6 +17,7 @@ import { Chip, ChipRow } from "../components/Chip";
 import { Sheet } from "../components/Sheet";
 import { errorText, useDesk } from "../desk";
 import { isDesktop } from "../window";
+import { HabitList } from "./HabitList";
 import styles from "./sheets.module.css";
 
 function AddedRow({ item: i }: { item: AddedItem }) {
@@ -190,6 +191,7 @@ export function SettingsSheet() {
         </Button>
       </div>
       {isDesktop && <StartupSection />}
+      <HabitList />
       {view.added.map(renderAdded)}
       <span className={styles.muted}>
         Strevo {status?.version}. Everything stays on this computer.

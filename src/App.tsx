@@ -9,6 +9,7 @@ import {
   type DayView,
   type DueView,
   type Level,
+  type TaskForm,
   type TaskView,
   type View,
 } from "./api";
@@ -56,6 +57,8 @@ export function App() {
   const [tab, setTab] = useState("today");
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [edited, setEdited] = useState<DueView | null>(null);
+  const [form, setForm] = useState<TaskForm | null>(null);
+  const [formFrom, setFormFrom] = useState<SheetName | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [motion, setMotion] = useState({ drops: 0, parties: 0 });
@@ -251,6 +254,17 @@ export function App() {
     setSheet("deadline");
   }
 
+  function editTask(f: TaskForm, from: SheetName | null) {
+    setForm(f);
+    setFormFrom(from);
+    setSheet("task");
+  }
+
+  function removeTask(f: TaskForm) {
+    setForm(f);
+    setSheet("remove");
+  }
+
   function show(date: string) {
     setMotion({ drops: 0, parties: 0 });
     void act(loadView(date));
@@ -299,6 +313,10 @@ export function App() {
     edited,
     editDue,
     focusOn,
+    form,
+    formFrom,
+    editTask,
+    removeTask,
   };
 
   function renderTab(t: (typeof TABS)[number]) {

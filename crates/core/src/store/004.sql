@@ -1,0 +1,2 @@
+CREATE TABLE task_skip (date TEXT NOT NULL, task_id TEXT NOT NULL, updated TEXT NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL, PRIMARY KEY (date, task_id)) STRICT;
+CREATE TABLE task_change (task_key TEXT NOT NULL, since TEXT NOT NULL, state TEXT NOT NULL, name TEXT, detail TEXT, ml INTEGER, minutes INTEGER, updated TEXT NOT NULL, device TEXT NOT NULL, deleted INTEGER NOT NULL, PRIMARY KEY (task_key, since)) STRICT;

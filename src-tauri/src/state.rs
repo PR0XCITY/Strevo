@@ -4,9 +4,9 @@ use serde::{Serialize, Serializer};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
+use strevo_core::full::{build_full_view, FullView};
 use strevo_core::glance::{build_glance, Glance};
 use strevo_core::store::{Export, Store};
-use strevo_core::view::{build_view, View};
 use strevo_core::{Day, Moment};
 
 pub type Reply<T> = Result<T, Problem>;
@@ -75,10 +75,10 @@ impl Desk {
         }
     }
 
-    pub fn view(&self, s: &Store, d: Option<Day>) -> Reply<View> {
+    pub fn view(&self, s: &Store, d: Option<Day>) -> Reply<FullView> {
         self.back_up_once(s);
         self.tell(Job::Look);
-        self.check(build_view(s, today(), d, Moment::now()))
+        self.check(build_full_view(s, today(), d, Moment::now()))
     }
 
     pub fn glance(&self, s: &Store, d: Day, now: Moment) -> Reply<Glance> {

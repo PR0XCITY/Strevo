@@ -1,3 +1,4 @@
+mod change;
 mod deadline;
 mod focus;
 mod input;
@@ -7,6 +8,10 @@ mod timetable;
 mod week;
 mod words;
 
+pub use change::{
+    is_open_on, list_known, task_form, Known, KnownKind, TaskChange, TaskEdit, TaskForm, TaskSkip,
+    TaskState,
+};
 pub(crate) use deadline::due_text;
 pub use deadline::{judge_deadline, list_due, DueLine, Fit, Verdict};
 pub use focus::{
@@ -43,6 +48,10 @@ pub struct Task {
     pub is_new: bool,
     pub is_deadline: bool,
     pub has_levels: bool,
+    pub key: String,
+    pub head: String,
+    pub tail: String,
+    pub writes_detail: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize)]
@@ -79,6 +88,8 @@ pub struct DayPlan {
     pub reminder: Option<String>,
     pub tasks: Vec<Task>,
     pub dropped: Vec<String>,
+    pub skipped: Vec<Task>,
+    pub skipped_ml: u32,
     pub capacity: i64,
     pub spare: i64,
 }
@@ -149,6 +160,7 @@ fn build_base_day(i: &Input, d: Day) -> DayPlan {
         Setup::Timetable(f) => timetable::plan(i, f, d),
         Setup::Week(w) => week::plan(i, w, d),
     };
+    change::apply_changes(i, &mut p);
     p.tasks = sort_tasks(p.tasks);
     p.spare = p.capacity - total_minutes(&p.tasks);
     p
@@ -178,6 +190,7 @@ fn sort_tasks(mut l: Vec<Task>) -> Vec<Task> {
 fn custom_task(c: &CustomTask, o: u8) -> Task {
     Task {
         id: c.id.clone(),
+        key: c.id.clone(),
         name: c.name.clone(),
         ml: c.ml,
         minutes: c.minutes,

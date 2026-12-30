@@ -135,7 +135,7 @@ impl Store {
         }
         let i = self.planner_input(today)?;
         let p = plan_day(&i, d);
-        let mut n = 0;
+        let mut n = p.skipped_ml;
         let mut f = None;
         for x in &p.tasks {
             n += x.ml;

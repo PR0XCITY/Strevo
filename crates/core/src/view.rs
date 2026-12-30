@@ -1,7 +1,8 @@
 use crate::planner::{
     count_streak, day_fill, done_label, full_days_in_month, full_days_in_week, full_days_line,
-    has_pour, list_due, plan_day, plan_days, plan_focus, skipped_line, ClassSlot, DayPlan,
-    ExamSlot, Fill, Fit, FocusPlan, Input, Level, Pour, Setup, Verdict, WHYS,
+    has_pour, list_due, list_known, plan_day, plan_days, plan_focus, skipped_line, ClassSlot,
+    DayPlan, ExamSlot, Fill, Fit, FocusPlan, Input, KnownKind, Level, Pour, Setup, TaskState,
+    Verdict, WHYS,
 };
 use crate::profile::{Habit, Profile, Target};
 use crate::store::{
@@ -395,7 +396,7 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Resu
         enjoy: s.enjoyed()?,
         ideas: newest_first(s.all()?),
         ideas_line: ideas_line(p),
-        added: added_items(s)?,
+        added: added_items(s, &i)?,
         day,
     })
 }
@@ -506,6 +507,9 @@ fn day_view(i: &Input, p: &DayPlan, f: Fill, reward_line: String, last: Level) -
             is_new: t.is_new,
             focus: plan_focus(i, d, t, last),
         });
+    }
+    if next.is_none() && !p.skipped.is_empty() && !f.is_full() {
+        cost = "Nothing else is open on this day.".into();
     }
     DayView {
         date: d,
@@ -668,7 +672,7 @@ pub(crate) fn shown_fill(i: &Input, p: &DayPlan) -> Fill {
     if f.total > 0 {
         return f;
     }
-    let mut n = 0;
+    let mut n = p.skipped_ml;
     for t in &p.tasks {
         n += t.ml;
     }
@@ -1091,23 +1095,17 @@ fn ideas_until(p: &Profile) -> Option<Day> {
     p.ideas_until
 }
 
-fn added_items(s: &Store) -> Result<Vec<AddedItem>> {
-    use crate::planner::{CustomTask, When};
+fn added_items(s: &Store, i: &Input) -> Result<Vec<AddedItem>> {
     let mut r = Vec::new();
-    for t in s.all::<CustomTask>()? {
-        let w = match (t.when, t.date) {
-            (When::EveryDay, _) => "Every day".into(),
-            (When::WorkDays, _) => "Class days".into(),
-            (When::FreeDays, _) => "Free days".into(),
-            (When::JustThisDay, Some(d)) => d.label(),
-            (When::JustThisDay, None) => "One day".into(),
-        };
-        r.push(AddedItem {
-            id: t.id,
-            kind: AddedKind::Task,
-            name: t.name,
-            detail: format!("Task, {w}, {} ml", t.ml),
-        });
+    for k in list_known(i) {
+        if let (KnownKind::OneDay, TaskState::On, Some(d)) = (k.kind, k.state, k.starts) {
+            r.push(AddedItem {
+                id: k.task.key,
+                kind: AddedKind::Task,
+                name: k.task.name,
+                detail: format!("Task, {}, {} ml", d.label(), k.task.ml),
+            });
+        }
     }
     for g in s.all::<GoalRow>()? {
         r.push(AddedItem {

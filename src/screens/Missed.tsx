@@ -78,7 +78,7 @@ export function Missed() {
         <h1>{l.length ? `If ${d.weekday} ended now` : "Nothing missed"}</h1>
         <p className={split.lead}>What's still open, and what leaving it does.</p>
         {l.map(renderRow)}
-        {!l.length && <div className={styles.empty}>Everything here is poured.</div>}
+        {!l.length && <div className={styles.empty}>{view.plan.skipped.length ? "Nothing here is open." : "Everything here is poured."}</div>}
         <div className={styles.title}>
           <h2>This week</h2>
           <Button size="small" onClick={lookBack}>
