@@ -56,6 +56,16 @@ impl Weekday {
     }
 }
 
+impl Day {
+    pub fn moment_at(self, minute: u32) -> Moment {
+        let t = self.0.and_time(NaiveTime::MIN) + TimeDelta::minutes(i64::from(minute));
+        match t.and_local_timezone(chrono::Local).earliest() {
+            Some(x) => Moment(x.timestamp_millis()),
+            None => Moment(t.and_utc().timestamp_millis()),
+        }
+    }
+}
+
 impl TryFrom<String> for Weekday {
     type Error = String;
 

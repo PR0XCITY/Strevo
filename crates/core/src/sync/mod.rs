@@ -6,6 +6,7 @@ mod message;
 mod offer;
 mod qr;
 mod round;
+mod status;
 
 pub use channel::{connect, set_timeouts, Channel, Purpose};
 pub use door::{Door, Guest};
@@ -15,6 +16,7 @@ pub use message::Hello;
 pub use offer::{join_pc, new_key, Joined, Offer, OFFER_SECONDS};
 pub use qr::{draw_qr, read_qr};
 pub use round::{answer_round, run_round, Book, Outcome, StoreBook};
+pub use status::{status_line, Side};
 
 use crate::Error;
 

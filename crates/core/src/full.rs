@@ -8,12 +8,15 @@ use crate::{Day, Moment, Result};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
+const EXAM_DAYS_AHEAD: i64 = 60;
+
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct FullView {
     #[serde(flatten)]
     pub view: View,
     pub plan: PlanView,
+    pub ahead: Option<String>,
     pub has_places: bool,
     pub wishes: Vec<WishList>,
 }
@@ -82,11 +85,26 @@ pub struct EnjoyedView {
     pub date: String,
 }
 
+fn next_exam(i: &Input, from: Day) -> Option<String> {
+    for n in 1..=EXAM_DAYS_AHEAD {
+        if let Some(x) = plan_day(i, from.plus(n)).exam {
+            if x.has_paper {
+                return Some(match n {
+                    1 => format!("{} tomorrow", x.exam),
+                    n => format!("{} in {n} days", x.exam),
+                });
+            }
+        }
+    }
+    None
+}
+
 pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Result<FullView> {
     let i = s.planner_input(today)?;
     Ok(FullView {
         view: build_view(s, today, date, now)?,
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
+        ahead: next_exam(&i, date.unwrap_or(today)),
         has_places: has_places(&s.all()?),
         wishes: wish_lists(s, today, date.unwrap_or(today))?,
     })

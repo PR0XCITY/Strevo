@@ -1,4 +1,5 @@
 use crate::planner::{due_text, first_part, plan_day, DayPlan, Input, Pour, Task};
+use crate::profile::Profile;
 use crate::store::{Store, SETUP_DONE};
 use crate::view::{focus_view, shown_fill, timer_view, value_of};
 use crate::{Day, Moment, Result};
@@ -42,12 +43,7 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
     let i = s.planner_input(today)?;
     let p = plan_day(&i, today);
     let f = shown_fill(&i, &p);
-    let mut l = Vec::new();
-    for t in &p.tasks {
-        if value_of(&i, today, &t.id) != Pour::Full {
-            l.push(t);
-        }
-    }
+    let l = open_tasks(&i, &p);
     let mut lines = Vec::new();
     for t in l.iter().take(LISTED_LINES) {
         lines.push(GlanceLine {
@@ -56,10 +52,6 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
         });
     }
     let profile = s.profile()?;
-    let name = match &profile {
-        Some(p) => p.name.trim(),
-        None => "",
-    };
     Ok(Glance {
         is_ready: profile.is_some() && s.flag(SETUP_DONE)?,
         poured: f.poured_halves / 2,
@@ -73,15 +65,30 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
         more: l.len() - lines.len(),
         lines,
         first: l.first().map(task_id),
-        title: if name.is_empty() {
-            "Hi, we have work to do".into()
-        } else {
-            format!("Hi {name}, we have work to do")
-        },
+        title: greeting_title(profile.as_ref()),
         text: work_text(&l),
         classes_end: last_class_end(&p),
         alarms: list_alarms(s, &i, now)?,
     })
+}
+
+pub(crate) fn greeting_title(p: Option<&Profile>) -> String {
+    match p {
+        Some(p) if !p.name.trim().is_empty() => {
+            format!("Hi {}, we have work to do", p.name.trim())
+        }
+        _ => "Hi, we have work to do".into(),
+    }
+}
+
+pub(crate) fn open_tasks<'a>(i: &Input, p: &'a DayPlan) -> Vec<&'a Task> {
+    let mut l = Vec::new();
+    for t in &p.tasks {
+        if value_of(i, p.date, &t.id) != Pour::Full {
+            l.push(t);
+        }
+    }
+    l
 }
 
 fn task_id(t: &&Task) -> String {
@@ -97,7 +104,7 @@ fn due_of(i: &Input, d: Day, t: &Task) -> Option<String> {
     None
 }
 
-fn work_text(l: &[&Task]) -> String {
+pub(crate) fn work_text(l: &[&Task]) -> String {
     let mut n = Vec::new();
     for t in l {
         n.push(first_part(&t.name));

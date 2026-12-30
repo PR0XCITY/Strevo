@@ -1,6 +1,7 @@
 use super::rows::Setting;
 use super::Store;
 use crate::nudge::NudgeState;
+use crate::remind::REMINDER_CHOICES;
 use crate::{Day, Error, Result};
 
 pub const STARTUP: &str = "startup";
@@ -9,6 +10,8 @@ pub const COLOURS: [&str; 4] = ["amber", "sage", "blue", "rose"];
 const USUAL_MINUTES: u32 = 10;
 const MINUTES: &str = "nudge_minutes";
 const COLOUR: &str = "colour";
+const REMINDER: &str = "reminder";
+const USUAL_REMINDER: &str = "Evening";
 const STATE: &str = "nudge_state";
 
 impl Store {
@@ -40,6 +43,22 @@ impl Store {
             return Err(Error::Invalid("Pick one of the four colours.".into()));
         }
         self.save_local(COLOUR, c.into())
+    }
+
+    pub fn reminder(&self) -> Result<String> {
+        if let Some(s) = self.find::<Setting>(&[REMINDER])? {
+            if REMINDER_CHOICES.contains(&s.value.as_str()) {
+                return Ok(s.value);
+            }
+        }
+        Ok(USUAL_REMINDER.into())
+    }
+
+    pub fn set_reminder(&mut self, c: &str) -> Result<()> {
+        if !REMINDER_CHOICES.contains(&c) {
+            return Err(Error::Invalid("Pick one of the times.".into()));
+        }
+        self.save_local(REMINDER, c.into())
     }
 
     pub fn nudge_state(&self, today: Day) -> Result<NudgeState> {

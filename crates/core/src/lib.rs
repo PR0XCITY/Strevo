@@ -5,6 +5,7 @@ pub mod glance;
 pub mod nudge;
 pub mod planner;
 pub mod profile;
+pub mod remind;
 pub mod store;
 pub mod sync;
 pub mod view;

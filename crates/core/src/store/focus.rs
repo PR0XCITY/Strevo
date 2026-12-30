@@ -1,5 +1,5 @@
 use super::rows::*;
-use super::{read_rows, write, Store};
+use super::{read_rows, write, Cell, Store};
 use crate::planner::{plan_day, plan_focus, Level, LogSource, Pour, LEAST_MINUTES, MOST_MINUTES};
 use crate::{Day, Error, Moment, Result};
 
@@ -19,8 +19,8 @@ impl Store {
 
     pub fn open_sessions(&self) -> Result<Vec<FocusSession>> {
         let q = "SELECT * FROM focus_session
-                 WHERE deleted = 0 AND result IS NULL ORDER BY started";
-        read_rows(&self.c, q, &[])
+                 WHERE deleted = 0 AND result IS NULL AND device = ?1 ORDER BY started";
+        read_rows(&self.c, q, &[Cell::Text(self.device.clone())])
     }
 
     pub fn start_focus(
