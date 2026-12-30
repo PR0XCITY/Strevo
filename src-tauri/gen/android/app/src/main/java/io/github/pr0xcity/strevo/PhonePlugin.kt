@@ -110,10 +110,14 @@ class PhonePlugin(private val activity: Activity) : Plugin(activity) {
   @Command
   fun openAddress(invoke: Invoke) {
     val a = Uri.parse(invoke.parseArgs(AddressArgs::class.java).address)
+    if (a.scheme != "https") {
+      answer(invoke, false)
+      return
+    }
     val i = Intent(Intent.ACTION_VIEW, a).addCategory(Intent.CATEGORY_BROWSABLE)
     try {
       activity.startActivity(i)
-      answer(invoke, a.scheme == "https")
+      answer(invoke, true)
     } catch (_: ActivityNotFoundException) {
       answer(invoke, false)
     }
