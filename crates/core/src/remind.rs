@@ -1,6 +1,6 @@
 use crate::glance::{greeting_title, open_tasks, work_text};
 use crate::planner::{day_fill, list_due, plan_day};
-use crate::store::{Store, SETUP_DONE};
+use crate::store::Store;
 use crate::{Day, Moment, Result};
 use serde::Serialize;
 
@@ -27,12 +27,11 @@ fn minute_for(choice: &str) -> Option<u32> {
 
 pub fn list_reminders(s: &Store, today: Day, now: Moment) -> Result<Vec<Reminder>> {
     let mut l = Vec::new();
-    let profile = s.profile()?;
-    if profile.is_none() || !s.flag(SETUP_DONE)? {
+    if !s.is_ready()? {
         return Ok(l);
     }
     let i = s.planner_input(today)?;
-    let title = greeting_title(profile.as_ref());
+    let title = greeting_title(&s.user_name()?);
     let minute = minute_for(&s.reminder()?);
     for n in 0..DAYS_AHEAD {
         let d = today.plus(n);

@@ -1,4 +1,10 @@
 mod check;
+mod pack;
+mod plain;
+mod prompt;
+
+pub use pack::{describe, describe_dates, pack_of, read_pack, ClassPack, Section};
+pub use prompt::timetable_prompt;
 
 use crate::{Clock, Day, Error, Result, Weekday};
 use serde::{Deserialize, Serialize};
@@ -117,6 +123,7 @@ pub struct Exam {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Paper {
     pub date: Day,
+    #[serde(default)]
     pub slot: String,
     pub course: Option<String>,
     pub has_paper: bool,
@@ -335,23 +342,24 @@ pub fn read_profile(b: &[u8]) -> Result<Profile> {
     let v: serde_json::Value = match serde_json::from_slice(b) {
         Ok(v) => v,
         Err(e) => {
-            let m = format!("The file is not valid JSON, see line {}.", e.line());
+            let m = format!(
+                "The file is not valid JSON. It breaks off or has a typo at line {}.",
+                e.line()
+            );
             return Err(Error::Profile(m));
         }
     };
     if v.get("schema").and_then(serde_json::Value::as_u64) != Some(u64::from(SCHEMA)) {
         return Err(Error::Profile(
-            "This file is not a schema 1 profile.".into(),
+            "This is not a Strevo file. It has to start with \"schema\": 1, a schema 1 profile."
+                .into(),
         ));
     }
     let p: Profile = match serde_path_to_error::deserialize(&v) {
         Ok(p) => p,
         Err(e) => {
-            let m = match e.path().to_string().as_str() {
-                "." => format!("Problem in the file: {}.", e.inner()),
-                w => format!("Problem at {w}: {}.", e.inner()),
-            };
-            return Err(Error::Profile(m));
+            let at = e.path().to_string();
+            return Err(Error::Profile(plain::explain(&at, &e.inner().to_string())));
         }
     };
     match check::find_first_problem(&p, &v) {

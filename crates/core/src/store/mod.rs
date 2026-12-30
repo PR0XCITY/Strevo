@@ -11,6 +11,7 @@ mod merge;
 mod migrate;
 mod nudges;
 mod rows;
+mod setup;
 mod wishes;
 
 pub use actions::{list_backups, AT_HOME, SETUP_DONE, WEIGHTS_OPEN};
@@ -24,21 +25,17 @@ pub use finds::{Kept, CLAUDE};
 pub use merge::{Batch, Change, Peer, Seen};
 pub use nudges::{NUDGE_CHOICES, STARTUP};
 pub use rows::*;
+pub(crate) use setup::has_own_workouts;
+pub use setup::{has_habits, WeekDraft};
 pub use wishes::{find_wish, has_places, live_wishes, named_reward, WishDraft};
 
-use crate::planner::{Cancel, CustomTask, HabitState, Input, Log, Override, Setup};
-use crate::profile::{read_profile, Habit, Profile};
-use crate::{Day, Error, Result};
+use crate::{Error, Result};
 use clock::{ensure_device, next_stamp};
 use rusqlite::types::{Value as Cell, ValueRef};
 use rusqlite::{params_from_iter, Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use serde_json::{Map, Value};
-use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Duration;
-
-const PROFILE_ID: &str = "profile";
-const WEEK_SETTING: &str = "week";
 
 type Fields = Map<String, Value>;
 
@@ -126,154 +123,8 @@ impl Store {
     }
 
     pub fn find<R: Record>(&self, k: &[&str]) -> Result<Option<R>> {
-        let q = format!(
-            "SELECT * FROM \"{}\" WHERE deleted = 0 AND {}",
-            R::TABLE,
-            key_filter(R::KEYS)
-        );
-        let mut p = Vec::new();
-        for s in k {
-            p.push(Cell::Text((*s).into()));
-        }
-        Ok(read_rows(&self.c, &q, &p)?.pop())
+        find_row(&self.c, k)
     }
-
-    pub fn set_day(&mut self, d: Day, o: Option<Override>) -> Result<()> {
-        let l: Vec<Cancel> = self.all()?;
-        let t = self.c.transaction()?;
-        for x in l {
-            if x.date == d {
-                write(&t, &self.device, &x, true)?;
-            }
-        }
-        let r = DayOverride {
-            date: d,
-            runs_as: match o {
-                Some(Override::Off) => Some(RunsAsDay::Off),
-                Some(Override::RunsAs(w)) => Some(RunsAsDay::Weekday(w)),
-                _ => None,
-            },
-            kind: match o {
-                Some(Override::Kind(k)) => Some(k),
-                _ => None,
-            },
-        };
-        write(&t, &self.device, &r, o.is_none())?;
-        t.commit()?;
-        Ok(())
-    }
-
-    pub fn import_profile(
-        &mut self,
-        b: &[u8],
-        parts: &BTreeMap<String, u32>,
-        today: Day,
-    ) -> Result<Profile> {
-        let p = read_profile(b)?;
-        let l: Vec<HabitRow> = self.all()?;
-        let t = self.c.transaction()?;
-        let r = ProfileDoc {
-            id: PROFILE_ID.into(),
-            json: serde_json::to_string(&p)?,
-            imported_at: today,
-        };
-        write(&t, &self.device, &r, false)?;
-        actions::seed_from_profile(&t, &self.device, &p, today)?;
-        for h in &p.habits {
-            let Habit::Series {
-                id,
-                groups,
-                per_group,
-                done_at_import,
-                ..
-            } = h
-            else {
-                continue;
-            };
-            let n = *parts.get(id).unwrap_or(done_at_import);
-            let r = HabitRow {
-                habit_id: id.clone(),
-                done_count: n.min(groups * per_group),
-                as_of: Some(today.plus(-1)),
-                paused: is_paused(&l, id),
-            };
-            write(&t, &self.device, &r, false)?;
-        }
-        t.commit()?;
-        Ok(p)
-    }
-
-    pub fn profile(&self) -> Result<Option<Profile>> {
-        match self.find::<ProfileDoc>(&[PROFILE_ID])? {
-            Some(r) => Ok(Some(serde_json::from_str(&r.json)?)),
-            None => Ok(None),
-        }
-    }
-
-    pub fn save_week_setup(&mut self, w: &crate::planner::WeekSetup) -> Result<()> {
-        self.save(&Setting {
-            key: WEEK_SETTING.into(),
-            value: serde_json::to_string(w)?,
-            local: false,
-        })
-    }
-
-    fn setup(&self) -> Result<Setup> {
-        if let Some(p) = self.profile()? {
-            return Ok(Setup::Timetable(Box::new(p)));
-        }
-        match self.find::<Setting>(&[WEEK_SETTING])? {
-            Some(r) => Ok(Setup::Week(serde_json::from_str(&r.value)?)),
-            None => Ok(Setup::Week(Default::default())),
-        }
-    }
-
-    pub fn planner_input(&self, today: Day) -> Result<Input> {
-        let mut i = Input::new(today, self.setup()?);
-        for r in self.all::<DayOverride>()? {
-            let o = match (r.runs_as, r.kind) {
-                (Some(RunsAsDay::Off), _) => Override::Off,
-                (Some(RunsAsDay::Weekday(w)), _) => Override::RunsAs(w),
-                (None, Some(k)) => Override::Kind(k),
-                (None, None) => continue,
-            };
-            i.overrides.insert(r.date, o);
-        }
-        i.cancels = self.all()?;
-        for r in self.all::<PaperOverride>()? {
-            i.papers.insert(r.date, r.has_paper);
-        }
-        i.customs = self.all::<CustomTask>()?;
-        for r in self.all::<HabitRow>()? {
-            let h = HabitState {
-                done_count: r.done_count,
-                as_of: r.as_of,
-                paused: r.paused,
-            };
-            i.habits.insert(r.habit_id, h);
-        }
-        for r in self.all::<WorkoutPlan>()? {
-            i.workouts.insert(r.weekday, (r.name, r.detail));
-        }
-        for r in self.all::<DeadlineRow>()? {
-            i.deadlines.push(r.into());
-        }
-        for r in self.all::<Log>()? {
-            i.logs.entry(r.date).or_default().push(r);
-        }
-        i.skips = self.all()?;
-        i.changes = self.all()?;
-        Ok(i)
-    }
-}
-
-fn is_paused(l: &[HabitRow], id: &str) -> bool {
-    for h in l {
-        if h.habit_id == id {
-            return h.paused;
-        }
-    }
-    false
 }
 
 fn key_filter(k: &[&str]) -> String {
@@ -397,6 +248,19 @@ fn read_all<R: Record>(c: &Connection) -> Result<Vec<R>> {
         R::TABLE
     );
     read_rows(c, &q, &[])
+}
+
+fn find_row<R: Record>(c: &Connection, k: &[&str]) -> Result<Option<R>> {
+    let q = format!(
+        "SELECT * FROM \"{}\" WHERE deleted = 0 AND {}",
+        R::TABLE,
+        key_filter(R::KEYS)
+    );
+    let mut p = Vec::new();
+    for s in k {
+        p.push(Cell::Text((*s).into()));
+    }
+    Ok(read_rows(c, &q, &p)?.pop())
 }
 
 fn read_cells(c: &Connection, q: &str, p: &[Cell]) -> Result<Vec<Fields>> {

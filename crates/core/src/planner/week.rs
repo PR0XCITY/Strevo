@@ -1,7 +1,7 @@
 use super::change::Known;
 use super::input::{WeekSetup, WORKOUT_CHOICES};
 use super::{custom_task, CustomTask, DayKind, DayPlan, Input, Override, Task, When};
-use crate::Day;
+use crate::{Clock, Day, Weekday};
 
 const BEDTIME: i64 = 22 * 60 + 30;
 const FREE_DAY_MINUTES: i64 = 570;
@@ -9,7 +9,15 @@ const LIGHT_DAY_MINUTES: i64 = 60;
 const BUSY_REST: i64 = 90;
 const HABIT_ORDER: u8 = 3;
 pub const LEVELLED: &str = "Coding practice";
-const WORKOUT: &str = "Work out";
+pub const WORKOUT: &str = "Work out";
+pub const RESERVED: [&str; 7] = ["wrk", "deep", "late", "ppr", "rev", "lab", "fat"];
+pub const FREE_TIMES: [Clock; 5] = [
+    Clock::from_minutes(13 * 60),
+    Clock::from_minutes(15 * 60),
+    Clock::from_minutes(17 * 60),
+    Clock::from_minutes(19 * 60),
+    Clock::from_minutes(21 * 60),
+];
 
 struct Habit {
     name: &'static str,
@@ -143,6 +151,8 @@ pub fn plan(i: &Input, w: &WeekSetup, d: Day) -> DayPlan {
     DayPlan {
         date: d,
         free: f,
+        kind: Some(k),
+        busy_until: (k == DayKind::Busy).then_some(w.free_from),
         headline: h.into(),
         tasks: t,
         capacity: m,
@@ -150,7 +160,7 @@ pub fn plan(i: &Input, w: &WeekSetup, d: Day) -> DayPlan {
     }
 }
 
-fn usual_kind(w: &WeekSetup, d: Day) -> DayKind {
+pub fn usual_kind(w: &WeekSetup, d: Day) -> DayKind {
     if w.busy.contains(&d.weekday()) {
         DayKind::Busy
     } else {
@@ -177,7 +187,7 @@ fn active_habits<'a>(i: &Input, w: &'a WeekSetup, d: Day) -> Vec<&'a str> {
     r
 }
 
-fn light_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
+pub fn light_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
     let mut r = Vec::new();
     for h in active_habits(i, w, d) {
         if h == WORKOUT || r.len() == 2 {
@@ -211,7 +221,7 @@ fn light_task(h: &str) -> Task {
     }
 }
 
-fn chosen_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
+pub fn chosen_tasks(i: &Input, w: &WeekSetup, d: Day) -> Vec<Task> {
     let mut r = Vec::new();
     for h in active_habits(i, w, d) {
         if h == WORKOUT {
@@ -252,10 +262,16 @@ fn habit_task(s: &str) -> Task {
     }
 }
 
+impl WeekSetup {
+    pub fn session_on(&self, d: Weekday) -> (&'static str, &'static str) {
+        let n = self.sessions[d.index()] as usize;
+        let k = if self.gentle && n != 0 { 1 } else { n };
+        *WORKOUT_CHOICES.get(k).unwrap_or(&WORKOUT_CHOICES[0])
+    }
+}
+
 fn workout_task(i: &Input, w: &WeekSetup, d: Day) -> Option<Task> {
-    let n = w.sessions[d.weekday().index()] as usize;
-    let k = if w.gentle && n != 0 { 1 } else { n };
-    let (mut a, mut b) = *WORKOUT_CHOICES.get(k)?;
+    let (mut a, mut b) = w.session_on(d.weekday());
     if let Some((x, y)) = i.workouts.get(&d.weekday()) {
         (a, b) = (x, y);
     }
@@ -275,7 +291,7 @@ fn workout_task(i: &Input, w: &WeekSetup, d: Day) -> Option<Task> {
     })
 }
 
-fn free_day_extras(i: &Input, w: &WeekSetup, d: Day, freed: bool) -> Vec<Task> {
+pub fn free_day_extras(i: &Input, w: &WeekSetup, d: Day, freed: bool) -> Vec<Task> {
     let mut r = Vec::new();
     for h in active_habits(i, w, d) {
         if h == WORKOUT {

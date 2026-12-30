@@ -225,7 +225,6 @@
               "additionalProperties": false,
               "required": [
                 "date",
-                "slot",
                 "hasPaper"
               ],
               "properties": {

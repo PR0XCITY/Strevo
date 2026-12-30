@@ -1,8 +1,7 @@
 use crate::planner::{due_text, first_part, plan_day, DayPlan, Input, Pour, Task};
-use crate::profile::Profile;
-use crate::store::{Store, SETUP_DONE};
+use crate::store::Store;
 use crate::view::{focus_view, shown_fill, timer_view, value_of};
-use crate::{Day, Moment, Result};
+use crate::{Clock, Day, Moment, Result};
 use serde::Serialize;
 
 const LISTED_LINES: usize = 6;
@@ -52,9 +51,8 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
             due: due_of(&i, today, t),
         });
     }
-    let profile = s.profile()?;
     Ok(Glance {
-        is_ready: profile.is_some() && s.flag(SETUP_DONE)?,
+        is_ready: s.is_ready()?,
         poured: f.poured_halves / 2,
         total: f.total,
         is_full: f.is_full(),
@@ -66,7 +64,7 @@ pub fn build_glance(s: &Store, today: Day, now: Moment) -> Result<Glance> {
         more: l.len() - lines.len(),
         lines,
         first: l.first().map(task_id),
-        title: greeting_title(profile.as_ref()),
+        title: greeting_title(&s.user_name()?),
         text: work_text(&l),
         classes_end: last_class_end(&p),
         alarms: list_alarms(s, &i, now)?,
@@ -82,12 +80,11 @@ fn inbox_line(n: usize) -> Option<String> {
     }
 }
 
-pub(crate) fn greeting_title(p: Option<&Profile>) -> String {
-    match p {
-        Some(p) if !p.name.trim().is_empty() => {
-            format!("Hi {}, we have work to do", p.name.trim())
-        }
-        _ => "Hi, we have work to do".into(),
+pub(crate) fn greeting_title(name: &str) -> String {
+    if name.is_empty() {
+        "Hi, we have work to do".into()
+    } else {
+        format!("Hi {name}, we have work to do")
     }
 }
 
@@ -136,7 +133,7 @@ pub(crate) fn work_text(l: &[&Task]) -> String {
 }
 
 fn last_class_end(p: &DayPlan) -> Option<i64> {
-    let mut e = None;
+    let mut e = p.busy_until.map(Clock::minutes);
     for c in &p.classes {
         if !c.is_off {
             e = e.max(Some(c.end.minutes()));

@@ -27,6 +27,7 @@ pub use pour::{
 };
 
 pub use review::{full_days_line, skipped_line, WHYS};
+pub(crate) use week::{usual_kind, FREE_TIMES, RESERVED, WORKOUT};
 
 use crate::{Clock, Day, Weekday};
 use deadline::{allocate, deadline_task, Allocation};
@@ -56,8 +57,8 @@ pub struct Task {
 
 pub fn leetcode_task(i: &Input, p: &DayPlan) -> Option<String> {
     let l = match &i.setup {
-        Setup::Timetable(x) => timetable::leetcode_keys(x),
-        Setup::Week(_) => vec![week::LEVELLED.into()],
+        Setup::Timetable(x) if i.own.is_none() => timetable::leetcode_keys(x),
+        _ => vec![week::LEVELLED.into()],
     };
     for t in &p.tasks {
         if l.contains(&t.key) {
@@ -92,6 +93,8 @@ pub struct DayPlan {
     pub date: Day,
     pub note: String,
     pub free: String,
+    pub kind: Option<DayKind>,
+    pub busy_until: Option<Clock>,
     pub headline: String,
     pub classes: Vec<ClassSlot>,
     pub usual: Option<Weekday>,

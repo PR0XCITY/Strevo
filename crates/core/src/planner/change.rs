@@ -115,7 +115,7 @@ impl Input {
         b
     }
 
-    pub(super) fn state_on(&self, d: Day, key: &str) -> TaskState {
+    pub(crate) fn state_on(&self, d: Day, key: &str) -> TaskState {
         match self.change_on(d, key) {
             Some(c) => c.state,
             None => TaskState::On,

@@ -1,0 +1,2945 @@
+{
+  "today": "2030-09-03",
+  "isReady": true,
+  "hasProfile": false,
+  "semester": "",
+  "day": {
+    "date": "2030-09-03",
+    "label": "Tue 3 Sep",
+    "weekday": "Tue",
+    "previous": "2030-09-02",
+    "next": "2030-09-04",
+    "isOpen": true,
+    "note": "",
+    "reminder": null,
+    "free": "Free from 17:00",
+    "headline": "Busy day. Small pours.",
+    "isOff": false,
+    "canClear": false,
+    "runsAs": null,
+    "exam": null,
+    "classes": [],
+    "tasks": [
+      {
+        "id": "Study",
+        "name": "Study, 1 hour",
+        "detail": "One topic, phone in another room",
+        "cost": "It piles up and turns into a night of cramming.",
+        "ml": 30,
+        "value": 0.0,
+        "status": "30 ml",
+        "isNew": false,
+        "focus": {
+          "ask": "How long can you give it?",
+          "minutes": 60,
+          "least": 5,
+          "most": 180,
+          "step": 5,
+          "options": [
+            {
+              "name": "15 min",
+              "detail": "Just start",
+              "minutes": 15,
+              "level": null
+            },
+            {
+              "name": "25 min",
+              "detail": "One sitting",
+              "minutes": 25,
+              "level": null
+            },
+            {
+              "name": "45 min",
+              "detail": "Proper work",
+              "minutes": 45,
+              "level": null
+            },
+            {
+              "name": "60 min",
+              "detail": "Deep work",
+              "minutes": 60,
+              "level": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "Read",
+        "name": "Read 10 pages",
+        "detail": "Any book counts",
+        "cost": "Ten pages a day is a book or so a month. Zero is zero.",
+        "ml": 10,
+        "value": 0.0,
+        "status": "10 ml",
+        "isNew": false,
+        "focus": {
+          "ask": "How long can you give it?",
+          "minutes": 20,
+          "least": 5,
+          "most": 180,
+          "step": 5,
+          "options": [
+            {
+              "name": "15 min",
+              "detail": "Just start",
+              "minutes": 15,
+              "level": null
+            },
+            {
+              "name": "25 min",
+              "detail": "One sitting",
+              "minutes": 25,
+              "level": null
+            },
+            {
+              "name": "45 min",
+              "detail": "Proper work",
+              "minutes": 45,
+              "level": null
+            },
+            {
+              "name": "60 min",
+              "detail": "Deep work",
+              "minutes": 60,
+              "level": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "Side project",
+        "name": "Side project, 30 minutes",
+        "detail": "Smallest next step only",
+        "cost": "It stays an idea for one more day.",
+        "ml": 20,
+        "value": 0.0,
+        "status": "20 ml",
+        "isNew": false,
+        "focus": {
+          "ask": "How long can you give it?",
+          "minutes": 30,
+          "least": 5,
+          "most": 180,
+          "step": 5,
+          "options": [
+            {
+              "name": "15 min",
+              "detail": "Just start",
+              "minutes": 15,
+              "level": null
+            },
+            {
+              "name": "25 min",
+              "detail": "One sitting",
+              "minutes": 25,
+              "level": null
+            },
+            {
+              "name": "45 min",
+              "detail": "Proper work",
+              "minutes": 45,
+              "level": null
+            },
+            {
+              "name": "60 min",
+              "detail": "Deep work",
+              "minutes": 60,
+              "level": null
+            }
+          ]
+        }
+      },
+      {
+        "id": "wrk",
+        "name": "Strength, 30 min",
+        "detail": "Push, pull, legs, core",
+        "cost": "One missed session is fine. A missed week is not.",
+        "ml": 20,
+        "value": 0.0,
+        "status": "20 ml",
+        "isNew": false,
+        "focus": null
+      }
+    ],
+    "poured": 0,
+    "total": 80,
+    "percent": 0,
+    "isFull": false,
+    "newLine": null,
+    "dropLine": null,
+    "due": [],
+    "cost": "It piles up and turns into a night of cramming.",
+    "nextTask": {
+      "id": "Study",
+      "label": "Start: Study, 1 hour"
+    },
+    "rewardLine": "Add something worth filling this for"
+  },
+  "weekTitle": "Week of 2 Sep",
+  "previousWeek": "2030-08-27",
+  "nextWeek": "2030-09-10",
+  "week": [
+    {
+      "date": "2030-09-02",
+      "name": "Mon",
+      "short": "2 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-03",
+      "name": "Tue",
+      "short": "3 Sep",
+      "isPicked": true,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-04",
+      "name": "Wed",
+      "short": "4 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-05",
+      "name": "Thu",
+      "short": "5 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-06",
+      "name": "Fri",
+      "short": "6 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-07",
+      "name": "Sat",
+      "short": "7 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    },
+    {
+      "date": "2030-09-08",
+      "name": "Sun",
+      "short": "8 Sep",
+      "isPicked": false,
+      "note": "",
+      "isOff": false,
+      "canClear": false,
+      "exam": null,
+      "classes": [],
+      "percent": 0
+    }
+  ],
+  "months": [],
+  "labLabel": "",
+  "year": {
+    "title": "2030, day 246 of 365",
+    "pad": 1,
+    "months": [
+      {
+        "name": "Jan",
+        "column": 1
+      },
+      {
+        "name": "Feb",
+        "column": 5
+      },
+      {
+        "name": "Mar",
+        "column": 9
+      },
+      {
+        "name": "Apr",
+        "column": 13
+      },
+      {
+        "name": "May",
+        "column": 18
+      },
+      {
+        "name": "Jun",
+        "column": 22
+      },
+      {
+        "name": "Jul",
+        "column": 26
+      },
+      {
+        "name": "Aug",
+        "column": 31
+      },
+      {
+        "name": "Sep",
+        "column": 35
+      },
+      {
+        "name": "Oct",
+        "column": 40
+      },
+      {
+        "name": "Nov",
+        "column": 44
+      },
+      {
+        "name": "Dec",
+        "column": 48
+      }
+    ],
+    "days": [
+      {
+        "label": "Tue 1 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 2 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 3 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 4 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 5 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 6 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 7 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 8 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 9 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 10 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 11 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 12 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 13 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 14 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 15 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 16 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 17 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 18 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 19 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 20 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 21 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 22 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 23 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 24 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 25 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 26 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 27 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 28 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 29 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 30 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 31 Jan",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 1 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 2 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 3 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 4 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 5 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 6 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 7 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 8 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 9 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 10 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 11 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 12 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 13 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 14 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 15 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 16 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 17 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 18 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 19 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 20 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 21 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 22 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 23 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 24 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 25 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 26 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 27 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 28 Feb",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 1 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 2 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 3 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 4 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 5 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 6 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 7 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 8 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 9 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 10 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 11 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 12 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 13 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 14 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 15 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 16 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 17 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 18 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 19 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 20 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 21 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 22 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 23 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 24 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 25 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 26 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 27 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 28 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 29 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 30 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 31 Mar",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 1 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 2 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 3 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 4 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 5 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 6 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 7 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 8 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 9 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 10 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 11 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 12 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 13 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 14 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 15 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 16 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 17 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 18 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 19 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 20 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 21 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 22 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 23 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 24 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 25 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 26 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 27 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 28 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 29 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 30 Apr",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 1 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 2 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 3 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 4 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 5 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 6 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 7 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 8 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 9 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 10 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 11 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 12 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 13 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 14 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 15 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 16 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 17 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 18 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 19 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 20 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 21 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 22 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 23 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 24 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 25 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 26 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 27 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 28 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 29 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 30 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 31 May",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 1 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 2 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 3 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 4 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 5 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 6 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 7 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 8 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 9 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 10 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 11 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 12 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 13 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 14 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 15 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 16 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 17 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 18 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 19 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 20 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 21 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 22 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 23 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 24 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 25 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 26 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 27 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 28 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 29 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 30 Jun",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 1 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 2 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 3 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 4 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 5 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 6 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 7 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 8 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 9 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 10 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 11 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 12 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 13 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 14 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 15 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 16 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 17 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 18 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 19 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 20 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 21 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 22 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 23 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 24 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 25 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 26 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 27 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 28 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 29 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 30 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 31 Jul",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 1 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 2 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 3 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 4 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 5 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 6 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 7 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 8 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 9 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 10 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 11 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 12 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 13 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 14 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 15 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 16 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 17 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 18 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 19 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 20 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 21 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 22 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 23 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 24 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 25 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 26 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 27 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 28 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 29 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 30 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 31 Aug",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 1 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 2 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 3 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": true
+      },
+      {
+        "label": "Wed 4 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 5 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 6 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 7 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 8 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 9 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 10 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 11 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 12 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 13 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 14 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 15 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 16 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 17 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 18 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 19 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 20 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 21 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 22 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 23 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 24 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 25 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 26 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 27 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 28 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 29 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 30 Sep",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 1 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 2 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 3 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 4 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 5 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 6 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 7 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 8 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 9 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 10 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 11 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 12 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 13 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 14 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 15 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 16 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 17 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 18 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 19 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 20 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 21 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 22 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 23 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 24 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 25 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 26 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 27 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 28 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 29 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 30 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 31 Oct",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 1 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 2 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 3 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 4 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 5 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 6 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 7 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 8 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 9 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 10 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 11 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 12 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 13 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 14 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 15 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 16 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 17 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 18 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 19 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 20 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 21 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 22 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 23 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 24 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 25 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 26 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 27 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 28 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 29 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 30 Nov",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 1 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 2 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 3 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 4 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 5 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 6 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 7 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 8 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 9 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 10 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 11 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 12 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 13 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 14 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 15 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 16 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 17 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 18 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 19 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 20 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 21 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 22 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 23 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 24 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Wed 25 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Thu 26 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Fri 27 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sat 28 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Sun 29 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Mon 30 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      },
+      {
+        "label": "Tue 31 Dec",
+        "percent": 0,
+        "mark": "none",
+        "isPicked": false
+      }
+    ]
+  },
+  "goals": [],
+  "streak": 0,
+  "streakLine": "",
+  "focus": null,
+  "timer": null,
+  "review": {
+    "isDue": false,
+    "line": "No full days yet this week. That is information, not a verdict.",
+    "skipped": "No finished days to look back on yet.",
+    "why": null,
+    "whys": [
+      {
+        "name": "Tired",
+        "fix": "Sleep first. Pick shorter sessions until Wednesday, but still start every day."
+      },
+      {
+        "name": "Too much on",
+        "fix": "Park one thing today. Three done beats six half done."
+      },
+      {
+        "name": "Forgot",
+        "fix": "Set the first nudge to 5 minutes, and keep the phone app on your home screen."
+      },
+      {
+        "name": "Phone",
+        "fix": "Start each focus with the phone in another room. Scrolling is the reward, not the warm-up."
+      },
+      {
+        "name": "Went fine",
+        "fix": "Change nothing. Boring and steady is what works."
+      }
+    ]
+  },
+  "deadlineForm": {
+    "kinds": [
+      "Assignment",
+      "Work",
+      "Errand",
+      "Test"
+    ],
+    "hint": "What needs to be done?",
+    "first": "2030-09-03",
+    "due": "2030-09-06"
+  },
+  "workout": {
+    "title": "Your training week",
+    "isLocked": false,
+    "lockNote": "",
+    "avoid": [],
+    "sessions": [
+      {
+        "date": "2030-09-02",
+        "weekday": "mon",
+        "short": "Mon",
+        "name": "Rest",
+        "detail": "Recovery is part of the plan",
+        "planName": "Rest",
+        "planDetail": "Recovery is part of the plan",
+        "value": 0.0,
+        "isRest": true,
+        "isOpen": true,
+        "isPicked": false
+      },
+      {
+        "date": "2030-09-03",
+        "weekday": "tue",
+        "short": "Tue",
+        "name": "Strength, 30 min",
+        "detail": "Push, pull, legs, core",
+        "planName": "Strength, 30 min",
+        "planDetail": "Push, pull, legs, core",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": true,
+        "isPicked": true
+      },
+      {
+        "date": "2030-09-04",
+        "weekday": "wed",
+        "short": "Wed",
+        "name": "Walk, 30 min",
+        "detail": "Any pace",
+        "planName": "Walk, 30 min",
+        "planDetail": "Any pace",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": false,
+        "isPicked": false
+      },
+      {
+        "date": "2030-09-05",
+        "weekday": "thu",
+        "short": "Thu",
+        "name": "Walk, 10 minutes",
+        "detail": "Only if you feel up to it",
+        "planName": "Strength, 30 min",
+        "planDetail": "Push, pull, legs, core",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": false,
+        "isPicked": false
+      },
+      {
+        "date": "2030-09-06",
+        "weekday": "fri",
+        "short": "Fri",
+        "name": "Walk, 30 min",
+        "detail": "Any pace",
+        "planName": "Walk, 30 min",
+        "planDetail": "Any pace",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": false,
+        "isPicked": false
+      },
+      {
+        "date": "2030-09-07",
+        "weekday": "sat",
+        "short": "Sat",
+        "name": "Cycle, 30 min",
+        "detail": "Easy pace",
+        "planName": "Cycle, 30 min",
+        "planDetail": "Easy pace",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": false,
+        "isPicked": false
+      },
+      {
+        "date": "2030-09-08",
+        "weekday": "sun",
+        "short": "Sun",
+        "name": "Stretch or yoga, 20 min",
+        "detail": "Slow is the point",
+        "planName": "Stretch or yoga, 20 min",
+        "planDetail": "Slow is the point",
+        "value": 0.0,
+        "isRest": false,
+        "isOpen": false,
+        "isPicked": false
+      }
+    ],
+    "target": null
+  },
+  "shelf": [
+    {
+      "tier": "day",
+      "name": "Add something worth filling this for",
+      "when": "After a full day",
+      "percent": 0,
+      "isFull": false,
+      "isOpen": false,
+      "isTimed": false,
+      "ends": null
+    },
+    {
+      "tier": "week",
+      "name": "Add something worth filling this for",
+      "when": "0 of 5 full days this week",
+      "percent": 0,
+      "isFull": false,
+      "isOpen": false,
+      "isTimed": false,
+      "ends": null
+    },
+    {
+      "tier": "month",
+      "name": "Add something worth filling this for",
+      "when": "0 of 20 full days this month",
+      "percent": 0,
+      "isFull": false,
+      "isOpen": false,
+      "isTimed": false,
+      "ends": null
+    }
+  ],
+  "rewards": {},
+  "atHome": false,
+  "enjoy": [],
+  "ideas": [],
+  "ideasLine": "They're safe here, so they do not eat the current plan.",
+  "added": [],
+  "plan": {
+    "menus": {
+      "Read": {
+        "canSkip": true,
+        "form": {
+          "key": "Read",
+          "title": "Read 10 pages",
+          "name": "Read 10 pages",
+          "tail": "",
+          "detail": "Any book counts",
+          "writesDetail": false,
+          "ml": 10,
+          "minutes": 20,
+          "removal": "Read 10 pages will stop from today on, and past days stay as they are."
+        }
+      },
+      "Side project": {
+        "canSkip": true,
+        "form": {
+          "key": "Side project",
+          "title": "Side project, 30 minutes",
+          "name": "Side project, 30 minutes",
+          "tail": "",
+          "detail": "Smallest next step only",
+          "writesDetail": false,
+          "ml": 20,
+          "minutes": 30,
+          "removal": "Side project, 30 minutes will stop from today on, and past days stay as they are."
+        }
+      },
+      "Study": {
+        "canSkip": true,
+        "form": {
+          "key": "Study",
+          "title": "Study, 1 hour",
+          "name": "Study, 1 hour",
+          "tail": "",
+          "detail": "One topic, phone in another room",
+          "writesDetail": false,
+          "ml": 30,
+          "minutes": 60,
+          "removal": "Study, 1 hour will stop from today on, and past days stay as they are."
+        }
+      },
+      "wrk": {
+        "canSkip": true,
+        "form": null
+      }
+    },
+    "skipped": [],
+    "skipNote": null,
+    "canBringBack": true,
+    "habits": [
+      {
+        "name": "Study, 1 hour",
+        "detail": "30 ml, 60 min",
+        "isOn": true,
+        "form": {
+          "key": "Study",
+          "title": "Study, 1 hour",
+          "name": "Study, 1 hour",
+          "tail": "",
+          "detail": "One topic, phone in another room",
+          "writesDetail": false,
+          "ml": 30,
+          "minutes": 60,
+          "removal": "Study, 1 hour will stop from today on, and past days stay as they are."
+        }
+      },
+      {
+        "name": "Read 10 pages",
+        "detail": "10 ml, 20 min",
+        "isOn": true,
+        "form": {
+          "key": "Read",
+          "title": "Read 10 pages",
+          "name": "Read 10 pages",
+          "tail": "",
+          "detail": "Any book counts",
+          "writesDetail": false,
+          "ml": 10,
+          "minutes": 20,
+          "removal": "Read 10 pages will stop from today on, and past days stay as they are."
+        }
+      },
+      {
+        "name": "Side project, 30 minutes",
+        "detail": "20 ml, 30 min",
+        "isOn": true,
+        "form": {
+          "key": "Side project",
+          "title": "Side project, 30 minutes",
+          "name": "Side project, 30 minutes",
+          "tail": "",
+          "detail": "Smallest next step only",
+          "writesDetail": false,
+          "ml": 20,
+          "minutes": 30,
+          "removal": "Side project, 30 minutes will stop from today on, and past days stay as they are."
+        }
+      }
+    ],
+    "removed": []
+  },
+  "ahead": null,
+  "hasPlaces": false,
+  "wishes": [
+    {
+      "tier": "day",
+      "title": "After a full day",
+      "isEmpty": true,
+      "lockNote": null,
+      "wishes": [],
+      "enjoyed": []
+    },
+    {
+      "tier": "week",
+      "title": "After 5 full days",
+      "isEmpty": true,
+      "lockNote": null,
+      "wishes": [],
+      "enjoyed": []
+    },
+    {
+      "tier": "month",
+      "title": "After 20 full days",
+      "isEmpty": true,
+      "lockNote": null,
+      "wishes": [],
+      "enjoyed": []
+    }
+  ],
+  "inbox": {
+    "isShown": false,
+    "finds": []
+  },
+  "suggestion": null,
+  "weight": {
+    "now": null,
+    "goal": null,
+    "quiet": "Log it now and then. Your line starts with the second one.",
+    "pace": null,
+    "chart": null,
+    "entries": [],
+    "first": "2030-09-03"
+  },
+  "gym": {
+    "isLocked": false,
+    "isOpen": true,
+    "note": null,
+    "day": "Tue 3 Sep",
+    "exercises": []
+  },
+  "setup": {
+    "needsHabits": false,
+    "hasFileHabits": false,
+    "hasLock": false,
+    "habits": [
+      "Study",
+      "Work out",
+      "Read",
+      "Side project"
+    ],
+    "busy": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "freeFrom": "17:00",
+    "line": "Busy Mon, Tue, Wed, Thu, Fri, free from 17:00.",
+    "choices": [
+      "Study",
+      "Coding practice",
+      "Work out",
+      "Read",
+      "Job hunt",
+      "Side project",
+      "Learn a language",
+      "Meditate",
+      "Write",
+      "Tidy up"
+    ],
+    "times": [
+      "13:00",
+      "15:00",
+      "17:00",
+      "19:00",
+      "21:00"
+    ]
+  },
+  "kinds": {
+    "kind": "busy",
+    "line": "Your plan starts after 17:00.",
+    "canChange": true,
+    "week": [
+      {
+        "date": "2030-09-02",
+        "kind": "busy",
+        "amount": "3 things",
+        "session": "Rest",
+        "canChange": false
+      },
+      {
+        "date": "2030-09-03",
+        "kind": "busy",
+        "amount": "4 things",
+        "session": "Strength, 30 min",
+        "canChange": true
+      },
+      {
+        "date": "2030-09-04",
+        "kind": "busy",
+        "amount": "4 things",
+        "session": "Walk, 30 min",
+        "canChange": true
+      },
+      {
+        "date": "2030-09-05",
+        "kind": "light",
+        "amount": "3 things",
+        "session": "Walk, 10 minutes",
+        "canChange": true
+      },
+      {
+        "date": "2030-09-06",
+        "kind": "busy",
+        "amount": "4 things",
+        "session": "Walk, 30 min",
+        "canChange": true
+      },
+      {
+        "date": "2030-09-07",
+        "kind": "free",
+        "amount": "6 things",
+        "session": "Cycle, 30 min",
+        "canChange": true
+      },
+      {
+        "date": "2030-09-08",
+        "kind": "free",
+        "amount": "6 things",
+        "session": "Stretch or yoga, 20 min",
+        "canChange": true
+      }
+    ]
+  }
+}

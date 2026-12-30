@@ -1,12 +1,15 @@
 use crate::body::{gym_view, weight_view, GymView, WeightView};
 use crate::claude::{inbox_view, suggestion_view, InboxView, SuggestionView};
 use crate::planner::{
-    is_open_on, list_known, plan_day, task_form, DayPlan, Input, Known, KnownKind, TaskForm,
-    TaskState,
+    is_open_on, list_known, plan_day, task_form, DayKind, DayPlan, Input, Known, KnownKind, Setup,
+    TaskForm, TaskState, WeekSetup, FREE_TIMES, HABIT_NAMES,
 };
-use crate::store::{find_wish, has_places, live_wishes, Place, Store, Tier, Wish, WishPick};
-use crate::view::{build_view, View};
-use crate::{Day, Moment, Result};
+use crate::store::{
+    find_wish, has_habits, has_own_workouts, has_places, live_wishes, Place, Store, Tier, Wish,
+    WishPick,
+};
+use crate::view::{build_view, things, View};
+use crate::{Clock, Day, Moment, Result, Weekday};
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -25,6 +28,41 @@ pub struct FullView {
     pub suggestion: Option<SuggestionView>,
     pub weight: WeightView,
     pub gym: GymView,
+    pub setup: SetupView,
+    pub kinds: Option<KindsView>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SetupView {
+    pub needs_habits: bool,
+    pub has_file_habits: bool,
+    pub has_lock: bool,
+    pub habits: Vec<String>,
+    pub busy: Vec<Weekday>,
+    pub free_from: Clock,
+    pub line: String,
+    pub choices: [&'static str; 10],
+    pub times: [Clock; 5],
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KindsView {
+    pub kind: DayKind,
+    pub line: String,
+    pub can_change: bool,
+    pub week: Vec<KindDay>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct KindDay {
+    pub date: Day,
+    pub kind: DayKind,
+    pub amount: String,
+    pub session: String,
+    pub can_change: bool,
 }
 
 #[derive(Debug, Serialize)]
@@ -117,8 +155,84 @@ pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) ->
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
         ahead: next_exam(&i, date.unwrap_or(today)),
         has_places: has_places(&s.all()?),
+        setup: setup_view(s, today)?,
+        kinds: kinds_view(&i, date.unwrap_or(today)),
         wishes: wish_lists(s, today, date.unwrap_or(today))?,
     })
+}
+
+fn setup_view(s: &Store, today: Day) -> Result<SetupView> {
+    let w = s.suggested_week(today)?;
+    Ok(SetupView {
+        needs_habits: s.needs_habits()?,
+        has_file_habits: s.profile()?.as_ref().is_some_and(has_habits),
+        has_lock: s.has_weight_lock()?,
+        line: week_line(&w),
+        habits: w.habits,
+        busy: w.busy,
+        free_from: w.free_from,
+        choices: HABIT_NAMES,
+        times: FREE_TIMES,
+    })
+}
+
+fn week_line(w: &WeekSetup) -> String {
+    if w.busy.is_empty() {
+        return "No busy days.".into();
+    }
+    let mut l = Vec::new();
+    for d in &w.busy {
+        l.push(d.short_name());
+    }
+    format!("Busy {}, free from {}.", l.join(", "), w.free_from)
+}
+
+fn kinds_view(i: &Input, d: Day) -> Option<KindsView> {
+    let Setup::Week(w) = &i.setup else {
+        return None;
+    };
+    let p = plan_day(i, d);
+    let kind = p.kind?;
+    let mut week = Vec::new();
+    for n in 0..7 {
+        let x = d.week_start().plus(n);
+        let q = plan_day(i, x);
+        week.push(KindDay {
+            date: x,
+            kind: q.kind?,
+            amount: things(u32::try_from(q.tasks.len()).unwrap_or_default()),
+            session: session_name(&q, w),
+            can_change: x >= i.today,
+        });
+    }
+    Some(KindsView {
+        kind,
+        line: match kind {
+            DayKind::Busy => format!("Your plan starts after {}.", w.free_from),
+            DayKind::Free => {
+                "The whole day is yours, so there is room for something bigger.".into()
+            }
+            DayKind::Light => {
+                "Ill, travelling or just a bad day. Only tiny versions, and the streak stays safe."
+                    .into()
+            }
+        },
+        can_change: d >= i.today,
+        week,
+    })
+}
+
+fn session_name(p: &DayPlan, w: &WeekSetup) -> String {
+    for t in &p.tasks {
+        if t.id == "wrk" {
+            return t.name.clone();
+        }
+    }
+    if has_own_workouts(w) {
+        "Rest".into()
+    } else {
+        String::new()
+    }
 }
 
 fn plan_view(i: &Input, p: &DayPlan) -> PlanView {

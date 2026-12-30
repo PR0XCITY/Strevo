@@ -1,6 +1,7 @@
 use super::rows::*;
 use super::{
-    actions::all_ever, actions::WEIGHTS_OPEN, new_id, write, DeadlineDraft, Record, Store,
+    actions::all_ever, actions::WEIGHTS_OPEN, new_id, setup::WEIGHTS_KEPT, write, DeadlineDraft,
+    Record, Store,
 };
 use crate::claude::{find_lifting, read_week, MOST_SESSIONS, WORKOUT_WEEK};
 use crate::inbox::{check_due, IDEA};
@@ -134,11 +135,15 @@ impl Store {
     }
 
     pub fn are_weights_locked(&self) -> Result<bool> {
+        Ok(self.has_weight_lock()? && !self.flag(WEIGHTS_OPEN)?)
+    }
+
+    pub fn has_weight_lock(&self) -> Result<bool> {
         let is_kept = match self.profile()? {
             Some(p) => p.workout.is_some_and(is_kept_locked),
             None => false,
         };
-        Ok(is_kept && !self.flag(WEIGHTS_OPEN)?)
+        Ok(is_kept || self.flag(WEIGHTS_KEPT)?)
     }
 
     pub fn propose_week(&mut self, l: &[WorkoutPlan]) -> Result<()> {
@@ -193,11 +198,7 @@ impl Store {
         for r in l {
             r.check()?;
         }
-        let has_plan = match self.profile()? {
-            Some(p) => p.workout.is_some(),
-            None => false,
-        };
-        if !has_plan {
+        if !self.has_workouts()? {
             return Err(Error::Invalid(
                 "There is no workout plan in Strevo yet.".into(),
             ));

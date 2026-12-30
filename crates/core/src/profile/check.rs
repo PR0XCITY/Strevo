@@ -154,7 +154,9 @@ fn check_exams(l: &[Exam]) -> Checked {
             if p.has_paper && p.course.is_none() {
                 return Err(format!("The paper on {} has no course.", p.date));
             }
-            check_name(&p.slot, &format!("The slot on {}", p.date))?;
+            if !p.slot.is_empty() {
+                check_name(&p.slot, &format!("The slot on {}", p.date))?;
+            }
             q = Some(p.date);
         }
     }

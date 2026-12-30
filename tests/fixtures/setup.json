@@ -1,0 +1,41 @@
+{
+  "kinds": null,
+  "setup": {
+    "busy": [
+      "mon",
+      "tue",
+      "wed",
+      "thu",
+      "fri"
+    ],
+    "choices": [
+      "Study",
+      "Coding practice",
+      "Work out",
+      "Read",
+      "Job hunt",
+      "Side project",
+      "Learn a language",
+      "Meditate",
+      "Write",
+      "Tidy up"
+    ],
+    "freeFrom": "15:00",
+    "habits": [
+      "Coding practice",
+      "Review classes",
+      "Work out"
+    ],
+    "hasFileHabits": true,
+    "hasLock": true,
+    "line": "Busy Mon, Tue, Wed, Thu, Fri, free from 15:00.",
+    "needsHabits": false,
+    "times": [
+      "13:00",
+      "15:00",
+      "17:00",
+      "19:00",
+      "21:00"
+    ]
+  }
+}

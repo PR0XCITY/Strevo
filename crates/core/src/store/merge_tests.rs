@@ -1,5 +1,7 @@
 use super::*;
+use crate::planner::Log;
 use crate::planner::{LogSource, Pour, TaskSkip};
+use crate::Day;
 use crate::{Error, Moment};
 use proptest::prelude::*;
 

@@ -111,7 +111,7 @@ impl Store {
     }
 }
 
-fn settled_logs(i: &Input) -> Vec<Log> {
+pub(super) fn settled_logs(i: &Input) -> Vec<Log> {
     let mut l = i.logs.get(&i.today).cloned().unwrap_or_default();
     let p = plan_day(i, i.today);
     let mut n = p.skipped_ml;

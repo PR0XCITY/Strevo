@@ -482,6 +482,13 @@ impl Record for Setting {
     const TABLE: &'static str = "setting";
     const KEYS: &'static [&'static str] = &["key"];
 
+    fn check(&self) -> Result<()> {
+        if self.key == super::setup::WEEK {
+            super::setup::read_week_setup(&self.value)?;
+        }
+        Ok(())
+    }
+
     fn is_shared(&self) -> bool {
         !self.local
     }

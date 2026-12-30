@@ -31,6 +31,7 @@ pub const WORKOUT_CHOICES: [(&str, &str); 7] = [
 pub struct Input {
     pub today: Day,
     pub setup: Setup,
+    pub own: Option<WeekSetup>,
     pub overrides: BTreeMap<Day, Override>,
     pub cancels: Vec<Cancel>,
     pub papers: BTreeMap<Day, bool>,
@@ -221,6 +222,7 @@ impl Input {
         Input {
             today,
             setup,
+            own: None,
             overrides: BTreeMap::new(),
             cancels: Vec::new(),
             papers: BTreeMap::new(),
@@ -231,6 +233,13 @@ impl Input {
             logs: BTreeMap::new(),
             skips: Vec::new(),
             changes: Vec::new(),
+        }
+    }
+
+    pub fn own_week(&self) -> Option<&WeekSetup> {
+        match &self.setup {
+            Setup::Week(w) => Some(w),
+            Setup::Timetable(_) => self.own.as_ref(),
         }
     }
 

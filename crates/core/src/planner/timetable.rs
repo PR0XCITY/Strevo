@@ -1,7 +1,7 @@
 use super::change::{Known, EXAM_PRACTICE, EXAM_REVISION};
 use super::input::parts_asked;
 use super::words::{count_of, lower_first};
-use super::{custom_task, ClassSlot, DayPlan, ExamSlot, Input, Override, Pour, Task, When};
+use super::{custom_task, week, ClassSlot, DayPlan, ExamSlot, Input, Override, Pour, Task, When};
 use crate::profile::{
     Class, Exam, ExamVersion, Habit, LabExam, OffKind, Paper, Profile, ShortVersion, Source,
 };
@@ -57,6 +57,8 @@ pub fn plan(i: &Input, p: &Profile, d: Day) -> DayPlan {
         date: d,
         note: note_for(p, &s, d),
         free: free_text(&s),
+        kind: None,
+        busy_until: None,
         headline: headline_for(&s, w, r),
         classes: class_slots(p, &s),
         usual: s.auto,
@@ -246,7 +248,7 @@ fn exam_soon<'a, 'b>(l: &'b [Papers<'a>], d: Day) -> Option<&'b Papers<'a>> {
 fn note_for(p: &Profile, s: &Shape, d: Day) -> String {
     if let Some((x, q, h)) = s.exam {
         let e = if h { "" } else { ", no paper" };
-        return format!("{}, slot {}{e}", x.name, q.slot);
+        return format!("{}{e}", with_slot(&x.name, q));
     }
     let lab = lab_exam_between(p, d, d);
     if let Some(w) = s.runs {
@@ -287,9 +289,29 @@ fn free_text(s: &Shape) -> String {
     }
 }
 
+fn has_slots(p: &Profile) -> bool {
+    for x in &p.exams {
+        for q in &x.papers {
+            if !q.slot.is_empty() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+fn with_slot(s: &str, q: &Paper) -> String {
+    if q.slot.is_empty() {
+        s.into()
+    } else {
+        format!("{s}, slot {}", q.slot)
+    }
+}
+
 fn paper_name(q: &Paper) -> String {
     match &q.course {
         Some(c) => c.clone(),
+        None if q.slot.is_empty() => "No paper".into(),
         None => format!("Slot {}", q.slot),
     }
 }
@@ -336,7 +358,7 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
         r.push(Task {
             id: "ppr".into(),
             name: format!("{} paper", paper_name(q)),
-            detail: format!("{}, slot {}", x.name, q.slot),
+            detail: with_slot(&x.name, q),
             ml: 30,
             cost: CANNOT_MOVE.into(),
             ..Task::default()
@@ -364,6 +386,9 @@ fn exam_tasks(i: &Input, p: &Profile, s: &Shape, w: &Papers, d: Day) -> Vec<Task
     }
     if let Some(w) = &p.workout {
         r.push(exam_walk(&w.exam_day, w.order));
+    }
+    if let Some(w) = &i.own {
+        r.extend(week::light_tasks(i, w, d));
     }
     r
 }
@@ -457,6 +482,9 @@ fn usual_tasks(i: &Input, p: &Profile, s: &Shape, soon: Option<&Papers>, d: Day)
     for h in &p.habits {
         r.extend(daily_task(h, d));
     }
+    if let Some(w) = &i.own {
+        r.extend(week::chosen_tasks(i, w, d));
+    }
     if let Some(w) = soon {
         r.push(early_revision_task(w, s, d));
         return r;
@@ -465,7 +493,11 @@ fn usual_tasks(i: &Input, p: &Profile, s: &Shape, soon: Option<&Papers>, d: Day)
         r.push(Task {
             id: "fat".into(),
             name: format!("{}, {}", lab_label(p), l.course),
-            detail: "Check the exact slot".into(),
+            detail: if has_slots(p) {
+                "Check the exact slot".into()
+            } else {
+                "Check the exact time".into()
+            },
             ml: 30,
             cost: CANNOT_MOVE.into(),
             ..Task::default()
@@ -483,6 +515,9 @@ fn usual_tasks(i: &Input, p: &Profile, s: &Shape, soon: Option<&Papers>, d: Day)
             if is_in_season(h, d) {
                 r.extend(free_day_task(h, s.auto.is_some()));
             }
+        }
+        if let Some(w) = &i.own {
+            r.extend(week::free_day_extras(i, w, d, s.auto.is_some()));
         }
         return r;
     }
@@ -687,7 +722,7 @@ fn early_revision_task(w: &Papers, s: &Shape, d: Day) -> Task {
     Task {
         name: format!("Revise {}", paper_name(q)),
         tail: paper_name(q),
-        detail: format!("{h} hours, slot {} on {}", q.slot, q.date.label()),
+        detail: format!("{} on {}", with_slot(&format!("{h} hours"), q), q.date.label()),
         minutes: h * 60,
         cost: format!(
             "{} starts in {}, then a paper almost every day. You only get one clean pass per subject.",
@@ -860,6 +895,11 @@ pub fn known_tasks(i: &Input, p: &Profile, d: Day) -> Vec<Known> {
         }
         if let Some(t) = cancelled_version_task(h) {
             r.push(Known::extra(t));
+        }
+    }
+    if let Some(w) = &i.own {
+        for k in week::known_tasks(w) {
+            r.push(k);
         }
     }
     r.push(Known::extra(revision_task()));

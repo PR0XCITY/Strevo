@@ -4,10 +4,10 @@ use crate::planner::{
     DayPlan, ExamSlot, Fill, Fit, FocusPlan, Input, KnownKind, Level, Pour, Setup, TaskState,
     Verdict, WHYS,
 };
-use crate::profile::{Habit, Profile, Target};
+use crate::profile::{Habit, Profile, Target, Workout};
 use crate::store::{
-    find_claim, find_wish, has_places, named_reward, DeadlineRow, GoalRow, Idea, Review,
-    RewardClaim, Store, Tier, Wish, WishPick, SETUP_DONE, WEIGHTS_OPEN,
+    find_claim, find_wish, has_own_workouts, has_places, named_reward, DeadlineRow, GoalRow, Idea,
+    Review, RewardClaim, Store, Tier, Wish, WishPick,
 };
 use crate::{Day, Moment, Result, Weekday};
 use serde::Serialize;
@@ -358,7 +358,7 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Resu
     let goals = goal_views(p, &i, &l, d, &s.all()?);
     Ok(View {
         today,
-        is_ready: p.is_some() && s.flag(SETUP_DONE)?,
+        is_ready: s.is_ready()?,
         has_profile: p.is_some(),
         semester: p.map(semester_name).unwrap_or_default(),
         week_title: format!("Week of {}", d.week_start().short_label()),
@@ -391,7 +391,7 @@ pub fn build_view(s: &Store, today: Day, date: Option<Day>, now: Moment) -> Resu
             first: today,
             due: today.plus(USUAL_DAYS),
         },
-        workout: workout_view(&i, p, &l, d, s.flag(WEIGHTS_OPEN)?),
+        workout: workout_view(&i, p, &l, d, s.are_weights_locked()?),
         shelf,
         rewards,
         at_home: day_tier == Tier::DayHome,
@@ -706,17 +706,22 @@ fn new_line(n: u32, p: &DayPlan) -> Option<String> {
     if n == 0 {
         return None;
     }
-    let s = if n == 1 { "thing" } else { "things" };
     let mut live = false;
     for c in &p.classes {
         live |= !c.is_off;
     }
-    let w = if live {
+    let w = if p.kind.is_some() {
+        "you have the day off"
+    } else if live {
         "a class got cancelled"
     } else {
         "classes are off"
     };
-    Some(format!("{n} {s} added because {w}"))
+    Some(format!("{} added because {w}", things(n)))
+}
+
+pub(crate) fn things(n: u32) -> String {
+    format!("{n} {}", if n == 1 { "thing" } else { "things" })
 }
 
 fn week_view(i: &Input, l: &Plans, d: Day) -> Vec<WeekDay> {
@@ -935,17 +940,28 @@ fn workout_view(
     p: Option<&Profile>,
     l: &Plans,
     d: Day,
-    open: bool,
+    is_locked: bool,
 ) -> Option<WorkoutView> {
-    let w = p?.workout.as_ref()?;
+    let w = p.and_then(profile_workout);
+    let own = i.own_week();
+    if w.is_none() && !own.is_some_and(has_own_workouts) {
+        return None;
+    }
     let mut r = Vec::new();
     for k in 0..7 {
         let x = d.week_start().plus(k);
-        let own = i.workouts.get(&x.weekday());
-        let s = &w.week[k as usize];
-        let (n, t) = match own {
-            Some((n, t)) => (n.clone(), t.clone()),
-            None => (s.name.clone(), s.detail.clone()),
+        let changed = i.workouts.get(&x.weekday());
+        let (n, t) = match (changed, w, own) {
+            (Some((n, t)), _, _) => (n.clone(), t.clone()),
+            (None, Some(w), _) => {
+                let s = &w.week[k as usize];
+                (s.name.clone(), s.detail.clone())
+            }
+            (None, None, Some(o)) => {
+                let (n, t) = o.session_on(x.weekday());
+                (n.into(), t.into())
+            }
+            (None, None, None) => return None,
         };
         let mut task = None;
         for t in &l[&x].tasks {
@@ -972,17 +988,33 @@ fn workout_view(
         });
     }
     Some(WorkoutView {
-        title: if w.title.is_empty() {
-            "Your week of workouts".into()
-        } else {
-            w.title.clone()
+        title: match w {
+            Some(w) if !w.title.is_empty() => w.title.clone(),
+            Some(_) => "Your week of workouts".into(),
+            None => "Your training week".into(),
         },
-        is_locked: w.weights_locked && !open,
-        lock_note: w.lock_note.clone(),
-        avoid: w.after_unlock_avoid.clone(),
+        is_locked,
+        lock_note: w.map(lock_note).unwrap_or_default(),
+        avoid: w.map(kept_off).unwrap_or_default(),
         sessions: r,
-        target: target_view(w.target.as_ref(), d),
+        target: target_view(w.and_then(workout_target), d),
     })
+}
+
+fn profile_workout(p: &Profile) -> Option<&Workout> {
+    p.workout.as_ref()
+}
+
+fn lock_note(w: &Workout) -> String {
+    w.lock_note.clone()
+}
+
+fn kept_off(w: &Workout) -> Vec<String> {
+    w.after_unlock_avoid.clone()
+}
+
+fn workout_target(w: &Workout) -> Option<&Target> {
+    w.target.as_ref()
 }
 
 fn target_view(t: Option<&Target>, d: Day) -> Option<TargetView> {
