@@ -20,6 +20,8 @@ export const SHAPES = {
 
 export type ShapeName = keyof typeof SHAPES;
 
+export const REWARD_SHAPES = { day: "rounded", week: "round", month: "tall" } as const;
+
 const HABIT_SHAPES: ShapeName[] = ["rounded", "round", "tall", "squat", "small"];
 const SESSION_SHAPES: ShapeName[] = ["tall", "oval", "squat", "rounded", "round"];
 const DEADLINE = /^dl/;
@@ -28,6 +30,7 @@ const WORKOUT = "wrk";
 const NECK = 10;
 const WALL = 7;
 const AIR = 9;
+const LIFT = 14;
 
 export function shapeAt(l: ShapeName[], k: number): ShapeName {
   return l[k % l.length] ?? "rounded";
@@ -56,6 +59,12 @@ export function pickSessionShapes(l: { name: string; isRest: boolean }[]): Shape
     r.push(s.isRest ? "small" : shapeAt(SESSION_SHAPES, seen.indexOf(s.name)));
   }
   return r;
+}
+
+export function measureShelf(l: ShapeName[], scale: number, isLifted = false) {
+  let h = 0;
+  for (const n of l) h = Math.max(h, SHAPES[n].height);
+  return ((h || SHAPES.rounded.height) + (isLifted ? LIFT : 0)) * scale;
 }
 
 export function glassOf(s: Shape) {

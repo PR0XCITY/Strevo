@@ -14,11 +14,13 @@ export function ExamCard() {
 
   return (
     <div className={styles.card}>
-      <b className={styles.name}>{exam.hasPaper ? exam.name : "No paper"}</b>
-      <span>
-        {exam.exam}, slot {exam.slot}
-      </span>
-      <Button className={styles.button} onClick={flip}>
+      <div>
+        <b className={styles.name}>{exam.hasPaper ? exam.name : "No paper"}</b>
+        <span>
+          {exam.exam}, slot {exam.slot}
+        </span>
+      </div>
+      <Button onClick={flip}>
         {exam.hasPaper ? "No paper for this one" : "There is a paper"}
       </Button>
     </div>

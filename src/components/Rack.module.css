@@ -1,0 +1,60 @@
+.rack {
+  --row: calc(var(--rack) * 1px * var(--grow));
+  position: relative;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  margin-top: var(--gap-shelf);
+  padding: 0 18px;
+}
+
+.rack::before {
+  content: '';
+  position: absolute;
+  inset: var(--row) 0 auto;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--wood);
+  box-shadow: 0 14px 26px rgb(0 0 0 / 0.85);
+}
+
+.stand {
+  position: relative;
+  height: var(--row);
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+.stand::before {
+  content: '';
+  position: absolute;
+  bottom: -50px;
+  left: 50%;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--glow) / 0.2),
+    rgb(var(--glow) / 0.06) 55%,
+    transparent
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.lit::before {
+  opacity: 1;
+}
+
+.label {
+  display: block;
+  padding-top: var(--gap-label);
+}
+
+.glass {
+  position: relative;
+}

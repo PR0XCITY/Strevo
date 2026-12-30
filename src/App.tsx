@@ -3,6 +3,7 @@ import styles from "./App.module.css";
 import {
   endFocus,
   loadView,
+  readStartup,
   pourTask,
   startFocus,
   takeAsk,
@@ -65,6 +66,7 @@ export function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [motion, setMotion] = useState({ drops: 0, parties: 0, dropTask: "" });
   const [isScrolled, setScrolled] = useState(false);
+  const [name, setName] = useState("");
   const [isFresh, setFresh] = useState(true);
   const latest = useRef<View | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -124,6 +126,19 @@ export function App() {
   );
 
   const isLoaded = view !== null;
+
+  const isReady = view?.isReady ?? false;
+
+  useEffect(
+    function readName() {
+      if (!isReady) return;
+      async function read() {
+        setName((await readStartup()).name);
+      }
+      read().catch(ignore);
+    },
+    [isReady],
+  );
 
   useEffect(
     function followTray() {
@@ -315,6 +330,7 @@ export function App() {
 
   const desk: Desk = {
     view,
+    name,
     ...motion,
     isFresh,
     act,

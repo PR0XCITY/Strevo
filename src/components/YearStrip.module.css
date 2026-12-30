@@ -1,35 +1,22 @@
 .strip {
-  --box: 13px;
-  --space: 3px;
+  --step: calc(9.9px * var(--grow));
+  --box: calc(7px * var(--grow));
 }
 
 .top {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  margin-bottom: 9px;
 }
 
 .top h2 {
-  font-size: 18px;
+  font-size: 12.5px;
 }
 
-.hint {
+.top span {
   color: var(--text-2);
-  font-size: 14px;
-}
-
-.months {
-  position: relative;
-  height: 20px;
-  margin-top: 4px;
-  color: var(--text-2);
-  font-size: 13px;
-}
-
-.months span {
-  position: absolute;
-  left: calc(var(--column) * (var(--box) + var(--space)));
+  font-size: 10.5px;
 }
 
 .grid {
@@ -37,48 +24,30 @@
   grid-auto-flow: column;
   grid-template-rows: repeat(7, var(--box));
   grid-auto-columns: var(--box);
-  gap: var(--space);
+  gap: calc(var(--step) - var(--box));
 }
 
 .box {
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 2px;
+  background: var(--tag);
 }
 
 .box i {
   position: absolute;
   inset: auto 0 0;
-  background: var(--accent-deep);
-}
-
-.wet {
-  border-color: var(--accent-deep);
+  background: var(--accent);
 }
 
 .paper {
-  border-color: var(--mark);
+  box-shadow: inset 0 0 0 1px var(--mark);
 }
 
 .deadline {
-  border-color: var(--mark);
   background: var(--mark);
 }
 
 .picked {
-  border-color: var(--text);
-}
-
-@media (max-width: 1240px) {
-  .strip {
-    --box: 11px;
-    --space: 2px;
-  }
-}
-
-@media (max-width: 760px) {
-  .strip {
-    --box: 10px;
-  }
+  outline: 1px solid var(--text);
 }

@@ -12,14 +12,11 @@ function DueRow({ due: q }: { due: DueView }) {
   }
   return (
     <button className={styles.row} title={q.logged} onClick={edit}>
-      <span className={styles.text}>
-        <b>{q.name}</b>
-        <span className={styles[q.tone]}>{q.when}</span>
+      <b>{q.name}</b>
+      <span className={`${styles.when} ${styles[q.tone] ?? ""}`}>
+        {q.when}, {q.left}
       </span>
-      <span className={styles.left}>
-        {q.left}
-        {q.short && <span className={styles.late}>{q.short}</span>}
-      </span>
+      {q.short && <span className={styles.short}>{q.short}</span>}
     </button>
   );
 }
@@ -39,11 +36,10 @@ export function DueList() {
   }
 
   return (
-    <section>
-      <h2>Still due</h2>
+    <section aria-label="Still due">
       {(isAll ? l : l.slice(0, SHOWN)).map(renderDue)}
       {!l.length && (
-        <div className={styles.muted}>Nothing hanging over you. Add one with + Add.</div>
+        <div className={styles.note}>Nothing is due.</div>
       )}
       {n > 0 && !isAll ? (
         <button className={styles.more} onClick={showAll}>

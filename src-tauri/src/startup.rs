@@ -24,6 +24,7 @@ pub struct Startup {
     is_muted: bool,
     minutes: u32,
     choices: [u32; 3],
+    name: String,
 }
 
 pub fn plugin() -> TauriPlugin<Wry> {
@@ -60,11 +61,16 @@ pub fn test_delay() -> Option<u32> {
 
 fn describe(a: &AppHandle, k: &Desk) -> Reply<Startup> {
     let mut o = k.open()?;
+    let s = o.store()?;
     Ok(Startup {
         is_on: a.autolaunch().is_enabled().unwrap_or(false),
         is_muted: toast::is_off(a),
-        minutes: k.check(o.store()?.nudge_minutes())?,
+        minutes: k.check(s.nudge_minutes())?,
         choices: NUDGE_CHOICES,
+        name: match k.check(s.profile())? {
+            Some(p) => p.name.trim().into(),
+            None => String::new(),
+        },
     })
 }
 

@@ -17,8 +17,8 @@
         "title": "Strevo",
         "width": 1280,
         "height": 860,
-        "minWidth": 700,
-        "minHeight": 560,
+        "minWidth": 1024,
+        "minHeight": 700,
         "backgroundColor": "#000000",
         "theme": "Dark",
         "decorations": false

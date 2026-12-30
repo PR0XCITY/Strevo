@@ -385,6 +385,7 @@ export interface Startup {
   isMuted: boolean;
   minutes: number;
   choices: number[];
+  name: string;
 }
 
 export type Ask = { kind: "add" } | { kind: "today" } | { kind: "focus"; task: string };

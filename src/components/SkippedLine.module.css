@@ -1,12 +1,12 @@
 .line {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0 14px;
-  padding: 6px 0;
-  border-top: 1px solid var(--line);
+  padding: 0 40px;
   color: var(--text-2);
-  font-size: 14px;
+  font-size: 10.5px;
 }
 
 .item {
@@ -24,7 +24,7 @@
 }
 
 .back {
-  height: 32px;
+  height: 28px;
   color: var(--accent);
   font-weight: 600;
   white-space: nowrap;

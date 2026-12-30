@@ -1,17 +1,34 @@
-import { bringBackTask, claimReward, skipTask, toggleClass, toggleHoliday, type ClassSlot, type TaskView } from "../api";
+import {
+  bringBackTask,
+  claimReward,
+  skipTask,
+  toggleClass,
+  toggleHoliday,
+  type BottleView,
+  type ClassSlot,
+  type TaskView,
+} from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { Countdown } from "../components/Countdown";
 import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { GoalList } from "../components/GoalList";
+import { Head } from "../components/Head";
+import { Rack, Stand } from "../components/Rack";
 import { SkippedLine } from "../components/SkippedLine";
-import { TaskRow } from "../components/TaskRow";
+import { TaskBottle } from "../components/TaskBottle";
 import { YearStrip } from "../components/YearStrip";
 import { hasNoWish, useDesk } from "../desk";
+import { greet } from "../greeting";
+import { measureShelf, pickShape, REWARD_SHAPES } from "../shapes";
+import { splitShelves } from "../shelves";
 import styles from "./Today.module.css";
 
-function ClassRow({ slot: c }: { slot: ClassSlot }) {
+const TASK_SCALES = { roomy: 1, classes: 0.86, small: 0.62 };
+const REWARD_SCALES = { roomy: 0.48, small: 0.4 };
+
+function ClassTag({ slot: c }: { slot: ClassSlot }) {
   const { view, act } = useDesk();
   function flip() {
     void act(toggleClass(view.day.date, c.start, c.course));
@@ -19,7 +36,7 @@ function ClassRow({ slot: c }: { slot: ClassSlot }) {
   return (
     <button
       className={`${styles.class} ${c.isOff ? styles.off : ""}`}
-      title={c.isOff ? "Put this class back" : "Cancel this class"}
+      title={`${c.course}. ${c.isOff ? "Put this class back" : "Cancel this class"}`}
       aria-pressed={!c.isOff}
       onClick={flip}
     >
@@ -31,7 +48,7 @@ function ClassRow({ slot: c }: { slot: ClassSlot }) {
 }
 
 function renderClass(c: ClassSlot) {
-  return <ClassRow key={c.start + c.course} slot={c} />;
+  return <ClassTag key={c.start + c.course} slot={c} />;
 }
 
 function College() {
@@ -40,29 +57,142 @@ function College() {
   function flip() {
     void act(toggleHoliday(d.date));
   }
+  if (!d.exam && !d.classes.length) return null;
   return (
-    <section>
-      <div className={styles.top}>
-        <h2>College</h2>
-        <span className={styles.free}>{d.free}</span>
+    <section className={styles.college}>
+      <div className={styles.classes}>{d.exam ? <ExamCard /> : d.classes.map(renderClass)}</div>
+      <div className={styles.free}>
+        {!d.exam && d.note && <div className={styles.note}>{d.note}</div>}
+        <div>{d.free}</div>
+        {d.canClear && (
+          <Button onClick={flip}>{d.isOff ? "Holiday. Put classes back" : "It's a holiday"}</Button>
+        )}
       </div>
-      {d.exam ? <ExamCard /> : d.note && <div className={styles.note}>{d.note}</div>}
-      {d.reminder && <div className={styles.note}>{d.reminder}</div>}
-      {d.classes.map(renderClass)}
-      {d.canClear && (
-        <Button className={styles.toggle} onClick={flip}>
-          {d.isOff ? "Holiday. Put classes back" : "It's a holiday, clear classes"}
-        </Button>
-      )}
     </section>
   );
 }
 
-export function Today() {
-  const { view, drops, parties, isFresh, pour, act, open, focusOn, say, editTask, removeTask, openWishes } =
-    useDesk();
+function RewardBottle({ bottle: b, scale }: { bottle: BottleView; scale: number }) {
+  const { view, parties, openWishes } = useDesk();
+  const d = view.day;
+  const isDay = b.tier === "day";
+  const isEmpty = hasNoWish(view.wishes, b.tier);
+
+  function openList() {
+    openWishes(b.tier);
+  }
+
+  const amount = `${d.poured} of ${d.total} ml`;
+  const progress = !isDay
+    ? b.when
+    : !d.isOpen
+      ? "This day has not started yet."
+      : isEmpty || !d.isFull
+        ? `${amount} today`
+        : d.rewardLine;
+  return (
+    <button
+      className={styles.reward}
+      aria-label={isEmpty ? b.name : `${b.name}, ${progress}`}
+      title={isDay ? d.rewardLine : b.name}
+      onClick={openList}
+    >
+      <Stand>
+        <Bottle
+          shape={REWARD_SHAPES[b.tier]}
+          scale={scale}
+          percent={isDay ? d.percent : b.percent}
+          label={isDay ? amount : `${b.percent}% full`}
+          isWaving
+          isLate
+          isLit={isDay && d.isFull}
+          isLifted={isDay && d.isFull}
+          parties={isDay ? parties : 0}
+        />
+      </Stand>
+      <span className={styles.rewardText}>
+        <b className={isEmpty ? styles.ask : ""}>{b.name}</b>
+        <span>{progress}</span>
+      </span>
+    </button>
+  );
+}
+
+function NextButton() {
+  const { view, act, pour, focusOn } = useDesk();
   const d = view.day;
   const b = view.shelf[0];
+
+  function isNext(t: TaskView) {
+    return t.id === d.nextTask?.id;
+  }
+
+  function pourNext() {
+    const t = d.tasks.find(isNext);
+    if (t?.focus) focusOn(t);
+    else if (t) pour(t, 1);
+  }
+
+  function claim() {
+    void act(claimReward(d.date, "day"));
+  }
+
+  if (d.nextTask) {
+    return d.isOpen ? (
+      <Button kind="main" title={d.nextTask.label} onClick={pourNext}>
+        {d.nextTask.label}
+      </Button>
+    ) : null;
+  }
+  if (b?.isFull && !b.isOpen && !hasNoWish(view.wishes, "day")) {
+    return (
+      <Button kind="main" onClick={claim}>
+        {b.isTimed ? "Start" : "Open"}: {b.name}
+      </Button>
+    );
+  }
+  if (!b?.ends) return null;
+  return (
+    <div className={styles.running}>
+      <Countdown key={b.ends} ends={b.ends} />
+    </div>
+  );
+}
+
+function Lines() {
+  const { view, open } = useDesk();
+  const d = view.day;
+
+  function lookBack() {
+    open("review");
+  }
+
+  const isBare = !d.exam && !d.classes.length;
+  const says = [d.headline, d.nextTask ? `If you leave it: ${d.cost}` : d.cost];
+  const about = isBare && !d.headline.startsWith(d.note || " ") ? `${d.note}. ${d.free}.` : "";
+  return (
+    <>
+      <div>{says.join(" ")}</div>
+      {about && <div>{about}</div>}
+      {d.reminder && <div className={styles.note}>{d.reminder}</div>}
+      {d.newLine && <div className={styles.note}>{d.newLine}</div>}
+      {view.review.isDue && (
+        <button className={styles.lookBack} onClick={lookBack}>
+          Sunday. Take 2 minutes to look back at the week
+        </button>
+      )}
+    </>
+  );
+}
+
+export function Today() {
+  const { view, name, drops, dropTask, isFresh, pour, act, focusOn, say, editTask, removeTask, open } =
+    useDesk();
+  const d = view.day;
+  const isBusy = d.tasks.length > 6;
+  const hasTags = d.classes.length > 0 || d.exam !== null;
+  const scale = TASK_SCALES[isBusy ? "small" : hasTags ? "classes" : "roomy"];
+  const rewardScale = REWARD_SCALES[isBusy || hasTags ? "small" : "roomy"];
 
   async function skip(t: TaskView) {
     if (!(await act(skipTask(d.date, t.id)))) return;
@@ -103,13 +233,17 @@ export function Today() {
     return l;
   }
 
-  function renderTask(t: TaskView, i: number) {
+  function renderTask(t: TaskView) {
     return (
-      <TaskRow
+      <TaskBottle
         key={t.id}
         task={t}
+        shape={shapeOf(t)}
+        scale={scale}
+        isNext={d.isOpen && t.id === d.nextTask?.id}
         isOpen={d.isOpen}
-        freshIndex={isFresh ? i : null}
+        freshIndex={isFresh ? d.tasks.indexOf(t) : null}
+        drops={t.id === dropTask ? drops : 0}
         items={menuFor(t)}
         onPour={pour}
         onFocus={focusOn}
@@ -117,97 +251,55 @@ export function Today() {
     );
   }
 
-  function isNext(t: TaskView) {
-    return t.id === d.nextTask?.id;
+  function shapeOf(t: TaskView) {
+    return pickShape(t, view.plan);
   }
 
-  function pourNext() {
-    const t = d.tasks.find(isNext);
-    if (t?.focus) focusOn(t);
-    else if (t) pour(t, 1);
+  function renderShelf(l: TaskView[], i: number) {
+    return (
+      <Rack key={i} height={measureShelf(l.map(shapeOf), scale)} label="Tasks">
+        {l.map(renderTask)}
+      </Rack>
+    );
   }
 
-  function claim() {
-    void act(claimReward(d.date, "day"));
+  function renderReward(b: BottleView) {
+    return <RewardBottle key={b.tier} bottle={b} scale={rewardScale} />;
   }
 
-  function openList() {
-    openWishes("day");
+  function openAdd() {
+    open("add");
   }
 
-  function lookBack() {
-    open("review");
-  }
-
-  const canClaim = b?.isFull && !b.isOpen && !hasNoWish(view.wishes, "day");
-  const hasButton = d.isOpen && (d.nextTask !== null || canClaim || Boolean(b?.ends));
+  const title = d.date === view.today ? greet(new Date().getHours(), name) : d.label;
 
   return (
     <>
-      <div className={styles.columns}>
-        <div className={styles.tasks}>
-          <h1>{d.headline}</h1>
-          {view.review.isDue && (
-            <button className={styles.lookBack} onClick={lookBack}>
-              Sunday. Take 2 minutes to look back at the week
-            </button>
-          )}
-          {d.newLine && <div className={styles.new}>{d.newLine}</div>}
-          {d.tasks.map(renderTask)}
-          <SkippedLine />
-          {d.dropLine && <div className={styles.dropped}>{d.dropLine}</div>}
-          {!d.tasks.length && !view.plan.skipped.length && (
-            <div className={styles.empty}>Nothing planned. Add something with + Add.</div>
-          )}
+      <Head title={title} line={<Lines />}>
+        <NextButton />
+      </Head>
+      {splitShelves(d.tasks).map(renderShelf)}
+      {!d.tasks.length && !view.plan.skipped.length && (
+        <div className={styles.empty}>
+          Nothing planned. <Button onClick={openAdd}>Put something on the shelf</Button>
         </div>
-        <div className={styles.middle}>
-          <Bottle
-            shape="rounded"
-            scale={1.8}
-            percent={d.percent}
-            label={`${d.poured} of ${d.total} ml`}
-            drops={drops}
-            parties={parties}
-            isLifted={d.isFull}
-          />
-          {d.nextTask && d.isOpen && (
-            <button className={styles.next} onClick={pourNext}>
-              {d.nextTask.label}
-            </button>
-          )}
-          {!d.nextTask && canClaim && (
-            <button className={styles.next} onClick={claim}>
-              {b.isTimed ? "Start" : "Open"}: {b.name}
-            </button>
-          )}
-          {!d.nextTask && b?.ends && (
-            <div className={styles.running}>
-              <Countdown key={b.ends} ends={b.ends} />
-            </div>
-          )}
-          {d.isOpen && !b?.isOpen && hasNoWish(view.wishes, "day") ? (
-            <button className={styles.ask} onClick={openList}>
-              {d.rewardLine}
-            </button>
-          ) : (
-            <div className={styles.reward}>
-              {d.isOpen ? d.rewardLine : "This day has not started yet."}
-            </div>
-          )}
-          {!hasButton && <div className={styles.still} />}
-        </div>
-        <div className={styles.side}>
-          <College />
-          <DueList />
-          <section>
-            <h2>If you leave it for tomorrow</h2>
-            <div>{d.cost}</div>
-          </section>
-        </div>
-      </div>
+      )}
+      <SkippedLine />
+      {d.dropLine && <div className={styles.dropped}>{d.dropLine}</div>}
+      <Rack
+        height={measureShelf(Object.values(REWARD_SHAPES), rewardScale, d.isFull)}
+        label="Rewards"
+        className={styles.rewards}
+      >
+        {view.shelf.map(renderReward)}
+      </Rack>
+      <College />
       <section className={styles.bottom}>
         <YearStrip year={view.year} />
-        <GoalList goals={view.goals} />
+        <div className={styles.side}>
+          <DueList />
+          <GoalList goals={view.goals} />
+        </div>
       </section>
     </>
   );

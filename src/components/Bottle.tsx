@@ -53,6 +53,7 @@ export function Bottle({
   const g = glassOf(s);
   const n = insideOf(s);
   const x = s.width / 2;
+  const surface = Math.min(surfaceOf(s, percent), n.top + n.height - 1);
   const neck = s.capWidth * 0.6;
   const wave = s.width * 0.07;
   const shine = s.width * 0.13 + 3;
@@ -78,7 +79,7 @@ export function Bottle({
       aria-hidden={label ? undefined : true}
     >
       <defs>
-        <linearGradient id={`${id}l`} x2="0" y2="1">
+        <linearGradient id={`${id}l`} gradientUnits="userSpaceOnUse" x2="0" y2={n.top + n.height - surface}>
           <stop className={styles.top} />
           <stop className={styles.deep} offset="1" />
         </linearGradient>
@@ -115,7 +116,7 @@ export function Bottle({
       <g clipPath={`url(#${id}k)`}>
         <g
           className={styles.liquid}
-          style={{ transform: `translateY(${surfaceOf(s, percent)}px)` }}
+          style={{ transform: `translateY(${surface}px)` }}
         >
           <path className={styles.back} d={drawWave(s.width, s.height, -wave)} />
           <path

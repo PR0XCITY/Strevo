@@ -1,0 +1,120 @@
+.slot {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: calc(190px * var(--grow));
+}
+
+.slot:hover,
+.slot:has(:focus-visible) {
+  z-index: 1;
+}
+
+.fresh {
+  animation: rise 0.35s ease-out var(--late) backwards;
+}
+
+.main {
+  width: 100%;
+  display: block;
+  padding: 0 4px;
+  text-align: center;
+}
+
+.main:active:not(:disabled) {
+  transform: none;
+}
+
+.main:focus-visible {
+  outline-offset: -1px;
+}
+
+.name {
+  max-height: 36px;
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  transition: color 0.4s;
+}
+
+.poured {
+  color: var(--text-2);
+}
+
+.next {
+  color: var(--accent);
+}
+
+.main:hover:not(:disabled) .name {
+  color: var(--accent-light);
+}
+
+.new {
+  color: var(--mark);
+  font-size: 10.5px;
+}
+
+.detail {
+  display: flex;
+  justify-content: center;
+  color: var(--text-2);
+  font-size: 10.5px;
+  white-space: pre;
+}
+
+.about {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  height: 28px;
+  margin-top: 5px;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.slot:hover .actions,
+.slot:has(:focus-visible) .actions,
+.held .actions {
+  opacity: 1;
+}
+
+.half,
+.round,
+.round:hover {
+  height: 28px;
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.half {
+  padding: 0 11px;
+  border-radius: var(--pill);
+  font-weight: 600;
+  font-size: 10.5px;
+}
+
+.half:hover,
+.round:hover {
+  color: var(--accent-light);
+}
+
+.half[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.round {
+  width: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}

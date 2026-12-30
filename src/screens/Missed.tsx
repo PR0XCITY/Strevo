@@ -104,7 +104,7 @@ export function Missed() {
         </section>
         <section>
           <h2>What this is all for</h2>
-          <GoalList goals={view.goals} isRoomy />
+          <GoalList goals={view.goals} />
         </section>
       </div>
     </div>

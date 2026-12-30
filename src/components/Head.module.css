@@ -1,0 +1,26 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  min-height: 46px;
+  margin-bottom: var(--gap-title);
+}
+
+.text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.line {
+  max-width: 640px;
+  margin-top: 5px;
+  color: var(--text-2);
+}
+
+.action {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}

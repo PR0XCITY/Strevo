@@ -5,6 +5,7 @@ export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "revi
 
 export interface Desk {
   view: View;
+  name: string;
   drops: number;
   parties: number;
   dropTask: string;

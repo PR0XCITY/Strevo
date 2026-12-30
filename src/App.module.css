@@ -94,9 +94,14 @@
   flex: 1;
   min-height: 0;
   overflow: hidden auto;
+  margin-top: calc(-1 * var(--bar));
   scrollbar-gutter: stable both-edges;
-  padding: calc(22px + clamp(0px, (100vh - 780px) / 2, 40px)) 14px 28px;
+  padding: calc(var(--bar) + 14px + clamp(0px, (100vh - 780px) / 2, 40px)) 14px 28px;
   animation: rise 0.25s ease-out;
+}
+
+.body::-webkit-scrollbar-track {
+  margin-top: var(--bar);
 }
 
 .column {

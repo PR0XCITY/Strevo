@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
-import type { ProfilePreview, View } from "../../src/api";
+import type { ProfilePreview, TaskView, View } from "../../src/api";
 import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
@@ -48,13 +48,14 @@ beforeEach(function start() {
 
 afterEach(async function stop() {
   cleanup();
-  await Promise.resolve();
-  await Promise.resolve();
+  await new Promise(function settle(done) {
+    setTimeout(done, 0);
+  });
   clearMocks();
 });
 
 function startup() {
-  return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15] };
+  return { isOn: true, isMuted: false, minutes: 10, choices: [5, 10, 15], name: "Sam" };
 }
 
 function nothing() {
@@ -405,7 +406,7 @@ test("Add in the tray menu opens the add sheet in an open window", async functio
 
 test("start-up settings show and change", async function run() {
   replies.set_nudge_minutes = function set(a) {
-    return { isOn: true, isMuted: false, minutes: a.minutes, choices: [5, 10, 15] };
+    return { isOn: true, isMuted: false, minutes: a.minutes, choices: [5, 10, 15], name: "Sam" };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -433,7 +434,7 @@ test("a click on a nudge goes back to Today", async function run() {
 test("settings say when Windows keeps nudges quiet", async function run() {
   let isMuted = true;
   replies.read_startup = function read() {
-    return { isOn: true, isMuted, minutes: 10, choices: [5, 10, 15] };
+    return { isOn: true, isMuted, minutes: 10, choices: [5, 10, 15], name: "Sam" };
   };
   render(<App />);
   await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
@@ -620,4 +621,80 @@ test("an empty list asks for a wish and shows no open button", async function ru
   await userEvent.click(d.getByRole("button", { name: "Close" }));
   await userEvent.click(screen.getByRole("button", { name: "Shelf" }));
   expect(screen.queryByRole("button", { name: "Open it" })).toBeNull();
+});
+
+function fillDay(n: number) {
+  const t = view.day.tasks[0];
+  if (!t) throw new Error("no task");
+  const l: TaskView[] = [];
+  for (let i = 0; i < n; i++) {
+    l.push({ ...t, id: `task-${i}`, name: `Task number ${i}`, value: 0, status: "10 ml" });
+  }
+  view.day.tasks = l;
+}
+
+test.each([
+  [0, []],
+  [1, [1]],
+  [6, [6]],
+  [7, [4, 3]],
+  [12, [6, 6]],
+  [13, [5, 5, 3]],
+])("%i tasks stand on their shelves", async function run(n, want) {
+  fillDay(n);
+  render(<App />);
+  await screen.findByRole("group", { name: "Rewards" });
+  const l = screen.queryAllByRole("group", { name: "Tasks" });
+  function countBottles(e: HTMLElement) {
+    return within(e).getAllByRole("button", { name: /^Task number/ }).length;
+  }
+  expect(l.filter(hasBottles).map(countBottles)).toEqual(want);
+  expect(screen.queryAllByText(/^Nothing planned/)).toHaveLength(n ? 0 : 1);
+});
+
+function hasBottles(e: HTMLElement) {
+  return e.querySelector("button") !== null;
+}
+
+test("a long name is shown and kept in full in the tooltip", async function run() {
+  fillDay(1);
+  const name = "Read the whole chapter about waves and write a short summary".slice(0, 60);
+  expect(name).toHaveLength(60);
+  Object.assign(view.day.tasks[0] ?? {}, { name, detail: "One sitting" });
+  render(<App />);
+  const b = await screen.findByRole("button", { name: `${name}, One sitting, 10 ml` });
+  expect(b.title).toBe(`${name}, One sitting`);
+});
+
+test("half and full are told in words and can be taken back", async function run() {
+  fillDay(2);
+  Object.assign(view.day.tasks[0] ?? {}, { value: 0.5, status: "Half" });
+  Object.assign(view.day.tasks[1] ?? {}, { value: 1, status: "Poured" });
+  render(<App />);
+  const a = await screen.findByRole("button", { name: /^Task number 0.*Half$/ });
+  const b = screen.getByRole("button", { name: /^Task number 1.*Poured$/ });
+  expect(a.getAttribute("aria-pressed")).toBe("mixed");
+  expect(b.getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(screen.getByRole("button", { name: "Half of Task number 0" }));
+  await userEvent.click(screen.getByRole("button", { name: "Half of Task number 1" }));
+  await userEvent.click(b);
+  const l = sent("pour_task");
+  expect(l.map(valueOf)).toEqual([
+    ["task-0", 0],
+    ["task-1", 0.5],
+    ["task-1", 0],
+  ]);
+});
+
+function valueOf(a: Args) {
+  return [a.task, a.value];
+}
+
+test("the greeting has the name only on the real day", async function run() {
+  const r = render(<App />);
+  expect(await screen.findByRole("heading", { name: /^Good \w+, Sam$/ })).toBeTruthy();
+  r.unmount();
+  view.today = "2030-09-02";
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: view.day.label })).toBeTruthy();
 });

@@ -63,6 +63,11 @@ Nothing under 10.5 except the slot letter in the semester calendar. Quicksand ha
 ## Layout
 - Content column 1000 px wide, centred. Same left edge on every screen. Title top left with one quiet line under it, the one action top right on the same row.
 - Window at least 1024x700. With more than 780 px of height, content keeps its size and starts lower, up to 40 px. In a window wider than 1500 px the column grows to 1180 and bottles to 1.15. No horizontal scroll, ever. Scrollbars thin and brown.
+- **Gaps around a shelf**, on Today, Workout, Shelf, Missed and Parked. They are the tokens `--gap-title`, `--gap-label` and `--gap-shelf`, never numbers per screen, and they win over the pictures.
+  - At least 32 px between the bottom of the title row, main button included, and the cap of the tallest bottle on the first shelf.
+  - 12 px between the bottom of a plank and the name under it.
+  - At least 28 px between the last line of labels, with the space kept for the hover controls, and the caps on the next shelf.
+  - A shelf is as high as its tallest bottle. When the window is too short the page scrolls. The gaps are never squeezed.
 - **Bar**: 44 px, transparent over the lamp, no line under it. Strevo, tabs, date, round + button, settings icon, window buttons. Active tab is a faint pill. It is the title bar: empty parts drag, double click maximizes, buttons never drag. The + and settings icons have names for screen readers and tooltips. Window buttons 42 px wide, full height, hover faint, close turns `#c42b1c` with a white icon.
 - When content scrolls under the bar, the bar gets a solid black background that fades in.
 - Setup and loading show the same window buttons on an empty bar. A sheet never covers the bar. Every close goes through `closeWindow` in `src/window.ts`.
