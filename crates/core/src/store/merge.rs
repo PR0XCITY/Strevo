@@ -121,7 +121,7 @@ fn read_versions(c: &Connection, table: &str, row: &str) -> Result<Vec<Version>>
 fn open_heads(l: &[Version]) -> Vec<&Version> {
     let mut covered = BTreeSet::new();
     for v in l {
-        for s in v.replaced.iter().flat_map(split_stamps) {
+        for s in stamps_in(&v.replaced) {
             if s < v.hlc.as_str() {
                 covered.insert(s);
             }
@@ -136,8 +136,8 @@ fn open_heads(l: &[Version]) -> Vec<&Version> {
     r
 }
 
-fn split_stamps(s: &String) -> std::str::Split<'_, char> {
-    s.split(' ')
+fn stamps_in(v: &Option<String>) -> std::str::Split<'_, char> {
+    v.as_deref().unwrap_or_default().split(' ')
 }
 
 fn poured_value(v: &Version) -> f64 {
@@ -191,9 +191,9 @@ fn pick_winner<'a>(table: &str, l: &'a [Version]) -> Option<&'a Version> {
 
 fn read_change<R: Record>(x: &Change) -> Result<Fields> {
     let f: Fields = serde_json::from_str(&x.json).or(Err(damaged()))?;
-    let is_dead = match f.get("deleted") {
-        Some(v) if *v == Value::from(0) => false,
-        Some(v) if *v == Value::from(1) => true,
+    let is_dead = match f.get("deleted").and_then(Value::as_u64) {
+        Some(0) => false,
+        Some(1) => true,
         _ => return Err(damaged()),
     };
     let r: R = parse_row(&f, !is_dead)?;
@@ -209,7 +209,8 @@ fn read_change<R: Record>(x: &Change) -> Result<Fields> {
     for s in R::KEYS {
         k.push(n[*s].clone());
     }
-    if !r.is_shared() || Value::Array(k).to_string() != x.row {
+    let row = Value::Array(k).to_string();
+    if !r.is_shared() || row != x.row {
         return Err(damaged());
     }
     n.insert("updated".into(), x.hlc.clone().into());
@@ -223,10 +224,9 @@ fn check_stamps(x: &Change, now: u64) -> Result<()> {
     if s.device != x.device {
         return Err(damaged());
     }
-    let mut n = 0;
-    for r in x.replaced.iter().flat_map(split_stamps) {
-        n += 1;
-        if n > MAX_REPLACED || parse_stamp(r).is_none() {
+    for (n, r) in stamps_in(&x.replaced).enumerate() {
+        let is_missing = x.replaced.is_none();
+        if n >= MAX_REPLACED || (!is_missing && parse_stamp(r).is_none()) {
             return Err(damaged());
         }
     }
