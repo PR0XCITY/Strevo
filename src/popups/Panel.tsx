@@ -64,6 +64,7 @@ export function Panel() {
       </div>
       {note ? <p>{note}</p> : <ul>{g?.lines.map(renderLine)}</ul>}
       {!note && g !== null && g.more > 0 && <p>and {g.more} more</p>}
+      {g?.isReady && g.inbox && <p className={styles.inbox}>{g.inbox}</p>}
       <Button kind="main" isWide onClick={open}>Open Strevo</Button>
     </main>
   );

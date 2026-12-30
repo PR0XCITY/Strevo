@@ -11,6 +11,7 @@ import {
   type BottleView,
   type DayView,
   type DueView,
+  type FindView,
   type Level,
   type TaskForm,
   type TaskView,
@@ -22,6 +23,7 @@ import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
 import { showColour } from "./colour";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
+import { Inbox } from "./screens/Inbox";
 import { Missed } from "./screens/Missed";
 import { Parked } from "./screens/Parked";
 import { Setup } from "./screens/Setup";
@@ -42,6 +44,7 @@ const TABS = [
   { id: "shelf", name: "Shelf", Screen: Shelf },
   { id: "missed", name: "Missed", Screen: Missed },
   { id: "parked", name: "Parked", Screen: Parked },
+  { id: "inbox", name: "Inbox", Screen: Inbox },
 ];
 
 const TOAST_MS = 6000;
@@ -63,6 +66,7 @@ export function App() {
   const [tab, setTab] = useState("today");
   const [sheet, setSheet] = useState<SheetName | null>(null);
   const [edited, setEdited] = useState<DueView | null>(null);
+  const [found, setFound] = useState<FindView | null>(null);
   const [bottle, setBottle] = useState<BottleView["tier"]>("day");
   const [form, setForm] = useState<TaskForm | null>(null);
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
@@ -281,6 +285,11 @@ export function App() {
     setSheet("deadline");
   }
 
+  function openFind(f: FindView, s: "find" | "link") {
+    setFound(f);
+    setSheet(s);
+  }
+
   function openWishes(t: BottleView["tier"]) {
     setBottle(t);
     setSheet("wishes");
@@ -360,6 +369,8 @@ export function App() {
     say,
     edited,
     editDue,
+    found,
+    openFind,
     focusOn,
     bottle,
     openWishes,
@@ -383,9 +394,16 @@ export function App() {
         aria-current={t.id === tab ? "page" : undefined}
         onClick={pick}
       >
-        {t.name}
+        {t.name}{" "}
+        {t.id === "inbox" && finds > 0 && <span className={styles.count}>{finds}</span>}
       </button>
     );
+  }
+
+  const { isShown, finds: { length: finds } } = view.inbox;
+
+  function isListed(t: (typeof TABS)[number]) {
+    return t.id !== "inbox" || isShown || tab === "inbox";
   }
 
   function isCurrent(t: (typeof TABS)[number]) {
@@ -409,7 +427,7 @@ export function App() {
           <TitleBar className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
             <span className={styles.brand}>Strevo</span>
             <nav className={styles.nav} aria-label="Screens">
-              {TABS.map(renderTab)}
+              {TABS.filter(isListed).map(renderTab)}
             </nav>
             <span className={styles.date}>
               <IconButton icon="left" label="Previous day" onClick={goBack} />

@@ -51,9 +51,9 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true }) as View;
+  view = structuredClone({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null }) as View;
   calls = [];
-  replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null };
+  replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null, read_connections: { leetcode: { username: null, line: "Pours by itself when you solve one." } } };
   mockWindows("main");
   mockIPC(answer, { shouldMockEvents: true });
   HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
@@ -125,4 +125,15 @@ test("connecting stops with a sentence when the network is refused", async funct
   await userEvent.click(await screen.findByRole("button", { name: "Connect" }));
   await userEvent.click(await screen.findByRole("button", { name: "Scan the code" }));
   expect((await screen.findByRole("alert")).textContent).toMatch(/network permission/);
+});
+
+test("the inbox sits under More, and only LeetCode connects on a phone", async function run() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "More" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Inbox/ }));
+  expect(screen.getByText("Found for you")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "More" }));
+  await userEvent.click(screen.getByRole("button", { name: /^Settings/ }));
+  expect(await screen.findByRole("button", { name: "Connect LeetCode" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Connect Claude" })).toBeNull();
 });

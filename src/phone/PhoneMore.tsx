@@ -31,6 +31,10 @@ export function PhoneMore({ goTo }: { goTo: (id: string) => void }) {
     goTo("missed");
   }
 
+  function goInbox() {
+    goTo("inbox");
+  }
+
   function goParked() {
     goTo("parked");
   }
@@ -48,14 +52,16 @@ export function PhoneMore({ goTo }: { goTo: (id: string) => void }) {
   }
 
   const n = view.ideas.length;
+  const k = view.inbox.finds.length;
   return (
     <>
       <Head title="More" />
+      <Row name="Inbox" detail={k ? `${k} ${k === 1 ? "find" : "finds"} to look at` : "Nothing new"} onPick={goInbox} />
       <Row name="Missed" detail={missed ? `${missed} still empty` : "Nothing missed"} onPick={goMissed} />
       <Row name="Parked" detail={n ? `${n} ${n === 1 ? "idea" : "ideas"} corked` : "Nothing parked yet"} onPick={goParked} />
       <Row name="Semester" detail={view.semester || "Classes, papers and free days"} onPick={goSemester} />
       <Row name="Your habits" detail="Switch them on or off, or edit them" onPick={openHabits} />
-      <Row name="Settings" detail="Your PC, reminders, colour and data" onPick={openSettings} />
+      <Row name="Settings" detail="Your PC, reminders, LeetCode and data" onPick={openSettings} />
     </>
   );
 }

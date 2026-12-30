@@ -115,6 +115,32 @@
   align-items: center;
 }
 
+.code {
+  max-height: 190px;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text-list);
+  font: 10.5px/1.55 Consolas, 'Roboto Mono', monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+}
+
+.link {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.file {
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
 .address {
   display: flex;
   align-items: center;

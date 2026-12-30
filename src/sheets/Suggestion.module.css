@@ -1,0 +1,61 @@
+.week {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+
+.week th,
+.week td {
+  padding: 8px 14px 8px 0;
+  border-top: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.week thead th,
+.week thead td {
+  padding-top: 0;
+  border: 0;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  font-weight: 500;
+}
+
+.week tr > :first-child {
+  width: 44px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+  font-weight: 500;
+}
+
+.week b {
+  display: block;
+  color: var(--text-2);
+  font-size: var(--size-name);
+}
+
+.week span {
+  color: var(--text-3);
+  font-size: var(--size-detail);
+}
+
+.week .changed td:last-child b {
+  color: var(--accent);
+}
+
+.week .changed td:last-child span {
+  color: var(--text-2);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.buttons span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}

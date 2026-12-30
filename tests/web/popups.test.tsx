@@ -28,6 +28,7 @@ beforeEach(function start() {
     ],
     more: 2,
     colour: "rose",
+    inbox: null,
   };
   mockWindows("panel");
   mockIPC(answer);
@@ -53,6 +54,12 @@ test("the panel lists today", async function run() {
   });
   await userEvent.click(screen.getByRole("button", { name: "Open Strevo" }));
   expect(calls).toContainEqual(["open_main", {}]);
+});
+
+test("finds in the inbox get one line", async function run() {
+  glance = { ...glance, inbox: "2 finds in your inbox" };
+  render(<Panel />);
+  expect(await screen.findByText("2 finds in your inbox")).toBeTruthy();
 });
 
 test("a full day says so", async function run() {

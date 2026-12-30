@@ -19,6 +19,7 @@ import { Chip, ChipRow } from "../components/Chip";
 import { Sheet } from "../components/Sheet";
 import { errorText, useDesk } from "../desk";
 import { isDesktop, thisDevice } from "../window";
+import { ConnectionList } from "./ConnectionRows";
 import { ColourRow } from "./ColourRow";
 import { HabitList } from "./HabitList";
 import { LinkSection } from "./LinkSection";
@@ -180,6 +181,7 @@ export function SettingsSheet() {
         {isDesktop ? <StartupSection /> : <PhoneSection />}
         {isDesktop && <LinkSection />}
         {isDesktop && <HabitList />}
+        <ConnectionList />
         <div className={styles.section}>
           <span>
             <b>Timetable</b>

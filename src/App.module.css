@@ -43,6 +43,11 @@
   color: var(--text);
 }
 
+.count {
+  margin-left: 6px;
+  color: var(--accent);
+}
+
 .date {
   height: var(--bar);
   margin-left: auto;

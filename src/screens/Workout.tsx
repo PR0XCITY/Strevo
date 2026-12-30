@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { Head } from "../components/Head";
 import { Rack, RackLabel, Stand } from "../components/Rack";
 import { useDesk } from "../desk";
+import { PlanWithClaude } from "./PlanWithClaude";
 import { measureShelf, pickSessionShapes, type ShapeName } from "../shapes";
 import styles from "./Workout.module.css";
 
@@ -128,6 +129,9 @@ export function Workout() {
           <h2>Your own week</h2>
           <p>Swap any session for something you would rather do. Rest counts too.</p>
           <Button onClick={openWeek}>Change my week</Button>
+        </section>
+        <section>
+          <PlanWithClaude />
         </section>
       </div>
     </>

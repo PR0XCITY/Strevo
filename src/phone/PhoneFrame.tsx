@@ -3,6 +3,7 @@ import { NextButton } from "../screens/Today";
 import { IconButton } from "../components/IconButton";
 import { useDesk } from "../desk";
 import { useLink } from "../link";
+import { Inbox } from "../screens/Inbox";
 import { Missed } from "../screens/Missed";
 import { Parked } from "../screens/Parked";
 import { useBack } from "./back";
@@ -32,6 +33,7 @@ const SCREENS: Record<string, ComponentType<{ goTo: (id: string) => void }>> = {
   workout: PhoneWorkout,
   shelf: PhoneShelf,
   more: PhoneMore,
+  inbox: Inbox,
   missed: Missed,
   parked: Parked,
   semester: PhoneSemester,

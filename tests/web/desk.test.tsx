@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
-import type { ProfilePreview, TaskView, View } from "../../src/api";
+import type { FindView, ProfilePreview, TaskView, View } from "../../src/api";
 import plan from "../fixtures/plan-menu.json";
 import sample from "../fixtures/view.json";
 import wishes from "../fixtures/wishes.json";
@@ -33,9 +33,9 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone({ ...sample, plan, wishes, ahead: null, hasPlaces: true }) as View;
+  view = structuredClone({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null }) as View;
   calls = [];
-  replies = { take_ask: nothing, read_link: alone, read_startup: startup, set_startup: startup };
+  replies = { take_ask: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
   mockWindows("main");
   mockIPC(answer, { shouldMockEvents: true });
   HTMLElement.prototype.showPopover = function show(this: HTMLElement) {
@@ -60,6 +60,30 @@ function startup() {
 
 function alone() {
   return { line: "Only on this computer", devices: [], problem: null, offer: null, guest: null, code: null };
+}
+
+function connections() {
+  return {
+    leetcode: { username: null, line: "Pours by itself when you solve one." },
+    inbox: { folder: null, line: "A synced folder where Claude can leave finds for you." },
+    claude: { isOn: false, config: "{ block }", file: "C:\\a\\claude_desktop_config.json" },
+  };
+}
+
+function find(change: Partial<FindView>): FindView {
+  return {
+    id: "f1",
+    label: "Job",
+    title: "Junior role",
+    detail: "Closes soon",
+    by: "Duet. Due Fri 20 Sep",
+    link: "https://example.com/jobs/1",
+    isIdea: false,
+    kind: "Job",
+    due: "2030-09-20",
+    minutes: 90,
+    ...change,
+  };
 }
 
 function nothing() {
@@ -718,4 +742,88 @@ test("the colour is picked in Settings and shown at once", async function run() 
   expect(sent("set_startup")).toEqual([{ colour: "sage" }]);
   expect(g.getByRole("button", { name: "Sage" }).getAttribute("aria-pressed")).toBe("true");
   expect(document.documentElement.dataset.colour).toBe("sage");
+});
+
+test("the inbox tab shows only when there is something behind it", async function run() {
+  render(<App />);
+  await screen.findByRole("button", { name: "Parked" });
+  expect(screen.queryByRole("button", { name: /^Inbox/ })).toBeNull();
+});
+
+test("a find becomes a deadline after its verdict", async function run() {
+  view.inbox = { isShown: true, finds: [find({})] };
+  replies.judge_deadline = function judge() {
+    return { fit: "fits", title: "It fits", detail: "Room on Friday.", already: null };
+  };
+  await openTab("Inbox 1");
+  await userEvent.click(screen.getByRole("button", { name: "Add to my plan: Junior role" }));
+  expect(await screen.findByText("It fits")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "1.5 h" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Job" }).getAttribute("aria-pressed")).toBe("true");
+  await userEvent.click(screen.getByRole("button", { name: "Add to my plan" }));
+  expect(sent("add_find")).toEqual([
+    {
+      date: "2030-09-03",
+      id: "f1",
+      draft: { id: null, kind: "Job", name: "Junior role", due: "2030-09-20", minutes: 90 },
+    },
+  ]);
+});
+
+test("finds are plain text and a link shows its address first", async function run() {
+  view.inbox = { isShown: true, finds: [find({ title: "<img src=x onerror=alert(1)>" })] };
+  await openTab("Inbox 1");
+  expect(screen.getByText("<img src=x onerror=alert(1)>")).toBeTruthy();
+  expect(document.querySelector("main img[src]")).toBeNull();
+  expect(document.querySelector("main a")).toBeNull();
+  await userEvent.click(screen.getByRole("button", { name: /^Open the page/ }));
+  expect(screen.getByText("https://example.com/jobs/1")).toBeTruthy();
+  expect(sent("open_find_link")).toEqual([]);
+  await userEvent.click(screen.getByRole("button", { name: "Open it" }));
+  expect(sent("open_find_link")).toEqual([{ id: "f1" }]);
+});
+
+test("not for me hides, and an idea is parked", async function run() {
+  view.inbox = { isShown: true, finds: [find({}), find({ id: "f2", title: "Whittle", isIdea: true, link: null })] };
+  await openTab("Inbox 2");
+  await userEvent.click(screen.getByRole("button", { name: "Not for me: Junior role" }));
+  await userEvent.click(screen.getByRole("button", { name: "Park it: Whittle" }));
+  expect(sent("hide_find")[0]?.id).toBe("f1");
+  expect(sent("park_find")[0]?.id).toBe("f2");
+});
+
+test("a suggested week shows before and after", async function run() {
+  view.suggestion = {
+    id: "p1",
+    more: 0,
+    rows: [
+      { short: "Mon", before: "Rest", beforeDetail: "", after: "Easy swim", afterDetail: "20 min", isChanged: true },
+      { short: "Tue", before: "Walk", beforeDetail: "Any pace", after: "Walk", afterDetail: "Any pace", isChanged: false },
+    ],
+  };
+  await openTab("Workout");
+  await userEvent.click(screen.getByRole("button", { name: "See the week" }));
+  expect(screen.getByRole("row", { name: /^Mon ?Rest ?Easy swim ?20 min/ })).toBeTruthy();
+  expect(screen.getByRole("row", { name: /^Tue ?Walk ?Any pace ?Same/ })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Use this week" }));
+  expect(sent("answer_proposal")).toEqual([{ date: "2030-09-03", id: "p1", accept: true }]);
+});
+
+test("connections are off until asked for in Settings", async function run() {
+  await openTab("Settings");
+  await userEvent.click(await screen.findByRole("button", { name: "Connect LeetCode" }));
+  replies.set_leetcode = function connect() {
+    return { ...connections(), leetcode: { username: "sample", line: "Checking now." } };
+  };
+  await userEvent.type(screen.getByRole("textbox", { name: /LeetCode username/ }), "sample{enter}");
+  expect(sent("set_leetcode")).toEqual([{ username: "sample" }]);
+  expect(await screen.findByText("Checking now.")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Connect Claude" }));
+  expect(screen.queryByText("{ block }")).toBeNull();
+  replies.set_claude = function on() {
+    const c = connections();
+    return { ...c, claude: { ...c.claude, isOn: true } };
+  };
+  await userEvent.click(await screen.findByRole("button", { name: "Off" }));
+  expect(await screen.findByText("{ block }")).toBeTruthy();
 });

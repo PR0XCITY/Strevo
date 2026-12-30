@@ -4,6 +4,7 @@ import { Button } from "../components/Button";
 import { Head } from "../components/Head";
 import { Plank } from "../components/Plank";
 import { useDesk } from "../desk";
+import { PlanWithClaude } from "../screens/PlanWithClaude";
 import { useLog } from "../screens/Workout";
 import { pickSessionShapes, type ShapeName } from "../shapes";
 import styles from "./PhoneWorkout.module.css";
@@ -90,6 +91,11 @@ export function PhoneWorkout() {
         <span>Swap any session. Rest counts too.</span>
         <Button onClick={openWeek}>Change my week</Button>
       </div>
+      {view.suggestion && (
+        <div className={styles.part}>
+          <PlanWithClaude />
+        </div>
+      )}
     </>
   );
 }

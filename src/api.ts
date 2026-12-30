@@ -349,6 +349,8 @@ export interface View {
   ahead: string | null;
   hasPlaces: boolean;
   wishes: WishList[];
+  inbox: { isShown: boolean; finds: FindView[] };
+  suggestion: SuggestionView | null;
 }
 
 export interface SeriesLine {
@@ -399,6 +401,40 @@ export interface Phone {
   top: number;
 }
 
+export interface FindView {
+  id: string;
+  label: string;
+  title: string;
+  detail: string;
+  by: string;
+  link: string | null;
+  isIdea: boolean;
+  kind: string;
+  due: string;
+  minutes: number;
+}
+
+export interface SuggestedDay {
+  short: string;
+  before: string;
+  beforeDetail: string;
+  after: string;
+  afterDetail: string;
+  isChanged: boolean;
+}
+
+export interface SuggestionView {
+  id: string;
+  more: number;
+  rows: SuggestedDay[];
+}
+
+export interface ConnectionsView {
+  leetcode: { username: string | null; line: string };
+  inbox?: { folder: string | null; line: string };
+  claude?: { isOn: boolean; config: string; file: string | null };
+}
+
 export interface LinkView {
   line: string;
   devices: { device: string; name: string; line: string }[];
@@ -420,6 +456,7 @@ export interface Glance {
   lines: { name: string; due: string | null }[];
   more: number;
   colour: Colour;
+  inbox: string | null;
 }
 
 export interface WorkoutPlan {
@@ -674,4 +711,44 @@ export function askNotifications() {
 
 export function leaveApp() {
   return invoke<null>("leave_app");
+}
+
+export function readConnections() {
+  return invoke<ConnectionsView>("read_connections");
+}
+
+export function setLeetcode(username: string | null) {
+  return invoke<ConnectionsView>("set_leetcode", { username });
+}
+
+export function setClaude(on: boolean) {
+  return invoke<ConnectionsView>("set_claude", { on });
+}
+
+export function pickInbox() {
+  return invoke<ConnectionsView>("pick_inbox");
+}
+
+export function stopInbox() {
+  return invoke<ConnectionsView>("stop_inbox");
+}
+
+export function addFind(date: string, id: string, draft: DeadlineDraft) {
+  return invoke<View>("add_find", { date, id, draft });
+}
+
+export function parkFind(date: string, id: string) {
+  return invoke<View>("park_find", { date, id });
+}
+
+export function hideFind(date: string, id: string) {
+  return invoke<View>("hide_find", { date, id });
+}
+
+export function openFindLink(id: string) {
+  return invoke<null>("open_find_link", { id });
+}
+
+export function answerProposal(date: string, id: string, accept: boolean) {
+  return invoke<View>("answer_proposal", { date, id, accept });
 }

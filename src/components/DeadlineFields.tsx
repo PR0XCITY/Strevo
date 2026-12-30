@@ -11,13 +11,19 @@ function hourName(h: number) {
   return `${h} h`;
 }
 
+function bySize(a: number, b: number) {
+  return a - b;
+}
+
 function readDate(d: string) {
   return new Date(`${d}T00:00`)
     .toDateString()
     .replace(/^(\w+) (\w+) 0?(\d+) \d+$/, "$1 $3 $2");
 }
 
-const NAMES = HOURS.map(hourName);
+function withFirst<T>(l: T[], x: T) {
+  return l.includes(x) ? l : [x, ...l];
+}
 
 interface Props {
   draft: DeadlineDraft;
@@ -26,6 +32,7 @@ interface Props {
 
 export function DeadlineFields({ draft, onChange }: Props) {
   const { view } = useDesk();
+  const [first] = useState(draft);
   const [verdict, setVerdict] = useState<VerdictView | null>(null);
 
   useEffect(
@@ -59,7 +66,7 @@ export function DeadlineFields({ draft, onChange }: Props) {
   }
 
   function pickHours(n: string) {
-    onChange({ ...draft, minutes: parseInt(n, 10) * 60 });
+    onChange({ ...draft, minutes: Math.round(parseFloat(n) * 60) });
   }
 
   function pickDue(e: ChangeEvent<HTMLInputElement>) {
@@ -70,7 +77,7 @@ export function DeadlineFields({ draft, onChange }: Props) {
     <>
       <ChipRow
         label="Type"
-        names={view.deadlineForm.kinds}
+        names={withFirst(view.deadlineForm.kinds, first.kind)}
         picked={draft.kind}
         onPick={pickKind}
       />
@@ -90,7 +97,7 @@ export function DeadlineFields({ draft, onChange }: Props) {
         <b>How long will it take?</b>
         <ChipRow
           label="How long will it take?"
-          names={NAMES}
+          names={withFirst(HOURS, first.minutes / 60).sort(bySize).map(hourName)}
           picked={hourName(draft.minutes / 60)}
           onPick={pickHours}
         />
