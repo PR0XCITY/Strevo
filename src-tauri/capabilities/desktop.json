@@ -3,9 +3,7 @@
   "identifier": "desktop",
   "description": "Our own title bar, and pairing a phone",
   "platforms": [
-    "windows",
-    "linux",
-    "macOS"
+    "windows"
   ],
   "windows": [
     "main"

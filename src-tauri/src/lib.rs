@@ -220,8 +220,6 @@ fn prepare(a: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
             tauri::WebviewWindowBuilder::from_config(a, &w)?.build()?;
         }
     }
-    #[cfg(not(any(windows, target_os = "android")))]
-    drop(jobs);
     Ok(())
 }
 

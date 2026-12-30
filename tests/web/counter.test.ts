@@ -139,11 +139,11 @@ test("groups under five stay hidden and returning people are shown", async funct
   const old = new Date("2027-02-03T12:00:00Z");
   for (let k = 0; k < 9; k += 1) await send(JSON.stringify(GOOD), old);
   for (let k = 0; k < 6; k += 1) await send(JSON.stringify(GOOD));
-  for (let k = 0; k < 3; k += 1) await send(JSON.stringify({ ...GOOD, system: "linux" }));
+  for (let k = 0; k < 3; k += 1) await send(JSON.stringify({ ...GOOD, system: "android" }));
   const t = await (await stats(TOKEN)).text();
   expect(t).toContain("9 active this week");
   expect(t).toContain("<td>windows</td><td>6</td>");
-  expect(t).not.toContain("linux");
+  expect(t).not.toContain("<td>android</td>");
   expect(t).toContain("Smaller groups together</td><td>under 5");
   expect(t).toContain("<td>2027-02-01</td><td>0</td><td>9</td><td></td>");
   expect(t).toContain("<td>2027-02-01</td><td>9</td><td>9</td>");

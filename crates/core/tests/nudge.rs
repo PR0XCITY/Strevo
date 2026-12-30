@@ -203,7 +203,7 @@ fn the_level_is_full_only_on_a_full_day() {
     while let Some(id) = glance(&s).first {
         s.pour(day(TODAY), day(TODAY), &id, Pour::Full).unwrap();
         let g = glance(&s);
-        assert!(g.level >= last && g.level % 25 == 0);
+        assert!(g.level >= last && g.level.is_multiple_of(25));
         assert_eq!(g.level == 100, g.is_full);
         assert!(g.level * g.total <= g.poured * 100);
         last = g.level;

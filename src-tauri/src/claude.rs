@@ -13,7 +13,6 @@ pub fn find_config_file() -> Option<String> {
     Some(l.pop()?.to_string_lossy().into_owned())
 }
 
-#[cfg(windows)]
 fn list_places() -> Vec<PathBuf> {
     let mut r = Vec::new();
     if let Some(d) = var_os("LOCALAPPDATA").map(PathBuf::from) {
@@ -26,7 +25,6 @@ fn list_places() -> Vec<PathBuf> {
     r
 }
 
-#[cfg(windows)]
 fn push_named(r: &mut Vec<PathBuf>, folder: PathBuf, inner: &str) {
     let Ok(l) = std::fs::read_dir(folder) else {
         return;
@@ -36,21 +34,5 @@ fn push_named(r: &mut Vec<PathBuf>, folder: PathBuf, inner: &str) {
         if n.starts_with("claude_") {
             r.push(e.path().join(inner).join(FILE));
         }
-    }
-}
-
-#[cfg(target_os = "macos")]
-fn list_places() -> Vec<PathBuf> {
-    match var_os("HOME").map(PathBuf::from) {
-        Some(d) => vec![d.join("Library/Application Support/Claude").join(FILE)],
-        None => Vec::new(),
-    }
-}
-
-#[cfg(not(any(windows, target_os = "macos")))]
-fn list_places() -> Vec<PathBuf> {
-    match var_os("HOME").map(PathBuf::from) {
-        Some(d) => vec![d.join(".config/Claude").join(FILE)],
-        None => Vec::new(),
     }
 }
