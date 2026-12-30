@@ -13,9 +13,9 @@ use strevo_core::{Error, Moment};
 use tauri::{AppHandle, Emitter, Manager};
 
 #[cfg(desktop)]
-const SIDE: Side = Side::Pc;
+pub const SIDE: Side = Side::Pc;
 #[cfg(not(desktop))]
-const SIDE: Side = Side::Phone;
+pub const SIDE: Side = Side::Phone;
 
 const LINKED: &str = "linked";
 pub const SYNCED: &str = "synced";
@@ -110,14 +110,14 @@ pub fn announce(a: &AppHandle) {
 
 pub fn set_problem(a: &AppHandle, e: Option<&SyncError>) {
     if let Some(e) = e {
-        a.state::<Desk>().note(&format!("{e:?}"));
+        a.state::<Desk>().note(&e.trace());
     }
     a.state::<Link>().lock().problem = e.map(ToString::to_string);
     announce(a);
 }
 
 pub fn into_problem(a: &AppHandle, e: SyncError) -> Problem {
-    a.state::<Desk>().note(&format!("{e:?}"));
+    a.state::<Desk>().note(&e.trace());
     Problem(e.to_string())
 }
 

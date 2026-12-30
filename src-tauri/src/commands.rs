@@ -32,6 +32,7 @@ pub enum Added {
 
 #[tauri::command]
 pub fn load_view(k: State<Desk>, date: Option<Day>) -> Reply<FullView> {
+    crate::connect::count::note_use(&k);
     let mut o = k.open()?;
     k.view(o.store()?, date)
 }
@@ -494,6 +495,48 @@ pub fn open_find_link(a: AppHandle, k: State<Desk>, id: String) -> Reply<()> {
         return Ok(());
     }
     Err(Problem("The browser did not open.".into()))
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Page {
+    Feedback,
+    Downloads,
+    Privacy,
+}
+
+impl Page {
+    fn address(self) -> &'static str {
+        match self {
+            Page::Feedback => "https://github.com/PR0XCITY/Strevo/issues/new",
+            Page::Downloads => "https://pr0xcity.github.io/Strevo/",
+            Page::Privacy => "https://pr0xcity.github.io/Strevo/privacy.html",
+        }
+    }
+}
+
+#[tauri::command(async)]
+pub fn open_page(a: AppHandle, page: Page) -> Reply<()> {
+    if open_link(&a, page.address()) {
+        return Ok(());
+    }
+    Err(Problem("The browser did not open.".into()))
+}
+
+#[tauri::command]
+pub fn read_details(a: AppHandle, k: State<Desk>) -> String {
+    let n = k.recent_notes();
+    let l = if n.is_empty() {
+        "No problems noted."
+    } else {
+        &n
+    };
+    format!(
+        "Strevo {}, {} {}\n\n{l}",
+        a.package_info().version,
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    )
 }
 
 #[cfg(windows)]

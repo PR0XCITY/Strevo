@@ -181,7 +181,7 @@ fn serve(a: &AppHandle, s: TcpStream, from: SocketAddr) {
     if let Err(e) = r {
         let is_cut = matches!(&e, SyncError::Io(x) if x.kind() != ErrorKind::Other);
         if is_cut {
-            a.state::<Desk>().note(&format!("{e:?}"));
+            a.state::<Desk>().note(&e.trace());
             announce(a);
         } else {
             set_problem(a, Some(&e));

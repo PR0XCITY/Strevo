@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Strevo",
-  "version": "0.1.0",
+  "version": "../package.json",
   "identifier": "io.github.pr0xcity.strevo",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -25,7 +25,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src ipc: http://ipc.localhost; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     }
   },
   "bundle": {
@@ -49,6 +49,18 @@
         "installMode": "currentUser",
         "installerIcon": "../brand/windows/icon.ico",
         "uninstallerIcon": "../brand/windows/icon.ico"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDY5NzZBRUNBRjhEOTE1NDIKUldSQ0ZkbjR5cTUyYVZkRDdCVjBXa0VXV0FpTmdkdlh3THJUalpaOTdHSVZpMGVxbUJrYWxFcWQK",
+      "endpoints": [
+        "https://github.com/PR0XCITY/Strevo/releases/latest/download/latest.json"
+      ],
+      "requireSignedVersion": true,
+      "windows": {
+        "installMode": "passive"
       }
     }
   }

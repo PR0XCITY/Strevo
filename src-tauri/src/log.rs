@@ -1,9 +1,10 @@
-use std::fs::{create_dir_all, metadata, rename, OpenOptions};
+use std::fs::{create_dir_all, metadata, read_to_string, remove_file, rename, OpenOptions};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 
 const MAX_BYTES: u64 = 1_000_000;
 const FILES: u32 = 5;
+const LAST_LINES: usize = 40;
 
 pub struct LogFile {
     dir: PathBuf,
@@ -16,6 +17,18 @@ impl LogFile {
 
     pub fn write(&self, s: &str) {
         let _ = self.append(s);
+    }
+
+    pub fn clear(&self) {
+        for k in 0..FILES {
+            let _ = remove_file(file_path(&self.dir, k));
+        }
+    }
+
+    pub fn read_end(&self) -> String {
+        let s = read_to_string(file_path(&self.dir, 0)).unwrap_or_default();
+        let l: Vec<&str> = s.lines().collect();
+        l[l.len().saturating_sub(LAST_LINES)..].join("\n")
     }
 
     fn append(&self, s: &str) -> std::io::Result<()> {
@@ -58,6 +71,13 @@ mod tests {
             l.write(&s);
         }
         assert_eq!(std::fs::read_dir(&d).unwrap().count(), FILES as usize);
+        for n in 0..60 {
+            l.write(&format!("line {n}"));
+        }
+        assert_eq!(l.read_end().lines().count(), LAST_LINES);
+        assert!(l.read_end().ends_with("line 59"));
+        l.clear();
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 0);
         std::fs::remove_dir_all(d).unwrap();
     }
 }

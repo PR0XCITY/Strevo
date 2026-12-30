@@ -17,6 +17,8 @@ mod state;
 mod system;
 #[cfg(windows)]
 mod tray;
+#[cfg(desktop)]
+mod update;
 mod vault;
 #[cfg(windows)]
 mod worker;
@@ -41,10 +43,15 @@ pub fn run() -> tauri::Result<()> {
     }
     #[cfg(target_os = "android")]
     {
-        b = b.plugin(phone::plugin());
+        b = b.plugin(phone::plugin()).plugin(tauri_plugin_fs::init());
+    }
+    #[cfg(desktop)]
+    {
+        b = b
+            .plugin(tauri_plugin_updater::Builder::new().build())
+            .manage(update::Updates::default());
     }
     b.plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_fs::init())
         .manage(link::Link::default())
         .setup(prepare)
         .invoke_handler(tauri::generate_handler![
@@ -99,6 +106,19 @@ pub fn run() -> tauri::Result<()> {
             commands::hide_find,
             commands::open_find_link,
             commands::answer_proposal,
+            commands::open_page,
+            commands::read_details,
+            connect::count::read_count,
+            connect::count::set_count,
+            connect::count::take_count_question,
+            #[cfg(desktop)]
+            update::read_updates,
+            #[cfg(desktop)]
+            update::set_weekly_check,
+            #[cfg(desktop)]
+            update::check_updates,
+            #[cfg(desktop)]
+            update::install_update,
             connect::read_connections,
             connect::set_leetcode,
             #[cfg(desktop)]
@@ -115,6 +135,7 @@ pub fn run() -> tauri::Result<()> {
             files::read_request,
             files::back_up_now,
             files::data_status,
+            files::erase_everything,
             link::read_link,
             link::remove_device,
             #[cfg(desktop)]
@@ -167,7 +188,8 @@ fn prepare(a: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let (line, jobs) = channel();
     let p = a.path();
     let d = state::data_folder(p.app_data_dir()?);
-    a.manage(Desk::new(d, p.app_log_dir()?, line));
+    let l = state::log_folder(p.app_log_dir()?);
+    a.manage(Desk::new(d, l, line));
     let (bell, rings) = channel();
     a.manage(connect::Connections::new(bell));
     let h = a.handle().clone();

@@ -1,17 +1,19 @@
 {
   "name": "strevo",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "author": "Abhyudai Srivastava",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "tauri": "tauri",
-    "check": "run-p --print-label check:types check:lint check:unit check:rust",
+    "licences": "node scripts/licences.mjs",
+    "check": "run-p --print-label check:types check:lint check:unit check:licences check:rust",
     "check:types": "tsc",
     "check:lint": "eslint . --max-warnings 0",
     "check:unit": "vitest run",
+    "check:licences": "node scripts/licences.mjs --check",
     "check:rust": "cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked"
   },
   "dependencies": {

@@ -1,6 +1,8 @@
+pub mod count;
 #[cfg(desktop)]
 pub mod folder;
 mod leetcode;
+mod web;
 
 use crate::link::SYNCED;
 use crate::state::{today, Desk, Reply};
@@ -50,6 +52,9 @@ pub fn work(a: &AppHandle, bell: &Receiver<()>) {
         let has_news = leetcode::check(a, is_asked);
         #[cfg(desktop)]
         let has_news = f.look(a) || has_news;
+        count::send_if_due(a);
+        #[cfg(desktop)]
+        crate::update::check_weekly(a);
         if has_news {
             let _ = a.emit(SYNCED, ());
             a.state::<Desk>().tell(crate::jobs::Job::Look);

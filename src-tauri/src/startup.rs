@@ -57,6 +57,12 @@ pub fn keep_wish(a: &AppHandle) {
     }
 }
 
+pub fn forget_wish(a: &AppHandle) {
+    if has_startup_entry(ENTRY) {
+        let _ = a.autolaunch().disable();
+    }
+}
+
 #[cfg(debug_assertions)]
 pub fn test_delay() -> Option<u32> {
     std::env::var("STREVO_NUDGE").ok()?.parse().ok()

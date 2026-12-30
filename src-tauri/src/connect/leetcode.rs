@@ -1,22 +1,18 @@
+use super::web::build_agent;
 use crate::state::{today, Desk, Reply};
-use std::sync::Arc;
-use std::time::Duration;
 use strevo_core::leetcode::{
     level_query, read_level, read_solves, solves_query, ADDRESS, MOST_REPLY_BYTES,
 };
 use strevo_core::Moment;
 use tauri::{AppHandle, Manager};
-use ureq::tls::TlsConfig;
 use ureq::Agent;
-
-const LONGEST: Duration = Duration::from_secs(20);
 
 pub fn check(a: &AppHandle, is_asked: bool) -> bool {
     let k = a.state::<Desk>();
     let Ok(Some(n)) = find_name(&k, is_asked) else {
         return false;
     };
-    let g = build_agent();
+    let g = build_agent(true);
     let l = match ask(&k, &g, &solves_query(&n)) {
         Some(b) => read_solves(&b),
         None => None,
@@ -53,21 +49,6 @@ fn keep_level(k: &Desk, slug: &str, b: &[u8]) -> Reply<()> {
     };
     let mut o = k.open()?;
     k.check(o.store()?.take_level(slug, x))
-}
-
-#[allow(deprecated)]
-fn build_agent() -> Agent {
-    let p = Arc::new(rustls::crypto::ring::default_provider());
-    let t = TlsConfig::builder()
-        .unversioned_rustls_crypto_provider(p)
-        .build();
-    Agent::config_builder()
-        .timeout_global(Some(LONGEST))
-        .max_redirects(0)
-        .https_only(true)
-        .tls_config(t)
-        .build()
-        .into()
 }
 
 fn ask(k: &Desk, g: &Agent, q: &str) -> Option<Vec<u8>> {

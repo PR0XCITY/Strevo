@@ -134,7 +134,7 @@ fn read_picked(k: &Desk, f: File) -> Reply<(Staged, Preview)> {
     if let Some(x) = k.check(read_pack(&b))? {
         let p = Profile::from(x);
         let b = k.check(serde_json::to_vec(&p).map_err(Into::into))?;
-        return Ok((Staged::Profile(b), preview_profile(&p, true)));
+        return Ok((Staged::Pack(b), preview_profile(&p, true)));
     }
     let v = preview_profile(&k.check(read_profile(&b))?, false);
     Ok((Staged::Profile(b), v))
@@ -215,6 +215,10 @@ pub fn import_file(
         Some(Staged::Profile(b)) => {
             k.check(s.import_profile(b, &parts, today()))?;
         }
+        Some(Staged::Pack(b)) => {
+            k.check(s.import_profile(b, &parts, today()))?;
+            k.check(s.note_pack())?;
+        }
         Some(Staged::Export(e)) => {
             k.check(s.back_up(&k.backups(), today(), true))?;
             k.check(s.restore(e))?;
@@ -254,7 +258,9 @@ pub async fn export_pack(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<Strin
     };
     let x = pack_of(&own_timetable(&k)?);
     let t = k.check(serde_json::to_string_pretty(&x).map_err(Into::into))?;
-    save_picked(&a, &k, f, &t).map(Some)
+    let n = save_picked(&a, &k, f, &t)?;
+    k.check(k.open()?.store()?.note_pack())?;
+    Ok(Some(n))
 }
 
 #[tauri::command]
@@ -285,6 +291,22 @@ pub fn back_up_now(a: AppHandle, k: State<Desk>) -> Reply<DataStatus> {
 #[tauri::command]
 pub fn data_status(a: AppHandle, k: State<Desk>) -> Reply<DataStatus> {
     read_status(&a, &k)
+}
+
+#[tauri::command(async)]
+pub fn erase_everything(a: AppHandle, k: State<Desk>) -> Reply<FullView> {
+    let peers = k.check(k.open()?.store()?.peers())?;
+    k.erase()?;
+    for p in peers {
+        let _ = crate::vault::drop_key(&a, &p.key_ref);
+    }
+    #[cfg(desktop)]
+    let _ = crate::link::host::refresh(&a);
+    #[cfg(windows)]
+    crate::startup::forget_wish(&a);
+    crate::link::announce(&a);
+    let mut o = k.open()?;
+    k.view(o.store()?, None)
 }
 
 fn read_status(a: &AppHandle, k: &Desk) -> Reply<DataStatus> {

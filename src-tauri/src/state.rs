@@ -6,7 +6,7 @@ use std::sync::mpsc::Sender;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use strevo_core::full::{build_full_view, FullView};
 use strevo_core::glance::{build_glance, Glance};
-use strevo_core::store::{Export, Store};
+use strevo_core::store::{erase_data, Export, Store};
 use strevo_core::{Day, Moment};
 
 pub type Reply<T> = Result<T, Problem>;
@@ -22,6 +22,7 @@ impl Serialize for Problem {
 
 pub enum Staged {
     Profile(Vec<u8>),
+    Pack(Vec<u8>),
     Export(Box<Export>),
 }
 
@@ -69,7 +70,7 @@ impl Desk {
         match r {
             Ok(x) => Ok(x),
             Err(e) => {
-                self.log.write(&format!("{e:?}"));
+                self.log.write(&e.trace());
                 Err(Problem(e.to_string()))
             }
         }
@@ -96,6 +97,23 @@ impl Desk {
 
     pub fn backups(&self) -> PathBuf {
         self.data.join("backups")
+    }
+
+    pub fn erase(&self) -> Reply<()> {
+        let mut g = self.store.lock().unwrap_or_else(PoisonError::into_inner);
+        *g = None;
+        self.check(erase_data(&self.data, &self.backups()))?;
+        self.log.clear();
+        *self.staged.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        *self
+            .backed_up
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = None;
+        Ok(())
+    }
+
+    pub fn recent_notes(&self) -> String {
+        self.log.read_end()
     }
 
     fn back_up_once(&self, s: &Store) {
@@ -136,6 +154,14 @@ pub fn own_folder() -> Option<PathBuf> {
 pub fn data_folder(usual: PathBuf) -> PathBuf {
     match own_folder() {
         Some(d) => d,
+        None if cfg!(debug_assertions) => usual.join("dev"),
+        None => usual,
+    }
+}
+
+pub fn log_folder(usual: PathBuf) -> PathBuf {
+    match own_folder() {
+        Some(d) => d.join("logs"),
         None if cfg!(debug_assertions) => usual.join("dev"),
         None => usual,
     }
