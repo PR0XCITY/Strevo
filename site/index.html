@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="description" content="Do the work, fill the bottle, open the reward. A calm planner for Windows and Android that keeps everything on your devices." />
+    <title>Strevo</title>
+    <link rel="icon" href="icon.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="top">
+        <img src="mark.svg" alt="" width="76" height="76" />
+        <h1>Strevo</h1>
+        <p>Do the work, fill the bottle, open the reward. A calm planner that keeps everything on your devices.</p>
+        <div class="buttons">
+          <a class="button" href="https://github.com/PR0XCITY/Strevo/releases/download/v{{VERSION}}/{{WINDOWS_FILE}}">Download for Windows</a>
+          <a class="button" href="https://github.com/PR0XCITY/Strevo/releases/download/v{{VERSION}}/{{ANDROID_FILE}}">Download for Android</a>
+        </div>
+        <p class="small">Version {{VERSION}}. Free. Windows 10 or 11, Android 7 or newer. No account, no ads, no tracking.</p>
+      </div>
+      <img class="shelf" src="img/today.webp" alt="Today: four task bottles on a wooden shelf, two of them full, and three reward bottles below" width="1600" height="894" />
+      <div class="plank"></div>
+
+      <h2>How it works</h2>
+      <p>Each task for today is a small bottle. Finish one and it pours into your reward. A full day opens something you picked, five full days open something better, and twenty in a month open the big one.</p>
+      <p>Tell it about a deadline and it spreads the work over your free days, or says plainly that it does not fit. Give it your timetable and it knows when you have class, a holiday or a paper. Without a timetable it works just as well.</p>
+      <div class="pair">
+        <img src="img/shelf.webp" alt="Shelf: three large reward bottles with a list of wishes under each" width="1200" height="671" loading="lazy" />
+        <img src="img/workout.webp" alt="Workout: seven bottles for the week, a weight line and a gym log" width="1200" height="671" loading="lazy" />
+      </div>
+      <div class="phones">
+        <img src="img/phone-today.webp" alt="Today on a phone" width="540" height="1200" loading="lazy" />
+        <img src="img/phone-shelf.webp" alt="Shelf on a phone" width="540" height="1200" loading="lazy" />
+      </div>
+
+      <h2>Windows will warn you</h2>
+      <p>The installer has no paid certificate, so Windows says it does not know the app. Choose More info, then Run anyway. Android asks you to allow installs from your browser.</p>
+      <p>To be sure the file is the real one, compare its SHA-256. In PowerShell: <code>Get-FileHash {{WINDOWS_FILE}}</code></p>
+      <p class="small">{{WINDOWS_FILE}}<br /><code>{{WINDOWS_SUM}}</code></p>
+      <p class="small">{{ANDROID_FILE}}<br /><code>{{ANDROID_SUM}}</code></p>
+
+      <footer>
+        <a href="privacy.html">Privacy</a>, <a href="https://github.com/PR0XCITY/Strevo">source code</a>,
+        <a href="https://github.com/PR0XCITY/Strevo/issues">feedback</a>. Strevo is not affiliated with LeetCode or Anthropic.
+      </footer>
+    </main>
+  </body>
+</html>

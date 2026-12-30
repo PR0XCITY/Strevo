@@ -16,7 +16,6 @@ Test-Tool "Node" "node" "--version"
 Test-Tool "npm" "npm" "--version"
 Test-Tool "Rust" "rustc" "--version"
 Test-Tool "Cargo" "cargo" "--version"
-Test-Tool "Claude Code" "claude" "--version"
 Test-Tool "gitleaks" "gitleaks" "version"
 
 $w = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
