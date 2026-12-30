@@ -7,6 +7,7 @@ export interface Desk {
   view: View;
   drops: number;
   parties: number;
+  dropTask: string;
   isFresh: boolean;
   act: (p: Promise<View>) => Promise<boolean>;
   pour: (t: TaskView, v: TaskView["value"]) => void;

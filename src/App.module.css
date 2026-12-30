@@ -3,32 +3,35 @@
   flex-direction: column;
   height: 100vh;
   background: radial-gradient(660px 390px at 50% 0, rgb(var(--glow) / 0.125), transparent 72%);
-  --side: max(var(--bar), calc((100vw - 1480px) / 2 + var(--bar)));
 }
 
 .header {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 2px;
-  padding: 0 154px 0 var(--side);
+  transition: background-color 0.25s;
+}
+
+.scrolled {
+  background: var(--bg);
 }
 
 .brand {
-  font-size: 22px;
-  margin-right: 22px;
+  margin-right: 15px;
+  font-size: 14px;
+  line-height: var(--bar);
 }
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
 }
 
 .tab {
-  height: 44px;
-  padding: 0 14px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: var(--pill);
   color: var(--text-2);
-  font-weight: 500;
+  font-size: 11px;
 }
 
 .tab:hover {
@@ -36,43 +39,69 @@
 }
 
 .tab[aria-current] {
-  color: var(--accent);
-  font-weight: 700;
+  background: var(--faint);
+  color: var(--text);
 }
 
 .date {
   height: var(--bar);
   margin-left: auto;
+  margin-right: 10px;
   display: flex;
   align-items: center;
 }
 
 .dateLabel {
-  min-width: 84px;
-  height: 44px;
-  text-align: center;
-  color: var(--text-list);
+  height: 28px;
+  padding: 0 3px;
+  color: var(--text-2);
+  font-size: 11px;
 }
 
-.settings {
-  height: 44px;
-  padding: 0 16px;
-  font-weight: 600;
+.dateLabel:hover {
+  color: var(--text);
 }
 
-.settings:hover {
+.icon {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--text-2);
+}
+
+.icon:hover {
+  color: var(--text);
+}
+
+.add {
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--accent);
+}
+
+.add:hover {
   color: var(--accent-light);
 }
 
 .body {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  padding: 10px var(--side) 28px;
+  overflow: hidden auto;
+  scrollbar-gutter: stable both-edges;
+  padding: calc(22px + clamp(0px, (100vh - 780px) / 2, 40px)) 14px 28px;
   animation: rise 0.25s ease-out;
+}
+
+.column {
+  width: min(var(--column), 100%);
+  margin: 0 auto;
 }
 
 .center {
@@ -81,10 +110,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
-  text-align: center;
+  gap: 16px;
   padding: 24px;
   color: var(--text-2);
+  text-align: center;
 }
 
 .late {
@@ -93,19 +122,19 @@
 
 .toast {
   position: fixed;
-  inset: auto auto 28px 50%;
-  margin: 0;
-  color: var(--text);
-  transform: translateX(-50%);
-  max-width: min(520px, calc(100vw - 40px));
+  inset: auto auto 24px 50%;
+  max-width: min(420px, calc(100vw - 40px));
+  min-height: 38px;
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 4px 8px 4px 22px;
-  min-height: 52px;
-  border: 1px solid var(--line-strong);
+  gap: 10px;
+  margin: 0;
+  padding: 4px 18px;
+  border: 1px solid var(--sheet-line);
   border-radius: var(--pill);
   background: var(--sheet);
+  color: var(--text);
+  transform: translateX(-50%);
   animation: fade 0.2s;
 }
 
@@ -116,42 +145,17 @@
 }
 
 .undo {
-  height: 40px;
-  padding: 0 14px;
+  height: 28px;
+  margin-right: -8px;
+  padding: 0 8px;
   color: var(--accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-@media (max-width: 1120px) {
-  .brand {
-    margin-right: 12px;
-  }
-
-  .tab {
-    padding: 0 10px;
-  }
-
-  .settings {
-    padding: 0 10px;
-  }
-
-  .body {
-    padding-top: 8px;
-    padding-bottom: 24px;
-  }
-}
-
-@media (max-height: 780px) {
-  .body {
-    gap: 14px;
-    padding-bottom: 16px;
-  }
-}
-
-@media (max-width: 1015px) {
+@media (max-width: 860px) {
   .nav {
     order: 1;
-    width: calc(100% + 120px);
-    margin: -8px -120px 0 -10px;
+    width: calc(100% + 112px);
+    margin: -4px -112px 6px -11px;
   }
 }

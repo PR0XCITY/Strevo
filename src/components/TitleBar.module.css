@@ -1,7 +1,9 @@
 .bar {
   position: relative;
+  z-index: 1;
   flex: none;
   min-height: var(--bar);
+  padding: 0 136px 0 24px;
 }
 
 .buttons {
@@ -13,16 +15,17 @@
 }
 
 .button {
-  width: 46px;
+  width: 42px;
   height: 100%;
   display: grid;
   place-items: center;
   border-radius: 0;
-  color: var(--text-2);
+  color: var(--text-3);
 }
 
 .button:hover {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--faint);
+  color: var(--text);
 }
 
 .button:active:not(:disabled) {
@@ -30,6 +33,7 @@
 }
 
 .button:focus-visible {
+  border-radius: 0;
   outline-offset: -3px;
 }
 

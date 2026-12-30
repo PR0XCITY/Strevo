@@ -166,7 +166,7 @@ test("a failed start can be tried again", async function run() {
 
 test("the add sheet saves a task with its size and day", async function run() {
   render(<App />);
-  await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const d = within(screen.getByRole("dialog"));
   await userEvent.click(d.getByRole("button", { name: "Task" }));
   await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Water the plants");
@@ -307,7 +307,7 @@ test("a deadline shows its verdict and is saved", async function run() {
     };
   };
   render(<App />);
-  await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const d = within(screen.getByRole("dialog"));
   await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Physics");
   await userEvent.click(d.getByRole("button", { name: "Quiz" }));
@@ -395,7 +395,7 @@ test("Start on a nudge opens the timer of the first task", async function run() 
 
 test("Add in the tray menu opens the add sheet in an open window", async function run() {
   render(<App />);
-  await screen.findByRole("button", { name: "+ Add" });
+  await screen.findByRole("button", { name: "Add" });
   replies.take_ask = function take() {
     return { kind: "add" };
   };
@@ -586,7 +586,7 @@ test("a full bottle holds the picked wish", async function run() {
 
 test("+ Add saves a reward with all its answers", async function run() {
   render(<App />);
-  await userEvent.click(await screen.findByRole("button", { name: "+ Add" }));
+  await userEvent.click(await screen.findByRole("button", { name: "Add" }));
   const d = within(screen.getByRole("dialog"));
   await userEvent.click(d.getByRole("button", { name: "Reward" }));
   await userEvent.type(d.getByRole("textbox", { name: "Name" }), "Concert");

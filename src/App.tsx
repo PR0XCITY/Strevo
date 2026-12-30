@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
 import styles from "./App.module.css";
 import {
   endFocus,
@@ -15,7 +15,7 @@ import {
   type View,
 } from "./api";
 import { Button } from "./components/Button";
-import { Chevron } from "./components/Chevron";
+import { Icon } from "./components/Icon";
 import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
 import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
@@ -63,7 +63,8 @@ export function App() {
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
   const [focused, setFocused] = useState<string | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
-  const [motion, setMotion] = useState({ drops: 0, parties: 0 });
+  const [motion, setMotion] = useState({ drops: 0, parties: 0, dropTask: "" });
+  const [isScrolled, setScrolled] = useState(false);
   const [isFresh, setFresh] = useState(true);
   const latest = useRef<View | null>(null);
   const bubble = useRef<HTMLDivElement>(null);
@@ -205,20 +206,20 @@ export function App() {
     }
   }
 
-  function splash(before: DayView) {
+  function splash(before: DayView, dropTask: string) {
     const now = latest.current?.day;
     if (!now || now.date !== before.date) return;
     const drop = now.poured > before.poured ? 1 : 0;
     const party = now.isFull && !before.isFull ? 1 : 0;
     setMotion(function bump(m) {
-      return { drops: m.drops + drop, parties: m.parties + party };
+      return { drops: m.drops + drop, parties: m.parties + party, dropTask };
     });
   }
 
   async function pour(t: TaskView, value: TaskView["value"]) {
     const before = day;
     if (!(await act(pourTask(day.date, t.id, value)))) return;
-    splash(before);
+    splash(before, t.id);
     function undo() {
       void act(pourTask(before.date, t.id, t.value));
     }
@@ -244,7 +245,7 @@ export function App() {
     if (!f) return;
     const before = day;
     if (!(await act(endFocus(f.id, result))) || result === "left") return;
-    splash(before);
+    splash(before, f.task);
     function undo() {
       if (f) void act(pourTask(f.date, f.task, 0));
     }
@@ -273,14 +274,19 @@ export function App() {
   }
 
   function show(date: string) {
-    setMotion({ drops: 0, parties: 0 });
+    setMotion({ drops: 0, parties: 0, dropTask: "" });
     void act(loadView(date));
   }
 
   function goTo(id: string) {
-    setMotion({ drops: 0, parties: 0 });
+    setMotion({ drops: 0, parties: 0, dropTask: "" });
     setToast(null);
+    setScrolled(false);
     setTab(id);
+  }
+
+  function watchScroll(e: UIEvent<HTMLElement>) {
+    setScrolled(e.currentTarget.scrollTop > 0);
   }
 
   function goBack() {
@@ -360,13 +366,15 @@ export function App() {
     <DeskContext value={desk}>
       {view.isReady ? (
         <div className={styles.app}>
-          <TitleBar className={styles.header}>
-            <b className={styles.brand}>Strevo</b>
+          <TitleBar className={`${styles.header} ${isScrolled ? styles.scrolled : ""}`}>
+            <span className={styles.brand}>Strevo</span>
             <nav className={styles.nav} aria-label="Screens">
               {TABS.map(renderTab)}
             </nav>
             <span className={styles.date}>
-              <Chevron side="left" label="Previous day" onClick={goBack} />
+              <button className={styles.icon} aria-label="Previous day" title="Previous day" onClick={goBack}>
+                <Icon name="left" />
+              </button>
               <button
                 className={styles.dateLabel}
                 onClick={goToday}
@@ -375,17 +383,21 @@ export function App() {
               >
                 {day.label}
               </button>
-              <Chevron side="right" label="Next day" onClick={goOn} />
+              <button className={styles.icon} aria-label="Next day" title="Next day" onClick={goOn}>
+                <Icon name="right" />
+              </button>
             </span>
-            <button className={styles.settings} onClick={openSettings}>
-              Settings
+            <button className={styles.add} aria-label="Add" title="Add" onClick={openAdd}>
+              <Icon name="add" />
             </button>
-            <Button kind="main" onClick={openAdd}>
-              + Add
-            </Button>
+            <button className={styles.icon} aria-label="Settings" title="Settings" onClick={openSettings}>
+              <Icon name="settings" />
+            </button>
           </TitleBar>
-          <main key={tab} className={styles.body}>
-            <Screen />
+          <main key={tab} className={styles.body} onScroll={watchScroll}>
+            <div className={styles.column}>
+              <Screen />
+            </div>
           </main>
         </div>
       ) : (
