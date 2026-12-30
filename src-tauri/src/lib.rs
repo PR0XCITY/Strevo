@@ -3,6 +3,7 @@ mod claude;
 mod commands;
 mod connect;
 mod files;
+mod food;
 mod jobs;
 mod link;
 mod log;
@@ -91,6 +92,23 @@ pub fn run() -> tauri::Result<()> {
             commands::remove_exercise,
             commands::save_set,
             commands::delete_set,
+            food::weigh_meal,
+            food::save_food_log,
+            food::save_meal,
+            food::remove_meal,
+            food::save_food,
+            food::remove_food,
+            food::save_target,
+            food::set_food,
+            food::set_food_place,
+            food::answer_food,
+            food::undo_food,
+            food::check_food_text,
+            food::pick_food_file,
+            food::apply_food,
+            food::read_food_text,
+            food::export_food_text,
+            food::read_food_format,
             commands::finish_setup,
             commands::judge_deadline,
             commands::save_deadline,

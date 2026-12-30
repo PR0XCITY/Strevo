@@ -1,0 +1,429 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Strevo food file",
+  "description": "Any part can be left out, and a part or field that is missing stays as it is in the app. A known id changes only the fields given, a new id adds, and \"remove\": true removes. A new food needs a name, a unit and kcal. Numbers are for one unit. The file must be under 1 MB. Strevo also checks that ids are unique, that every food in a meal is known and that a log is not in the future.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "note": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "college": {
+          "$ref": "#/$defs/target"
+        },
+        "away": {
+          "$ref": "#/$defs/target"
+        },
+        "home": {
+          "$ref": "#/$defs/target"
+        }
+      }
+    },
+    "homeUntil": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "eggWhitesPerMeal": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "yolksPerDay": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 50
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/slot"
+      }
+    },
+    "foods": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/food"
+      }
+    },
+    "meals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/meal"
+      }
+    },
+    "logs": {
+      "type": "array",
+      "maxItems": 400,
+      "items": {
+        "$ref": "#/$defs/log"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[\\p{L}\\p{N}_-]+$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "slot": {
+      "enum": [
+        "breakfast",
+        "lunch",
+        "snack",
+        "dinner",
+        "night"
+      ]
+    },
+    "target": {
+      "description": "college means away from home. least is the least kcal a day.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kcal": {
+          "type": "number",
+          "minimum": 1500,
+          "maximum": 8000
+        },
+        "least": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1500,
+              "maximum": 8000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protein": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "proteinTop": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fat": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fibre": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 150
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "food": {
+      "description": "The tag fried marks a fried food. The tag egg marks an egg, egg with lean marks an egg white.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "remove": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "aka": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "kcal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "protein": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "fat": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "carb": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "fibre": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "had": {
+          "type": "boolean"
+        }
+      }
+    },
+    "meal": {
+      "description": "A meal whose id starts with usual- comes first in its slot.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "remove": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "place": {
+          "enum": [
+            "any",
+            "college",
+            "away",
+            "home"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "food",
+              "qty"
+            ],
+            "properties": {
+              "food": {
+                "$ref": "#/$defs/id"
+              },
+              "qty": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 100
+              }
+            }
+          }
+        }
+      }
+    },
+    "log": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "slot"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "slot": {
+          "$ref": "#/$defs/slot"
+        },
+        "remove": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 30,
+          "items": {
+            "$ref": "#/$defs/eaten"
+          }
+        }
+      }
+    },
+    "eaten": {
+      "description": "A known food by its id, or a name with its own numbers.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "qty"
+      ],
+      "properties": {
+        "food": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "qty": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0.01,
+          "maximum": 100
+        },
+        "kcal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 5000
+        },
+        "protein": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "fat": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "carb": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "fibre": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "tags": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "food"
+          ]
+        },
+        {
+          "required": [
+            "name",
+            "kcal"
+          ]
+        }
+      ]
+    }
+  }
+}

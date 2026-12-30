@@ -1,0 +1,91 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chips button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.none {
+  margin-right: 6px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.row {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.row > span b,
+.row > span span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row > span b {
+  font-size: var(--size-name);
+}
+
+.row > span span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.total {
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: var(--tint);
+}
+
+.total b {
+  display: block;
+  color: var(--accent);
+  font-size: var(--size-name);
+}
+
+.total span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.buttons > button:last-child:not(:first-child, .keep) {
+  margin-right: -8px;
+}
+
+.buttons > :first-child {
+  flex: 1;
+}
+
+:global([data-phone]) .chips {
+  gap: 20px 8px;
+}
+
+:global([data-phone]) .chips button {
+  overflow: clip;
+  overflow-clip-margin: 10px;
+}
+
+:global([data-phone]) .row {
+  min-height: 52px;
+}

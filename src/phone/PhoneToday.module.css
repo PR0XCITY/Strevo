@@ -89,6 +89,25 @@
   font-size: var(--size-detail);
 }
 
+.food {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.food > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.food svg {
+  color: var(--text-3);
+}
+
 .lookBack {
   min-height: 28px;
   color: var(--accent);

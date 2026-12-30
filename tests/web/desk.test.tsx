@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { App } from "../../src/App";
 import type { FindView, ProfilePreview, TaskView, View } from "../../src/api";
 import body from "../fixtures/body.json";
+import food from "../fixtures/food.json";
 import plan from "../fixtures/plan-menu.json";
 import setup from "../fixtures/setup.json";
 import sample from "../fixtures/view.json";
@@ -35,7 +36,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body, ...setup }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: null, hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, food, ...body, ...setup }) as View;
   calls = [];
   replies = { take_ask: nothing, take_count_question: no, read_updates: updates, read_count: nothing, read_link: alone, read_connections: connections, read_startup: startup, set_startup: startup };
   mockWindows("main");
@@ -1015,4 +1016,155 @@ test("licences open with their text", async function run() {
   await userEvent.click(await screen.findByRole("button", { name: "Licences" }));
   await userEvent.click(await screen.findByText(/^react 19/, {}, { timeout: 4000 }));
   expect(await screen.findByText(/Permission is hereby granted/)).toBeTruthy();
+});
+
+function weigh() {
+  return { total: "300 kcal, 33 g protein", hint: null };
+}
+
+function menu() {
+  if (!view.food) throw new Error("no food");
+  return view.food;
+}
+
+test("a suggested meal is logged in one tap and can be undone", async function run() {
+  await openTab("Food");
+  expect(screen.getByRole("heading", { name: "Dinner and your night cocoa are left" })).toBeTruthy();
+  const x = menu().ideas[0];
+  await userEvent.click(screen.getByRole("button", { name: `Had it, ${x?.name}` }));
+  expect(sent("save_food_log")).toEqual([{ date: "2030-09-03", slot: "dinner", items: x?.picks }]);
+  await userEvent.click(await screen.findByRole("button", { name: "Undo" }));
+  expect(sent("undo_food")).toEqual([{ date: "2030-09-03" }]);
+});
+
+test("show others moves on and comes back round", async function run() {
+  const m = menu();
+  const x = m.ideas[0];
+  if (x) m.ideas.push({ ...x, id: "extra", name: "Extra" });
+  await openTab("Food");
+  expect(screen.getAllByRole("button", { name: /^Had it, / })).toHaveLength(3);
+  await userEvent.click(screen.getByRole("button", { name: "Show others" }));
+  expect(screen.getAllByRole("button", { name: /^Had it, / })).toHaveLength(menu().ideas.length - 3);
+  await userEvent.click(screen.getByRole("button", { name: "Show others" }));
+  expect(screen.getAllByRole("button", { name: /^Had it, / })).toHaveLength(3);
+});
+
+test("a meal is searched, changed by its own step and saved", async function run() {
+  replies.weigh_meal = weigh;
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: "Log dinner" }));
+  const d = within(screen.getByRole("dialog", { name: "Log dinner" }));
+  await userEvent.type(d.getByRole("textbox", { name: "Search what you ate" }), "salm");
+  await userEvent.click(d.getByRole("button", { name: "Salmon" }));
+  await userEvent.click(d.getByRole("button", { name: "0.5 Salmon more" }));
+  expect(await d.findByText("300 kcal, 33 g protein")).toBeTruthy();
+  await userEvent.click(d.getByRole("button", { name: "Save dinner" }));
+  expect(sent("save_food_log")).toEqual([
+    { date: "2030-09-03", slot: "dinner", items: [{ key: "salmon", qty: 1.5 }] },
+  ]);
+});
+
+test("other names find a food, and an unknown one can be added", async function run() {
+  replies.weigh_meal = weigh;
+  replies.save_food = function save(a) {
+    const n = structuredClone(view);
+    const x = a.draft as object;
+    n.food?.foods.push({ ...x, id: "rye", aka: [], had: true, isEstimate: false, line: "" } as never);
+    view = n;
+    return n;
+  };
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: "Log dinner" }));
+  const s = screen.getByRole("textbox", { name: "Search what you ate" });
+  await userEvent.type(s, "oatm");
+  expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Porridge" })).toBeTruthy();
+  await userEvent.clear(s);
+  await userEvent.type(s, "Rye");
+  await userEvent.click(screen.getByRole("button", { name: "New food" }));
+  const b = screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+  expect(b.disabled).toBe(true);
+  await userEvent.type(screen.getByLabelText("One is"), "1 slice");
+  await userEvent.type(screen.getByRole("textbox", { name: "Energy in one" }), "85");
+  await userEvent.click(b);
+  expect(sent("save_food")[0]?.draft).toMatchObject({ id: null, name: "Rye", unit: "1 slice", kcal: 85, protein: 0 });
+  await userEvent.click(await screen.findByRole("button", { name: "Save dinner" }));
+  expect(sent("save_food_log")[0]?.items).toEqual([{ key: "rye", qty: 1 }]);
+});
+
+test("a logged meal opens with its amounts and can be taken back", async function run() {
+  replies.weigh_meal = weigh;
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: /^Lunch, porridge bowl/ }));
+  await userEvent.click(screen.getByRole("button", { name: "0.5 Porridge less" }));
+  await userEvent.click(screen.getByRole("button", { name: "0.5 Porridge less" }));
+  await userEvent.click(screen.getByRole("button", { name: "0.5 Porridge less" }));
+  await userEvent.click(screen.getByRole("button", { name: "Take lunch back" }));
+  expect(sent("save_food_log")).toEqual([{ date: "2030-09-03", slot: "lunch", items: [] }]);
+});
+
+test("JSON shows old and new before anything is saved", async function run() {
+  replies.check_food_text = function check(a) {
+    if (a.text === "oops") throw "Line 1: This should be a block in curly brackets.";
+    return {
+      changes: [
+        { group: "Foods", name: "Toast", kind: "changed", detail: "", parts: [{ label: "Calories", old: "90 kcal", new: "120 kcal" }] },
+      ],
+    };
+  };
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: "Update with JSON" }));
+  const t = screen.getByRole("textbox", { name: "Your JSON" });
+  await userEvent.type(t, "oops");
+  await userEvent.click(screen.getByRole("button", { name: "See the changes" }));
+  expect((await screen.findByRole("alert")).textContent).toMatch(/^Line 1:.*Nothing was changed\./);
+  await userEvent.type(t, "!");
+  await userEvent.click(screen.getByRole("button", { name: "See the changes" }));
+  expect(await screen.findByText("90 kcal")).toBeTruthy();
+  expect(screen.getByText("120 kcal")).toBeTruthy();
+  expect(sent("apply_food")).toEqual([]);
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(sent("apply_food")).toEqual([{ date: "2030-09-03" }]);
+  expect(await screen.findByRole("button", { name: "Undo" })).toBeTruthy();
+});
+
+test("food is gone until it is switched on in Settings", async function run() {
+  const f = view.food;
+  view.food = null;
+  replies.set_food = function flip(a) {
+    view = { ...view, food: a.on ? f : null };
+    return view;
+  };
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
+  expect(screen.queryByRole("button", { name: "Food" })).toBeNull();
+  await userEvent.click(within(screen.getByRole("group", { name: /^Food/ })).getByRole("button"));
+  expect(sent("set_food")).toEqual([{ date: "2030-09-03", on: true }]);
+  expect(await screen.findByRole("button", { name: "Food" })).toBeTruthy();
+});
+
+test("food from Claude waits for an answer", async function run() {
+  menu().found = {
+    id: "p1",
+    title: "Dinner on Tue 3 Sep",
+    changes: [{ group: "Logs", name: "Dinner", kind: "new", detail: "1 bowl bean stew", parts: [] }],
+    problem: null,
+    more: 0,
+  };
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: "Look at it" }));
+  expect(screen.getByText("1 bowl bean stew")).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Leave it out" }));
+  expect(sent("answer_food")).toEqual([{ date: "2030-09-03", id: "p1", accept: false }]);
+});
+
+test("targets are typed by the user and keep the parts not shown", async function run() {
+  await openTab("Food");
+  await userEvent.click(screen.getByRole("button", { name: "Your targets" }));
+  const e = screen.getByRole("textbox", { name: "Energy" });
+  await userEvent.clear(e);
+  await userEvent.type(e, "2100");
+  await userEvent.click(screen.getByRole("button", { name: "Save" }));
+  expect(sent("save_target")).toEqual([
+    { date: "2030-09-03", place: "college", target: { kcal: 2100, least: 1800, protein: 100, proteinTop: 120, fat: 60, fibre: 25 } },
+  ]);
 });

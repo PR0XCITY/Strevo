@@ -7,6 +7,7 @@ import { Inbox } from "../screens/Inbox";
 import { Missed } from "../screens/Missed";
 import { Parked } from "../screens/Parked";
 import { useBack } from "./back";
+import { PhoneFood } from "./PhoneFood";
 import { PhoneMore } from "./PhoneMore";
 import styles from "./PhoneFrame.module.css";
 import { PhoneSemester } from "./PhoneSemester";
@@ -33,6 +34,7 @@ const SCREENS: Record<string, ComponentType<{ goTo: (id: string) => void }>> = {
   workout: PhoneWorkout,
   shelf: PhoneShelf,
   more: PhoneMore,
+  food: PhoneFood,
   inbox: Inbox,
   missed: Missed,
   parked: Parked,

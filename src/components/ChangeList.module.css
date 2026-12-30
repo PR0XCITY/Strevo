@@ -1,0 +1,67 @@
+.list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 1px 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.change:first-child {
+  border: 0;
+}
+
+.change > b {
+  min-width: 0;
+  font-size: var(--size-name);
+}
+
+.change em {
+  color: var(--accent);
+  font-size: var(--size-detail);
+  font-style: normal;
+}
+
+.change .removed {
+  color: var(--text-2);
+}
+
+.detail,
+.part {
+  width: 100%;
+  min-width: 0;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.part {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+}
+
+.part > span {
+  width: 96px;
+}
+
+.part s {
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.part i {
+  color: var(--text-3);
+  font-style: normal;
+}
+
+.part b {
+  min-width: 0;
+  color: var(--accent);
+}

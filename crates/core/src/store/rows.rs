@@ -31,7 +31,7 @@ pub trait Record: Serialize + DeserializeOwned {
     }
 }
 
-mod flag {
+pub(crate) mod flag {
     use serde::{Deserialize, Deserializer, Serializer};
 
     pub fn serialize<S: Serializer>(b: &bool, s: S) -> Result<S::Ok, S::Error> {
@@ -43,7 +43,7 @@ mod flag {
     }
 }
 
-mod as_text {
+pub(crate) mod as_text {
     use serde::de::{DeserializeOwned, Error as _};
     use serde::{ser::Error as _, Deserialize, Deserializer, Serialize, Serializer};
 
@@ -486,6 +486,7 @@ impl Record for Setting {
         if self.key == super::setup::WEEK {
             super::setup::read_week_setup(&self.value)?;
         }
+        crate::food::check_setting(&self.key, &self.value)?;
         Ok(())
     }
 

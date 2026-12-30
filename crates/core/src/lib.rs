@@ -3,6 +3,7 @@ pub mod claude;
 pub mod count;
 mod day;
 mod error;
+pub mod food;
 pub mod full;
 pub mod glance;
 pub mod inbox;

@@ -2,13 +2,18 @@ use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::path::Path;
-use strevo_core::claude::{report_today, report_week, report_workouts, MOST_SESSIONS};
+use strevo_core::claude::{
+    report_today, report_week, report_workouts, MOST_PROPOSED_MEALS, MOST_SESSIONS,
+};
+use strevo_core::food::{
+    report_food, Slot, FOOD_LOG, MOST_FOOD_NAME, MOST_ITEMS, MOST_QTY, MOST_UNIT,
+};
 use strevo_core::inbox::{
     new_find, Found, IDEA, KINDS, LEAST_HOURS, MOST_DETAIL, MOST_HOURS, MOST_LINK, MOST_TITLE,
 };
 use strevo_core::store::{
-    Kept, PlannedExercise, Store, WorkoutPlan, CLAUDE, MOST_EXERCISES, MOST_EXERCISE_NAME, MOST_KG,
-    MOST_REPS, MOST_SETS,
+    Kept, MealDraft, PlannedExercise, Store, WorkoutPlan, CLAUDE, MOST_EXERCISES,
+    MOST_EXERCISE_NAME, MOST_KG, MOST_REPS, MOST_SETS,
 };
 use strevo_core::{today, Day, Error, Moment, Weekday};
 
@@ -62,6 +67,20 @@ struct NewIdea {
     detail: String,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NewFoodLog {
+    date: Day,
+    slot: Slot,
+    items: Vec<Value>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NewMeals {
+    meals: Vec<MealDraft>,
+}
+
 type Tried<T> = Result<T, String>;
 type Tool = fn(&mut Store, Value) -> Tried<String>;
 
@@ -73,6 +92,9 @@ pub fn run_tool(data: &Path, name: &str, a: Value) -> Answer {
         "propose_workout_week" => propose_workout_week,
         "propose_deadline" => propose_deadline,
         "propose_idea" => propose_idea,
+        "get_food" => get_food,
+        "propose_food_log" => propose_food_log,
+        "propose_meals" => propose_meals,
         _ => return Answer::Unknown,
     };
     match open_and_run(data, f, a) {
@@ -128,6 +150,35 @@ fn get_week(s: &mut Store, a: Value) -> Tried<String> {
 fn get_workouts(s: &mut Store, a: Value) -> Tried<String> {
     read::<Nothing>(a)?;
     write(&report_workouts(s, today(), Moment::now()).map_err(say)?)
+}
+
+fn get_food(s: &mut Store, a: Value) -> Tried<String> {
+    read::<Nothing>(a)?;
+    if !s.is_food_on().map_err(say)? {
+        return Err("Food is switched off in Strevo.".into());
+    }
+    let p = s.pantry_at(today()).map_err(say)?;
+    write(&report_food(&p, today()))
+}
+
+fn propose_food_log(s: &mut Store, a: Value) -> Tried<String> {
+    let x: NewFoodLog = read(a)?;
+    let f = json!({ "logs": [{ "date": x.date, "slot": x.slot, "items": x.items }] });
+    s.propose_food(FOOD_LOG, &f.to_string(), today())
+        .map_err(say)?;
+    Ok(
+        "Saved as a suggestion. Nothing is logged yet. The user can accept it in Strevo, under Food."
+            .into(),
+    )
+}
+
+fn propose_meals(s: &mut Store, a: Value) -> Tried<String> {
+    let x: NewMeals = read(a)?;
+    s.propose_meals(&x.meals, today()).map_err(say)?;
+    Ok(
+        "Saved as a suggestion. Nothing changed yet. The user can accept it in Strevo, under Food."
+            .into(),
+    )
 }
 
 fn propose_workout_week(s: &mut Store, a: Value) -> Tried<String> {
@@ -292,6 +343,89 @@ pub fn list_tools() -> Value {
                     "title": { "type": "string", "maxLength": MOST_TITLE },
                     "detail": { "type": "string", "maxLength": MOST_DETAIL },
                 },
+            }),
+            false,
+        ),
+        describe(
+            "get_food",
+            "Food list and logs",
+            "Read the user's foods, saved meals, targets, egg rules and what they logged in the last 14 days. Numbers are estimates for one unit of a food. Read this before proposing food. The app helps the user eat enough: never suggest eating less than the least calories.",
+            json!({ "type": "object", "additionalProperties": false }),
+            true,
+        ),
+        describe(
+            "propose_food_log",
+            "Suggest a food log",
+            "Leave what the user ate at one meal for them to accept in Strevo. Use the id of a known food where one fits. For anything else give a name with its own numbers for one unit. It replaces that meal of that day once accepted.",
+            json!({
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["date", "slot", "items"],
+                "properties": {
+                    "date": { "type": "string", "format": "date", "description": "YYYY-MM-DD, never later than today" },
+                    "slot": { "type": "string", "enum": Slot::ALL },
+                    "items": {
+                        "type": "array",
+                        "minItems": 1,
+                        "maxItems": MOST_ITEMS,
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["qty"],
+                            "properties": {
+                                "food": { "type": "string", "description": "The id of a known food" },
+                                "name": { "type": "string", "maxLength": MOST_FOOD_NAME },
+                                "unit": { "type": "string", "maxLength": MOST_UNIT, "description": "What one is, such as 100 g" },
+                                "qty": { "type": "number", "exclusiveMinimum": 0, "maximum": MOST_QTY, "description": "How many units" },
+                                "kcal": { "type": "number", "minimum": 0 },
+                                "protein": { "type": "number", "minimum": 0 },
+                                "fat": { "type": "number", "minimum": 0 },
+                                "carb": { "type": "number", "minimum": 0 },
+                                "fibre": { "type": "number", "minimum": 0 },
+                            },
+                        },
+                    },
+                },
+            }),
+            false,
+        ),
+        describe(
+            "propose_meals",
+            "Suggest meals",
+            "Leave up to 7 saved meals for the user to accept in Strevo. Only foods from the user's own list, by id. Keep to the egg rules.",
+            json!({
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["meals"],
+                "properties": { "meals": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": MOST_PROPOSED_MEALS,
+                    "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": ["name", "slot", "items"],
+                        "properties": {
+                            "name": { "type": "string", "maxLength": MOST_FOOD_NAME },
+                            "slot": { "type": "string", "enum": Slot::ALL },
+                            "place": { "type": "string", "enum": ["any", "college", "home"], "description": "college means away from home" },
+                            "items": {
+                                "type": "array",
+                                "minItems": 1,
+                                "maxItems": MOST_ITEMS,
+                                "items": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "required": ["food", "qty"],
+                                    "properties": {
+                                        "food": { "type": "string" },
+                                        "qty": { "type": "number", "exclusiveMinimum": 0, "maximum": MOST_QTY },
+                                    },
+                                },
+                            },
+                        },
+                    },
+                } },
             }),
             false,
         ),

@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "note": "Made up numbers for tests.",
+  "targets": {
+    "college": { "kcal": 2000, "least": 1800, "protein": 100, "proteinTop": 120, "fat": 60, "fibre": 25 },
+    "home": { "kcal": 2300, "least": 2000, "protein": 90, "fibre": 25 }
+  },
+  "rules": { "eggWhitesPerMeal": 3, "yolksPerDay": 2 },
+  "slots": ["breakfast", "lunch", "snack", "dinner", "night"],
+  "foods": [
+    { "id": "porridge", "name": "Porridge", "unit": "1 bowl", "step": 0.5, "kcal": 300, "protein": 12, "fat": 6, "carb": 48, "fibre": 7, "had": true, "tags": ["usual"], "aka": ["Oatmeal"] },
+    { "id": "whole-egg", "name": "Whole egg", "unit": "1", "step": 1, "kcal": 75, "protein": 6.5, "fat": 5, "carb": 0.5, "fibre": 0, "had": true, "tags": ["egg"], "aka": [] },
+    { "id": "white", "name": "White of an egg", "unit": "1", "step": 1, "kcal": 17, "protein": 3.5, "fat": 0, "carb": 0.2, "fibre": 0, "had": true, "tags": ["egg", "lean"], "aka": [] },
+    { "id": "toast", "name": "Toast", "unit": "1 slice", "step": 1, "kcal": 90, "protein": 3, "fat": 1, "carb": 16, "fibre": 2, "had": true, "tags": [], "aka": [] },
+    { "id": "salmon", "name": "Salmon", "unit": "100 g", "step": 0.5, "kcal": 200, "protein": 22, "fat": 12, "carb": 0, "fibre": 0, "had": true, "tags": [], "aka": [] },
+    { "id": "peas", "name": "Peas", "unit": "100 g", "step": 0.5, "kcal": 80, "protein": 5, "fat": 0.5, "carb": 14, "fibre": 5.5, "had": false, "tags": [], "aka": [] },
+    { "id": "couscous", "name": "Couscous", "unit": "100 g", "step": 0.5, "kcal": 110, "protein": 4, "fat": 0.5, "carb": 23, "fibre": 1.5, "had": true, "tags": [], "aka": [] },
+    { "id": "schnitzel", "name": "Schnitzel", "unit": "1", "step": 0.5, "kcal": 420, "protein": 30, "fat": 24, "carb": 20, "fibre": 1, "had": true, "tags": ["fried"], "aka": [] },
+    { "id": "stew", "name": "Bean stew", "unit": "1 bowl", "step": 0.5, "kcal": 350, "protein": 20, "fat": 8, "carb": 50, "fibre": 14, "had": false, "tags": [], "aka": [] },
+    { "id": "cocoa", "name": "Cocoa", "unit": "1 cup", "step": 0.5, "kcal": 220, "protein": 18, "fat": 8, "carb": 20, "fibre": 1, "had": true, "tags": ["usual"], "aka": [] },
+    { "id": "pear", "name": "Pear", "unit": "1", "step": 0.5, "kcal": 100, "protein": 0.5, "fat": 0, "carb": 26, "fibre": 5, "had": true, "tags": ["fruit"], "aka": [] },
+    { "id": "crisps", "name": "Crisps", "unit": "1 bag", "step": 0.5, "kcal": 180, "protein": 2, "fat": 11, "carb": 18, "fibre": 1, "had": true, "tags": ["fried"], "aka": [] }
+  ],
+  "meals": [
+    { "id": "usual-lunch", "name": "Porridge bowl", "slot": "lunch", "place": "any", "items": [{ "food": "porridge", "qty": 1 }] },
+    { "id": "usual-night", "name": "Night cocoa", "slot": "night", "place": "any", "items": [{ "food": "cocoa", "qty": 1 }] },
+    { "id": "egg-toast", "name": "Eggs on toast", "slot": "breakfast", "place": "college", "items": [{ "food": "whole-egg", "qty": 2 }, { "food": "white", "qty": 2 }, { "food": "toast", "qty": 2 }] },
+    { "id": "pear-toast", "name": "Toast and pear", "slot": "breakfast", "place": "any", "items": [{ "food": "toast", "qty": 2 }, { "food": "pear", "qty": 1 }] },
+    { "id": "salmon-plate", "name": "Salmon plate", "slot": "dinner", "place": "any", "items": [{ "food": "salmon", "qty": 1.5 }, { "food": "couscous", "qty": 2 }, { "food": "peas", "qty": 1 }] },
+    { "id": "stew-plate", "name": "Stew and toast", "slot": "dinner", "place": "any", "items": [{ "food": "stew", "qty": 1.5 }, { "food": "toast", "qty": 2 }] },
+    { "id": "schnitzel-plate", "name": "Schnitzel plate", "slot": "dinner", "place": "college", "items": [{ "food": "schnitzel", "qty": 1 }, { "food": "peas", "qty": 1 }] },
+    { "id": "omelette-night", "name": "Omelette night", "slot": "dinner", "place": "any", "items": [{ "food": "whole-egg", "qty": 2 }, { "food": "toast", "qty": 1 }] },
+    { "id": "home-stew", "name": "Stew at home", "slot": "dinner", "place": "home", "items": [{ "food": "stew", "qty": 2 }] },
+    { "id": "snack-pear", "name": "Pear and toast", "slot": "snack", "place": "any", "items": [{ "food": "pear", "qty": 1 }, { "food": "toast", "qty": 1 }] },
+    { "id": "snack-crisps", "name": "Crisps", "slot": "snack", "place": "any", "items": [{ "food": "crisps", "qty": 1 }] }
+  ]
+}

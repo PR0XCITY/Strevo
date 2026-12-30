@@ -1,0 +1,44 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.top input {
+  flex: 1;
+}
+
+.row {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.row > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.row > span b,
+.row > span span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.row > span b {
+  font-size: var(--size-name);
+}
+
+.row > span span {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.row > button:last-child {
+  margin-right: -8px;
+}
+
+:global([data-phone]) .row {
+  min-height: 52px;
+}

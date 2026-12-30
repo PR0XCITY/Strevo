@@ -134,6 +134,16 @@ impl Store {
         Ok(r)
     }
 
+    pub fn week_proposals(&self) -> Result<Vec<Proposal>> {
+        let mut r = Vec::new();
+        for p in self.open_proposals()? {
+            if p.kind == WORKOUT_WEEK {
+                r.push(p);
+            }
+        }
+        Ok(r)
+    }
+
     pub fn are_weights_locked(&self) -> Result<bool> {
         Ok(self.has_weight_lock()? && !self.flag(WEIGHTS_OPEN)?)
     }
@@ -158,7 +168,7 @@ impl Store {
     }
 
     pub fn answer_proposal(&mut self, id: &str, accept: bool) -> Result<()> {
-        let open = self.open_proposals()?;
+        let open = self.week_proposals()?;
         let mut hit = None;
         for p in &open {
             if p.id == id {
@@ -213,7 +223,7 @@ impl Store {
         Ok(())
     }
 
-    fn check_room(&self) -> Result<()> {
+    pub(super) fn check_room(&self) -> Result<()> {
         let mut n = self.open_proposals()?.len();
         for f in self.new_finds()? {
             n += usize::from(f.source == CLAUDE);

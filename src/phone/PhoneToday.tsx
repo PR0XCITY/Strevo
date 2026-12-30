@@ -1,9 +1,10 @@
-import type { TaskView } from "../api";
+import type { SlotView, TaskView } from "../api";
 import { Bottle } from "../components/Bottle";
 import { Button } from "../components/Button";
 import { DueList } from "../components/DueList";
 import { ExamCard } from "../components/ExamCard";
 import { Head } from "../components/Head";
+import { Icon } from "../components/Icon";
 import { KindPicker } from "../components/KindPicker";
 import { Rack } from "../components/Rack";
 import { SkippedLine } from "../components/SkippedLine";
@@ -53,7 +54,28 @@ function Reward() {
   );
 }
 
-export function PhoneToday() {
+function FoodLine({ onPick }: { onPick: () => void }) {
+  const { view } = useDesk();
+  const f = view.food;
+  const s = f?.slots.find(isNext);
+  if (!f || !s || view.day.date !== view.today) return null;
+
+  function isNext(x: SlotView) {
+    return x.slot === f?.next;
+  }
+
+  return (
+    <button className={styles.food} onClick={onPick}>
+      <span>
+        <b>{s.name}</b>
+        <span className={styles.detail}>{f.line || s.detail}</span>
+      </span>
+      <Icon name="right" />
+    </button>
+  );
+}
+
+export function PhoneToday({ goTo }: { goTo: (id: string) => void }) {
   const { view, name, open } = useDesk();
   const d = view.day;
 
@@ -67,6 +89,10 @@ export function PhoneToday() {
 
   function openAdd() {
     open("add");
+  }
+
+  function goFood() {
+    goTo("food");
   }
 
   function lookBack() {
@@ -114,6 +140,7 @@ export function PhoneToday() {
       <SkippedLine />
       {d.dropLine && <p className={styles.dropped}>{d.dropLine}</p>}
       <Reward />
+      <FoodLine onPick={goFood} />
       <KindPicker />
       {d.exam && <ExamCard />}
       {d.due.length > 0 && <DueList />}

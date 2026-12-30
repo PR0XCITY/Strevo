@@ -1,0 +1,184 @@
+.sum {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 5px 14px;
+  margin-top: 13px;
+  color: var(--text-list);
+}
+
+.sum > span:nth-child(2) {
+  color: var(--text-2);
+}
+
+.sum b {
+  color: var(--text);
+}
+
+.bar {
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--faint);
+}
+
+.bar i {
+  height: 100%;
+  display: block;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: width 0.6s var(--ease-pour);
+}
+
+.sum + p {
+  margin-top: 10px;
+}
+
+.sum ~ p {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.sum ~ .note {
+  margin-top: 3px;
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+
+.gap {
+  margin-top: 12px;
+}
+
+.top {
+  min-height: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.idea {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.tiny {
+  flex: none;
+  width: 34px;
+  display: grid;
+  place-items: center;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+
+.text b,
+.text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text b {
+  font-size: var(--size-name);
+}
+
+.text span,
+.numbers {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.numbers {
+  flex: none;
+  min-width: 124px;
+  text-align: right;
+}
+
+.top ~ p,
+.offer p,
+h2 + p {
+  margin-top: 6px;
+  color: var(--text-2);
+}
+
+.offer {
+  margin-top: 16px;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 6px;
+}
+
+.chips button {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.links {
+  display: flex;
+  margin-right: -8px;
+}
+
+.top > button {
+  margin-right: -8px;
+}
+
+.found {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  color: var(--text-list);
+}
+
+.found span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.top h3 {
+  margin: 0;
+  font-weight: 500;
+  font-size: var(--size-name);
+}
+
+:global([data-phone]) .idea {
+  height: auto;
+  min-height: 48px;
+  padding: 4px 0;
+}
+
+:global([data-phone]) .chips {
+  gap: 20px 8px;
+  margin-top: 14px;
+}
+
+:global([data-phone]) .chips button {
+  overflow: clip;
+  overflow-clip-margin: 10px;
+}
+
+:global([data-phone]) .top:has(.links) {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+:global([data-phone]) .links {
+  margin-left: -8px;
+}
+
+:global([data-phone]) .found {
+  justify-content: space-between;
+}

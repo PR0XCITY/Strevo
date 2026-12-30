@@ -1,7 +1,12 @@
 import { createContext, useContext } from "react";
-import type { BottleView, DueView, FindView, TaskForm, TaskView, View, WishList } from "./api";
+import type { BottleView, DueView, FindView, MealSlot, Pick, TaskForm, TaskView, View, WishList } from "./api";
 
-export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "reward" | "wishes" | "workout" | "unlock" | "import" | "habits" | "pair" | "actions" | "runs" | "week" | "leave" | "pack" | "made" | "claude" | "find" | "link" | "suggestion" | "weight" | "gym" | "exercise" | "count" | "feedback" | "licences" | "erase";
+export type SheetName = "add" | "task" | "remove" | "enjoy" | "deadline" | "review" | "settings" | "reward" | "wishes" | "workout" | "unlock" | "import" | "habits" | "pair" | "actions" | "runs" | "week" | "leave" | "pack" | "made" | "claude" | "find" | "link" | "suggestion" | "weight" | "gym" | "exercise" | "count" | "feedback" | "licences" | "erase" | "meal" | "foods" | "targets" | "foodfile" | "foodfound";
+
+export interface MealPlan {
+  slot: MealSlot;
+  picks: Pick[];
+}
 
 export interface Desk {
   view: View;
@@ -28,6 +33,8 @@ export interface Desk {
   addWish: (t: BottleView["tier"]) => void;
   exercise: string;
   openExercise: (id: string) => void;
+  meal: MealPlan;
+  openMeal: (slot: MealSlot, picks: Pick[]) => void;
   form: TaskForm | null;
   formFrom: SheetName | null;
   editTask: (f: TaskForm, from: SheetName | null) => void;

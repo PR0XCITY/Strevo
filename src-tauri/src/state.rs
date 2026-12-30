@@ -1,3 +1,4 @@
+use crate::food::FoodDesk;
 use crate::jobs::Job;
 use crate::log::LogFile;
 use serde::{Serialize, Serializer};
@@ -31,6 +32,7 @@ pub struct Desk {
     log: LogFile,
     store: Mutex<Option<Store>>,
     pub staged: Mutex<Option<Staged>>,
+    pub food: Mutex<FoodDesk>,
     backed_up: Mutex<Option<Day>>,
     line: Sender<Job>,
 }
@@ -53,6 +55,7 @@ impl Desk {
             log: LogFile::new(log),
             store: Mutex::new(None),
             staged: Mutex::new(None),
+            food: Mutex::default(),
             backed_up: Mutex::new(None),
             line,
         }
@@ -105,6 +108,7 @@ impl Desk {
         self.check(erase_data(&self.data, &self.backups()))?;
         self.log.clear();
         *self.staged.lock().unwrap_or_else(PoisonError::into_inner) = None;
+        *self.food.lock().unwrap_or_else(PoisonError::into_inner) = FoodDesk::default();
         *self
             .backed_up
             .lock()

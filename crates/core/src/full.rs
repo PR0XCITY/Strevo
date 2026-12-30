@@ -1,5 +1,6 @@
 use crate::body::{gym_view, weight_view, GymView, WeightView};
 use crate::claude::{inbox_view, suggestion_view, InboxView, SuggestionView};
+use crate::food::{food_view, FoodView, FoundView, FOOD_LOG};
 use crate::planner::{
     is_open_on, list_known, plan_day, task_form, DayKind, DayPlan, Input, Known, KnownKind, Setup,
     TaskForm, TaskState, WeekSetup, FREE_TIMES, HABIT_NAMES,
@@ -30,6 +31,7 @@ pub struct FullView {
     pub gym: GymView,
     pub setup: SetupView,
     pub kinds: Option<KindsView>,
+    pub food: Option<FoodView>,
 }
 
 #[derive(Debug, Serialize)]
@@ -151,6 +153,7 @@ pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) ->
         suggestion: suggestion_view(s, view.workout.as_ref())?,
         weight: weight_view(s, today, date.unwrap_or(today))?,
         gym: gym_view(s, view.workout.as_ref(), today, date.unwrap_or(today))?,
+        food: food_part(s, today, date.unwrap_or(today))?,
         view,
         plan: plan_view(&i, &plan_day(&i, date.unwrap_or(today))),
         ahead: next_exam(&i, date.unwrap_or(today)),
@@ -159,6 +162,41 @@ pub fn build_full_view(s: &Store, today: Day, date: Option<Day>, now: Moment) ->
         kinds: kinds_view(&i, date.unwrap_or(today)),
         wishes: wish_lists(s, today, date.unwrap_or(today))?,
     })
+}
+
+fn food_part(s: &Store, today: Day, d: Day) -> Result<Option<FoodView>> {
+    if !s.is_food_on()? {
+        return Ok(None);
+    }
+    let p = s.pantry_at(d)?;
+    let l = s.food_proposals()?;
+    let found = match l.first() {
+        Some(x) => {
+            let (changes, problem) = match s.plan_food(&x.json, today) {
+                Ok(u) => (u.changes, None),
+                Err(e) => (Vec::new(), Some(e.to_string())),
+            };
+            Some(FoundView {
+                id: x.id.clone(),
+                title: if x.kind == FOOD_LOG {
+                    "A meal from Claude".into()
+                } else {
+                    "Meals from Claude".into()
+                },
+                changes,
+                problem,
+                more: l.len() - 1,
+            })
+        }
+        None => None,
+    };
+    Ok(Some(food_view(
+        &p,
+        today,
+        d,
+        s.are_weights_locked()?,
+        found,
+    )))
 }
 
 fn setup_view(s: &Store, today: Day) -> Result<SetupView> {

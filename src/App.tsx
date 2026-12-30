@@ -15,6 +15,8 @@ import {
   type DueView,
   type FindView,
   type Level,
+  type MealSlot,
+  type Pick,
   type TaskForm,
   type TaskView,
   type View,
@@ -24,7 +26,8 @@ import { IconButton } from "./components/IconButton";
 import { FocusLayer } from "./components/FocusLayer";
 import { TitleBar } from "./components/TitleBar";
 import { showColour } from "./colour";
-import { DeskContext, errorText, type Desk, type SheetName } from "./desk";
+import { DeskContext, errorText, type Desk, type MealPlan, type SheetName } from "./desk";
+import { Food } from "./screens/Food";
 import { Inbox } from "./screens/Inbox";
 import { Missed } from "./screens/Missed";
 import { Parked } from "./screens/Parked";
@@ -44,6 +47,7 @@ const TABS = [
   { id: "today", name: "Today", Screen: Today },
   { id: "timetable", name: "Timetable", Screen: Timetable },
   { id: "workout", name: "Workout", Screen: Workout },
+  { id: "food", name: "Food", Screen: Food },
   { id: "shelf", name: "Shelf", Screen: Shelf },
   { id: "missed", name: "Missed", Screen: Missed },
   { id: "parked", name: "Parked", Screen: Parked },
@@ -72,6 +76,7 @@ export function App() {
   const [found, setFound] = useState<FindView | null>(null);
   const [bottle, setBottle] = useState<BottleView["tier"]>("day");
   const [exercise, setExercise] = useState("");
+  const [meal, setMeal] = useState<MealPlan>({ slot: "breakfast", picks: [] });
   const [form, setForm] = useState<TaskForm | null>(null);
   const [formFrom, setFormFrom] = useState<SheetName | null>(null);
   const [held, setHeld] = useState<TaskView | null>(null);
@@ -329,6 +334,11 @@ export function App() {
     setSheet("exercise");
   }
 
+  function openMeal(slot: MealSlot, picks: Pick[]) {
+    setMeal({ slot, picks });
+    setSheet("meal");
+  }
+
   function editTask(f: TaskForm, from: SheetName | null) {
     setForm(f);
     setFormFrom(from);
@@ -406,6 +416,8 @@ export function App() {
     addWish,
     exercise,
     openExercise,
+    meal,
+    openMeal,
     held,
     hold,
     form,
@@ -434,6 +446,7 @@ export function App() {
   const { isShown, finds: { length: finds } } = view.inbox;
 
   function isListed(t: (typeof TABS)[number]) {
+    if (t.id === "food") return view?.food != null;
     return t.id !== "inbox" || isShown || tab === "inbox";
   }
 
@@ -448,7 +461,7 @@ export function App() {
   const picked = day.tasks.find(isFocused);
 
   const Screen =
-    tab === "timetable" && view.kinds ? Week : (TABS.find(isCurrent)?.Screen ?? Today);
+    tab === "timetable" && view.kinds ? Week : (TABS.filter(isListed).find(isCurrent)?.Screen ?? Today);
 
   return (
     <DeskContext value={desk}>

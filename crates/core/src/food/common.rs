@@ -1,0 +1,223 @@
+use super::kinds::{Food, ESTIMATE};
+
+type Line = (
+    &'static str,
+    &'static str,
+    &'static str,
+    f64,
+    [f64; 5],
+    &'static [&'static str],
+);
+
+const COMMON: [Line; 24] = [
+    (
+        "bread",
+        "Bread",
+        "1 slice",
+        1.0,
+        [80.0, 3.0, 1.0, 15.0, 1.5],
+        &[],
+    ),
+    (
+        "oats",
+        "Oats, dry",
+        "50 g",
+        0.5,
+        [190.0, 6.5, 3.5, 30.0, 5.0],
+        &[],
+    ),
+    (
+        "milk",
+        "Milk",
+        "200 ml",
+        0.5,
+        [125.0, 6.5, 7.0, 9.5, 0.0],
+        &[],
+    ),
+    (
+        "yoghurt",
+        "Plain yoghurt",
+        "100 g",
+        0.5,
+        [60.0, 4.0, 3.0, 4.5, 0.0],
+        &[],
+    ),
+    ("egg", "Egg", "1", 1.0, [75.0, 6.5, 5.0, 0.5, 0.0], &["egg"]),
+    (
+        "cheese",
+        "Cheese",
+        "1 slice",
+        1.0,
+        [80.0, 5.0, 6.5, 0.5, 0.0],
+        &[],
+    ),
+    (
+        "butter",
+        "Butter",
+        "1 tsp",
+        1.0,
+        [35.0, 0.0, 4.0, 0.0, 0.0],
+        &[],
+    ),
+    (
+        "rice",
+        "Rice, cooked",
+        "100 g",
+        0.5,
+        [130.0, 2.5, 0.5, 28.0, 0.5],
+        &[],
+    ),
+    (
+        "pasta",
+        "Pasta, cooked",
+        "100 g",
+        0.5,
+        [155.0, 5.5, 1.0, 30.0, 2.0],
+        &[],
+    ),
+    (
+        "potato",
+        "Potato, boiled",
+        "100 g",
+        0.5,
+        [85.0, 2.0, 0.0, 19.0, 2.0],
+        &[],
+    ),
+    (
+        "chips",
+        "Chips",
+        "100 g",
+        0.5,
+        [290.0, 3.5, 15.0, 36.0, 3.5],
+        &["fried"],
+    ),
+    (
+        "flatbread",
+        "Flatbread",
+        "1",
+        1.0,
+        [110.0, 3.5, 1.5, 21.0, 2.0],
+        &[],
+    ),
+    (
+        "lentils",
+        "Lentils, cooked",
+        "150 g",
+        0.5,
+        [170.0, 12.0, 1.0, 28.0, 8.0],
+        &[],
+    ),
+    (
+        "beans",
+        "Beans, cooked",
+        "150 g",
+        0.5,
+        [185.0, 11.5, 1.0, 32.0, 9.5],
+        &[],
+    ),
+    (
+        "chicken",
+        "Chicken breast, cooked",
+        "100 g",
+        0.5,
+        [165.0, 31.0, 3.5, 0.0, 0.0],
+        &["lean"],
+    ),
+    (
+        "fish",
+        "White fish, cooked",
+        "100 g",
+        0.5,
+        [105.0, 23.0, 1.0, 0.0, 0.0],
+        &["lean"],
+    ),
+    (
+        "tofu",
+        "Tofu",
+        "100 g",
+        0.5,
+        [130.0, 14.0, 7.5, 2.0, 1.5],
+        &[],
+    ),
+    (
+        "vegetables",
+        "Vegetables, cooked",
+        "100 g",
+        0.5,
+        [50.0, 2.0, 1.5, 7.0, 3.0],
+        &[],
+    ),
+    (
+        "salad",
+        "Green salad",
+        "1 bowl",
+        1.0,
+        [30.0, 1.5, 0.5, 5.0, 2.0],
+        &[],
+    ),
+    (
+        "banana",
+        "Banana",
+        "1",
+        0.5,
+        [105.0, 1.5, 0.5, 27.0, 3.0],
+        &["fruit"],
+    ),
+    (
+        "apple",
+        "Apple",
+        "1",
+        0.5,
+        [95.0, 0.5, 0.5, 25.0, 4.5],
+        &["fruit"],
+    ),
+    (
+        "nuts",
+        "Mixed nuts",
+        "30 g",
+        0.5,
+        [180.0, 5.5, 16.0, 6.0, 2.5],
+        &[],
+    ),
+    (
+        "peanut-butter",
+        "Peanut butter",
+        "1 tbsp",
+        0.5,
+        [95.0, 4.0, 8.0, 3.0, 1.0],
+        &[],
+    ),
+    (
+        "coffee-milk",
+        "Coffee with milk",
+        "1 cup",
+        1.0,
+        [45.0, 2.5, 2.5, 3.5, 0.0],
+        &[],
+    ),
+];
+
+pub fn common_foods() -> Vec<Food> {
+    let mut r = Vec::new();
+    for (id, name, unit, step, [kcal, protein, fat, carb, fibre], l) in COMMON {
+        let mut tags = vec![ESTIMATE.to_string()];
+        for s in l {
+            tags.push((*s).into());
+        }
+        r.push(Food {
+            id: id.into(),
+            name: name.into(),
+            aka: Vec::new(),
+            unit: unit.into(),
+            step,
+            kcal,
+            protein,
+            fat,
+            carb,
+            fibre,
+            tags,
+            had: false,
+        });
+    }
+    r
+}

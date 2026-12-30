@@ -1,4 +1,5 @@
 use super::*;
+use crate::food::{Food, FoodItem, FoodLog, Meal, MealItem, Slot, Spot};
 use crate::planner::Log;
 use crate::planner::{LogSource, Pour, TaskSkip};
 use crate::Day;
@@ -81,6 +82,9 @@ fn dump(s: &Store) -> String {
         "weight",
         "exercise",
         "gym_set",
+        "food",
+        "meal",
+        "food_log",
     ] {
         let q = format!("SELECT * FROM {t} ORDER BY updated");
         r += &format!("{t} {:?}\n", read_cells(&s.c, &q, &[]).unwrap());
@@ -108,6 +112,11 @@ enum Step {
     Lift(usize, u8, u32),
     ChangeSet(usize, prop::sample::Index, u32),
     DropSet(usize, prop::sample::Index),
+    Cook(usize, u8, u32),
+    DropFood(usize, u8),
+    Plate(usize, u8, u32),
+    Eat(usize, u8, u32),
+    TakeBack(usize, u8),
     Send(usize, usize, usize),
     SendAgain(usize, usize),
 }
@@ -128,6 +137,11 @@ fn any_step() -> impl Strategy<Value = Step> {
         2 => (d.clone(), 0..2u8, 1..200u32).prop_map(|(a, b, c)| Step::Lift(a, b, c)),
         1 => (d.clone(), any::<prop::sample::Index>(), 1..200u32).prop_map(|(a, b, c)| Step::ChangeSet(a, b, c)),
         1 => (d.clone(), any::<prop::sample::Index>()).prop_map(|(a, b)| Step::DropSet(a, b)),
+        1 => (d.clone(), 0..2u8, 1..900u32).prop_map(|(a, b, c)| Step::Cook(a, b, c)),
+        1 => (d.clone(), 0..2u8).prop_map(|(a, b)| Step::DropFood(a, b)),
+        1 => (d.clone(), 0..2u8, 1..90u32).prop_map(|(a, b, c)| Step::Plate(a, b, c)),
+        2 => (d.clone(), 0..2u8, 1..90u32).prop_map(|(a, b, c)| Step::Eat(a, b, c)),
+        1 => (d.clone(), 0..2u8).prop_map(|(a, b)| Step::TakeBack(a, b)),
         3 => (d.clone(), d.clone(), 0..2_000usize).prop_map(|(a, b, c)| Step::Send(a, b, c)),
         1 => (d.clone(), d).prop_map(|(a, b)| Step::SendAgain(a, b)),
     ]
@@ -162,6 +176,44 @@ fn gym_set(n: u8, reps: u32) -> GymSet {
         position: 0,
         kg: 40.0,
         reps,
+    }
+}
+
+fn food(n: u8, kcal: u32) -> Food {
+    Food {
+        id: format!("food-{n}"),
+        name: format!("Food {n}"),
+        aka: vec!["Other".into()],
+        unit: "100 g".into(),
+        step: 0.5,
+        kcal: f64::from(kcal) / 2.0,
+        protein: 1.0,
+        fat: 0.0,
+        carb: 0.0,
+        fibre: 0.0,
+        tags: Vec::new(),
+        had: true,
+    }
+}
+
+fn meal(n: u8, halves: u32) -> Meal {
+    Meal {
+        id: format!("meal-{n}"),
+        name: format!("Meal {n}"),
+        slot: Slot::Dinner,
+        place: Spot::Any,
+        items: vec![MealItem {
+            food: "food-0".into(),
+            qty: f64::from(halves) / 2.0,
+        }],
+    }
+}
+
+fn eaten(n: u8, halves: u32) -> FoodLog {
+    FoodLog {
+        date: day("2030-09-02").plus(i64::from(n)),
+        slot: Slot::Dinner,
+        items: vec![FoodItem::of(&food(0, 200), f64::from(halves) / 2.0)],
     }
 }
 
@@ -238,6 +290,11 @@ fn take_step(l: &mut [Store], s: &Step) {
                 l[d].remove(&r[i.index(r.len())]).unwrap();
             }
         }
+        Step::Cook(d, n, kcal) => l[d].save(&food(n, kcal)).unwrap(),
+        Step::DropFood(d, n) => l[d].remove(&food(n, 1)).unwrap(),
+        Step::Plate(d, n, halves) => l[d].save(&meal(n, halves)).unwrap(),
+        Step::Eat(d, n, halves) => l[d].save(&eaten(n, halves)).unwrap(),
+        Step::TakeBack(d, n) => l[d].remove(&eaten(n, 1)).unwrap(),
         Step::Send(a, b, n) if a != b => {
             let (x, y) = two(l, a, b);
             let c = x.changes_after(&y.seen().unwrap(), n).unwrap().changes;
@@ -343,6 +400,74 @@ proptest! {
         prop_assert_eq!(x.all::<Weight>().unwrap(), vec![last.clone()]);
         prop_assert_eq!(y.all::<Weight>().unwrap(), vec![last]);
     }
+}
+
+#[test]
+fn a_meal_logged_on_both_devices_is_one_meal() {
+    let (mut a, mut b) = pair();
+    a.save(&eaten(0, 2)).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(2));
+    b.save(&eaten(0, 3)).unwrap();
+    meet(&mut a, &mut b);
+    for s in [&a, &b] {
+        assert_eq!(s.all::<FoodLog>().unwrap(), [eaten(0, 3)]);
+    }
+    a.remove(&eaten(0, 3)).unwrap();
+    meet(&mut a, &mut b);
+    assert!(a.all::<FoodLog>().unwrap().is_empty() && b.all::<FoodLog>().unwrap().is_empty());
+}
+
+#[test]
+fn a_meal_taken_back_elsewhere_does_not_lose_mine() {
+    let (mut a, mut b) = pair();
+    a.save(&eaten(0, 2)).unwrap();
+    b.save(&eaten(0, 3)).unwrap();
+    b.remove(&eaten(0, 3)).unwrap();
+    meet(&mut a, &mut b);
+    assert_eq!(a.all::<FoodLog>().unwrap(), [eaten(0, 2)]);
+    assert_eq!(b.all::<FoodLog>().unwrap(), [eaten(0, 2)]);
+}
+
+#[test]
+fn a_new_phone_keeps_the_foods_of_the_pc() {
+    let (mut pc, mut phone) = (
+        Store::open_in_memory().unwrap(),
+        Store::open_in_memory().unwrap(),
+    );
+    pc.save(&food(0, 200)).unwrap();
+    pc.join().unwrap();
+    phone.save(&food(0, 300)).unwrap();
+    phone.save(&eaten(0, 2)).unwrap();
+    hand_over(&pc, &mut phone);
+    phone.join().unwrap();
+    hand_over(&phone, &mut pc);
+    assert_eq!(phone.all::<Food>().unwrap(), [food(0, 200)]);
+    assert_eq!(pc.all::<Food>().unwrap(), [food(0, 200)]);
+    assert_eq!(pc.all::<FoodLog>().unwrap().len(), 1);
+}
+
+#[test]
+fn hostile_foods_and_meals_are_refused() {
+    let (mut a, mut b) = pair();
+    a.save(&food(0, 200)).unwrap();
+    a.save(&meal(0, 2)).unwrap();
+    a.save(&eaten(0, 2)).unwrap();
+    let l = a.changes_after(&Seen::new(), ALL).unwrap().changes;
+    for (k, from, to) in [
+        (0, "\"kcal\":100.0", "\"kcal\":-1.0"),
+        (0, "\"kcal\":100.0", "\"kcal\":\"lots\""),
+        (0, "Food 0", "Food\\n0"),
+        (1, "dinner", "tea"),
+        (1, "food-0", "food 0"),
+        (1, "[{\\\"food", "[{\\\"sql\\\":1,\\\"food"),
+        (2, "\\\"qty\\\":1", "\\\"qty\\\":1e9"),
+    ] {
+        let mut x = l[k].clone();
+        assert!(x.json.contains(from), "{} in {}", from, x.json);
+        x.json = x.json.replace(from, to);
+        assert!(b.apply_changes(&[x], later()).is_err(), "{to}");
+    }
+    assert!(b.seen().unwrap().is_empty());
 }
 
 #[test]

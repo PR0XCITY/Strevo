@@ -1,6 +1,7 @@
 use super::rows::*;
 use super::wishes::move_rewards;
 use super::{key_filter, read_cells, to_cell, write, Cell, Fields, Store};
+use crate::food::{Food, FoodLog, Meal};
 use crate::planner::{Cancel, CustomTask, Log, TaskChange, TaskSkip};
 use crate::{Day, Error, Result};
 use rusqlite::Connection;
@@ -10,7 +11,7 @@ use std::collections::BTreeMap;
 
 pub const MAX_EXPORT_BYTES: usize = 20_000_000;
 const FORMAT: &str = "strevo-export";
-const VERSION: u32 = 3;
+const VERSION: u32 = 4;
 pub(super) const STAMPS: [&str; 3] = ["updated", "device", "deleted"];
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -49,6 +50,9 @@ macro_rules! for_each_table {
         $f::<Weight>($($a),*)?;
         $f::<Exercise>($($a),*)?;
         $f::<GymSet>($($a),*)?;
+        $f::<Food>($($a),*)?;
+        $f::<Meal>($($a),*)?;
+        $f::<FoodLog>($($a),*)?;
         $f::<RewardRow>($($a),*)?;
         $f::<Wish>($($a),*)?;
         $f::<WishPick>($($a),*)?;

@@ -14,7 +14,7 @@ const NO_METHOD: i32 = -32601;
 const WRONG_PARAMS: i32 = -32602;
 const WRONG_VERSION: i32 = -32022;
 const LIST_MILLIS: u32 = 3_600_000;
-const ABOUT: &str = "Strevo is the user's own planner on this computer. The get tools read it. The propose tools only leave a suggestion that the user accepts or turns down in Strevo. Nothing here can tick a task, open a reward or unlock weights.";
+const ABOUT: &str = "Strevo is the user's own planner on this computer. The get tools read it. The propose tools only leave a suggestion that the user accepts or turns down in Strevo. Nothing here can log a meal, tick a task, open a reward or unlock weights.";
 
 pub struct Server {
     data: PathBuf,

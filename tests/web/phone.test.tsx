@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { View } from "../../src/api";
 import body from "../fixtures/body.json";
+import food from "../fixtures/food.json";
 import own from "../fixtures/public.json";
 import plan from "../fixtures/plan-menu.json";
 import setup from "../fixtures/setup.json";
@@ -54,7 +55,7 @@ function sent(c: string) {
 }
 
 beforeEach(function start() {
-  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, ...body, ...setup }) as View;
+  view = structuredClone<unknown>({ ...sample, plan, wishes, ahead: "Midterm in 9 days", hasPlaces: true, inbox: { isShown: false, finds: [] }, suggestion: null, food, ...body, ...setup }) as View;
   calls = [];
   replies = { read_link: link({}), read_phone: phone({}), set_phone: phone({}), sync_now: null, read_connections: { leetcode: { username: null, line: "Pours by itself when you solve one." } } };
   mockWindows("main");
@@ -161,4 +162,23 @@ test("weight and the gym log are on the phone too", async function run() {
   expect(sent("save_weight")).toEqual([{ date: "2030-09-03", on: "2030-09-03", kg: 79.4 }]);
   await userEvent.click(screen.getByRole("button", { name: /^Leg press/ }));
   expect(screen.getByText("No sets yet.")).toBeTruthy();
+});
+
+test("Today shows the open meal and leads to Food", async function run() {
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: /^Dinner.*protein to go/ }));
+  expect(screen.getByRole("heading", { name: "Dinner and your night cocoa are left" })).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Had it, Night" }));
+  expect(sent("save_food_log")).toEqual([
+    { date: "2030-09-03", slot: "night", items: [{ key: "cocoa", qty: 1 }] },
+  ]);
+  await userEvent.click(screen.getByRole("button", { name: "Log Dinner" }));
+  expect(screen.getByRole("dialog", { name: "Log dinner" })).toBeTruthy();
+});
+
+test("Food is not on the phone while it is off", async function run() {
+  view.food = null;
+  render(<App />);
+  await userEvent.click(await screen.findByRole("button", { name: "More" }));
+  expect(screen.queryByRole("button", { name: /^Food/ })).toBeNull();
 });

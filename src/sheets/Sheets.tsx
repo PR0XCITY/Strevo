@@ -8,10 +8,14 @@ import { EraseSheet } from "./EraseSheet";
 import { ExerciseSheet } from "./ExerciseSheet";
 import { FeedbackSheet } from "./FeedbackSheet";
 import { FindSheet, LinkSheet } from "./FindSheet";
+import { FoodFileSheet } from "./FoodFileSheet";
+import { FoodFoundSheet } from "./FoodFoundSheet";
+import { FoodsSheet } from "./FoodsSheet";
 import { GymSheet } from "./GymSheet";
 import { HabitsSheet } from "./HabitsSheet";
 import { ImportSheet, MadeSheet } from "./ImportSheet";
 import { LicencesSheet } from "./LicencesSheet";
+import { MealSheet } from "./MealSheet";
 import { PackSheet } from "./PackSheet";
 import { PairSheet } from "./PairSheet";
 import { RemoveSheet } from "./RemoveSheet";
@@ -19,6 +23,7 @@ import { ReviewSheet } from "./ReviewSheet";
 import { RunsSheet } from "./RunsSheet";
 import { SettingsSheet } from "./SettingsSheet";
 import { SuggestionSheet } from "./SuggestionSheet";
+import { TargetsSheet } from "./TargetsSheet";
 import { TaskActions } from "./TaskActions";
 import { TaskSheet } from "./TaskSheet";
 import { UnlockSheet } from "./UnlockSheet";
@@ -52,6 +57,11 @@ const SHEETS = {
   feedback: FeedbackSheet,
   licences: LicencesSheet,
   erase: EraseSheet,
+  meal: MealSheet,
+  foods: FoodsSheet,
+  targets: TargetsSheet,
+  foodfile: FoodFileSheet,
+  foodfound: FoodFoundSheet,
 };
 
 export function Sheets({ name }: { name: SheetName }) {

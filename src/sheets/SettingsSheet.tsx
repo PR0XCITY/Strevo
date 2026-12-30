@@ -7,6 +7,7 @@ import {
   readStartup,
   removeAdded,
   setColour,
+  setFood,
   setNudgeMinutes,
   setStartup,
   type AddedItem,
@@ -142,7 +143,7 @@ function StartupSection() {
 }
 
 export function SettingsSheet() {
-  const { view, open, close, say } = useDesk();
+  const { view, act, open, close, say } = useDesk();
   const [status, setStatus] = useState<DataStatus | null>(null);
   const [error, setError] = useState("");
 
@@ -159,6 +160,14 @@ export function SettingsSheet() {
 
   function openWeek() {
     open("week");
+  }
+
+  function openFoodFile() {
+    open("foodfile");
+  }
+
+  function flipFood() {
+    void act(setFood(view.day.date, !view.food));
   }
 
   function openPack() {
@@ -209,6 +218,24 @@ export function SettingsSheet() {
             </Button>
           </div>
         )}
+        <div className={styles.section}>
+          <span id="food">
+            <b>Food</b>
+            <span>A tab for what you ate and what fits next. It never pours ml.</span>
+          </span>
+          <div role="group" aria-labelledby="food">
+            <Chip name={view.food ? "On" : "Off"} isOn={view.food !== null} onPick={flipFood} />
+          </div>
+        </div>
+        <div className={styles.section}>
+          <span>
+            <b>Your food list</b>
+            <span>Foods, meals, targets and logs, as one text you can change anywhere.</span>
+          </span>
+          <Button kind="plain" onClick={openFoodFile}>
+            Update with JSON
+          </Button>
+        </div>
         <ConnectionList />
         <div className={styles.section}>
           <span>

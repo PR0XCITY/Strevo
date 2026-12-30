@@ -1,0 +1,694 @@
+{
+  "isEmpty": false,
+  "isOpen": true,
+  "title": "Dinner and your night cocoa are left",
+  "line": "61 g of protein to go. The first one gets you there.",
+  "slots": [
+    {
+      "slot": "breakfast",
+      "name": "Breakfast",
+      "detail": "whole egg and toast",
+      "isFull": true,
+      "energy": "285 kcal",
+      "usual": null,
+      "items": [
+        {
+          "key": "whole-egg",
+          "name": "Whole egg",
+          "unit": "1",
+          "step": 1.0,
+          "qty": 2.0
+        },
+        {
+          "key": "toast",
+          "name": "Toast",
+          "unit": "1 slice",
+          "step": 1.0,
+          "qty": 1.5
+        }
+      ]
+    },
+    {
+      "slot": "lunch",
+      "name": "Lunch",
+      "detail": "porridge bowl",
+      "isFull": true,
+      "energy": "450 kcal",
+      "usual": null,
+      "items": [
+        {
+          "key": "porridge",
+          "name": "Porridge",
+          "unit": "1 bowl",
+          "step": 0.5,
+          "qty": 1.5
+        }
+      ]
+    },
+    {
+      "slot": "snack",
+      "name": "Snack",
+      "detail": "pear and toast",
+      "isFull": true,
+      "energy": "140 kcal",
+      "usual": null,
+      "items": [
+        {
+          "key": "pear",
+          "name": "Pear",
+          "unit": "1",
+          "step": 0.5,
+          "qty": 0.5
+        },
+        {
+          "key": "toast",
+          "name": "Toast",
+          "unit": "1 slice",
+          "step": 1.0,
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "slot": "dinner",
+      "name": "Dinner",
+      "detail": "not logged yet",
+      "isFull": false,
+      "energy": null,
+      "usual": null,
+      "items": []
+    },
+    {
+      "slot": "night",
+      "name": "Night",
+      "detail": "your night cocoa",
+      "isFull": false,
+      "energy": null,
+      "usual": [
+        {
+          "key": "cocoa",
+          "qty": 1.0
+        }
+      ],
+      "items": []
+    }
+  ],
+  "next": "dinner",
+  "heading": "For dinner",
+  "ideas": [
+    {
+      "id": "salmon-plate",
+      "name": "Salmon plate",
+      "slot": "dinner",
+      "reason": "The most protein",
+      "foods": "150 g salmon, 200 g couscous, peas",
+      "numbers": "600 kcal, 46 g protein",
+      "picks": [
+        {
+          "key": "salmon",
+          "qty": 1.5
+        },
+        {
+          "key": "couscous",
+          "qty": 2.0
+        },
+        {
+          "key": "peas",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "stew-plate",
+      "name": "Stew and toast",
+      "slot": "dinner",
+      "reason": "The most fibre",
+      "foods": "1.5 bean stew, 2 toast",
+      "numbers": "705 kcal, 36 g protein",
+      "picks": [
+        {
+          "key": "stew",
+          "qty": 1.5
+        },
+        {
+          "key": "toast",
+          "qty": 2.0
+        }
+      ]
+    },
+    {
+      "id": "schnitzel-plate",
+      "name": "Schnitzel plate",
+      "slot": "dinner",
+      "reason": "7 g of fibre",
+      "foods": "schnitzel, peas",
+      "numbers": "500 kcal, 35 g protein",
+      "picks": [
+        {
+          "key": "schnitzel",
+          "qty": 1.0
+        },
+        {
+          "key": "peas",
+          "qty": 1.0
+        }
+      ]
+    }
+  ],
+  "quiet": null,
+  "sumsTitle": "Today so far",
+  "sums": [
+    {
+      "name": "Protein",
+      "now": "39",
+      "of": "of 100 g",
+      "percent": 39
+    },
+    {
+      "name": "Energy",
+      "now": "875",
+      "of": "of about 2,000 kcal",
+      "percent": 44
+    },
+    {
+      "name": "Fibre",
+      "now": "18",
+      "of": "of 25 g",
+      "percent": 72
+    }
+  ],
+  "floor": "Stay above 1,800.",
+  "offer": null,
+  "chips": [
+    {
+      "name": "Porridge bowl",
+      "picks": [
+        {
+          "key": "porridge",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Night cocoa",
+      "picks": [
+        {
+          "key": "cocoa",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Toast",
+      "picks": [
+        {
+          "key": "toast",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Porridge",
+      "picks": [
+        {
+          "key": "porridge",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Pear",
+      "picks": [
+        {
+          "key": "pear",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Whole egg",
+      "picks": [
+        {
+          "key": "whole-egg",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Cocoa",
+      "picks": [
+        {
+          "key": "cocoa",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Couscous",
+      "picks": [
+        {
+          "key": "couscous",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Crisps",
+      "picks": [
+        {
+          "key": "crisps",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Salmon",
+      "picks": [
+        {
+          "key": "salmon",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "Schnitzel",
+      "picks": [
+        {
+          "key": "schnitzel",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "name": "White of an egg",
+      "picks": [
+        {
+          "key": "white",
+          "qty": 1.0
+        }
+      ]
+    }
+  ],
+  "foods": [
+    {
+      "id": "stew",
+      "name": "Bean stew",
+      "aka": [],
+      "unit": "1 bowl",
+      "step": 0.5,
+      "kcal": 350.0,
+      "protein": 20.0,
+      "fat": 8.0,
+      "carb": 50.0,
+      "fibre": 14.0,
+      "tags": [],
+      "had": false,
+      "isEstimate": false,
+      "line": "1 bowl, 350 kcal"
+    },
+    {
+      "id": "cocoa",
+      "name": "Cocoa",
+      "aka": [],
+      "unit": "1 cup",
+      "step": 0.5,
+      "kcal": 220.0,
+      "protein": 18.0,
+      "fat": 8.0,
+      "carb": 20.0,
+      "fibre": 1.0,
+      "tags": [
+        "usual"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "1 cup, 220 kcal"
+    },
+    {
+      "id": "couscous",
+      "name": "Couscous",
+      "aka": [],
+      "unit": "100 g",
+      "step": 0.5,
+      "kcal": 110.0,
+      "protein": 4.0,
+      "fat": 0.5,
+      "carb": 23.0,
+      "fibre": 1.5,
+      "tags": [],
+      "had": true,
+      "isEstimate": false,
+      "line": "100 g, 110 kcal"
+    },
+    {
+      "id": "crisps",
+      "name": "Crisps",
+      "aka": [],
+      "unit": "1 bag",
+      "step": 0.5,
+      "kcal": 180.0,
+      "protein": 2.0,
+      "fat": 11.0,
+      "carb": 18.0,
+      "fibre": 1.0,
+      "tags": [
+        "fried"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "1 bag, 180 kcal"
+    },
+    {
+      "id": "pear",
+      "name": "Pear",
+      "aka": [],
+      "unit": "1",
+      "step": 0.5,
+      "kcal": 100.0,
+      "protein": 0.5,
+      "fat": 0.0,
+      "carb": 26.0,
+      "fibre": 5.0,
+      "tags": [
+        "fruit"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "each, 100 kcal"
+    },
+    {
+      "id": "peas",
+      "name": "Peas",
+      "aka": [],
+      "unit": "100 g",
+      "step": 0.5,
+      "kcal": 80.0,
+      "protein": 5.0,
+      "fat": 0.5,
+      "carb": 14.0,
+      "fibre": 5.5,
+      "tags": [],
+      "had": false,
+      "isEstimate": false,
+      "line": "100 g, 80 kcal"
+    },
+    {
+      "id": "porridge",
+      "name": "Porridge",
+      "aka": [
+        "Oatmeal"
+      ],
+      "unit": "1 bowl",
+      "step": 0.5,
+      "kcal": 300.0,
+      "protein": 12.0,
+      "fat": 6.0,
+      "carb": 48.0,
+      "fibre": 7.0,
+      "tags": [
+        "usual"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "1 bowl, 300 kcal"
+    },
+    {
+      "id": "salmon",
+      "name": "Salmon",
+      "aka": [],
+      "unit": "100 g",
+      "step": 0.5,
+      "kcal": 200.0,
+      "protein": 22.0,
+      "fat": 12.0,
+      "carb": 0.0,
+      "fibre": 0.0,
+      "tags": [],
+      "had": true,
+      "isEstimate": false,
+      "line": "100 g, 200 kcal"
+    },
+    {
+      "id": "schnitzel",
+      "name": "Schnitzel",
+      "aka": [],
+      "unit": "1",
+      "step": 0.5,
+      "kcal": 420.0,
+      "protein": 30.0,
+      "fat": 24.0,
+      "carb": 20.0,
+      "fibre": 1.0,
+      "tags": [
+        "fried"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "each, 420 kcal"
+    },
+    {
+      "id": "toast",
+      "name": "Toast",
+      "aka": [],
+      "unit": "1 slice",
+      "step": 1.0,
+      "kcal": 90.0,
+      "protein": 3.0,
+      "fat": 1.0,
+      "carb": 16.0,
+      "fibre": 2.0,
+      "tags": [],
+      "had": true,
+      "isEstimate": false,
+      "line": "1 slice, 90 kcal"
+    },
+    {
+      "id": "white",
+      "name": "White of an egg",
+      "aka": [],
+      "unit": "1",
+      "step": 1.0,
+      "kcal": 17.0,
+      "protein": 3.5,
+      "fat": 0.0,
+      "carb": 0.2,
+      "fibre": 0.0,
+      "tags": [
+        "egg",
+        "lean"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "each, 17 kcal"
+    },
+    {
+      "id": "whole-egg",
+      "name": "Whole egg",
+      "aka": [],
+      "unit": "1",
+      "step": 1.0,
+      "kcal": 75.0,
+      "protein": 6.5,
+      "fat": 5.0,
+      "carb": 0.5,
+      "fibre": 0.0,
+      "tags": [
+        "egg"
+      ],
+      "had": true,
+      "isEstimate": false,
+      "line": "each, 75 kcal"
+    }
+  ],
+  "meals": [
+    {
+      "id": "egg-toast",
+      "name": "Eggs on toast",
+      "slot": "breakfast",
+      "line": "Breakfast. 364 kcal, 26 g protein",
+      "picks": [
+        {
+          "key": "whole-egg",
+          "qty": 2.0
+        },
+        {
+          "key": "white",
+          "qty": 2.0
+        },
+        {
+          "key": "toast",
+          "qty": 2.0
+        }
+      ]
+    },
+    {
+      "id": "pear-toast",
+      "name": "Toast and pear",
+      "slot": "breakfast",
+      "line": "Breakfast. 280 kcal, 7 g protein",
+      "picks": [
+        {
+          "key": "toast",
+          "qty": 2.0
+        },
+        {
+          "key": "pear",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "usual-lunch",
+      "name": "Porridge bowl",
+      "slot": "lunch",
+      "line": "Lunch. 300 kcal, 12 g protein",
+      "picks": [
+        {
+          "key": "porridge",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "snack-crisps",
+      "name": "Crisps",
+      "slot": "snack",
+      "line": "Snack. 180 kcal, 2 g protein",
+      "picks": [
+        {
+          "key": "crisps",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "snack-pear",
+      "name": "Pear and toast",
+      "slot": "snack",
+      "line": "Snack. 190 kcal, 4 g protein",
+      "picks": [
+        {
+          "key": "pear",
+          "qty": 1.0
+        },
+        {
+          "key": "toast",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "omelette-night",
+      "name": "Omelette night",
+      "slot": "dinner",
+      "line": "Dinner. 240 kcal, 16 g protein",
+      "picks": [
+        {
+          "key": "whole-egg",
+          "qty": 2.0
+        },
+        {
+          "key": "toast",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "salmon-plate",
+      "name": "Salmon plate",
+      "slot": "dinner",
+      "line": "Dinner. 600 kcal, 46 g protein",
+      "picks": [
+        {
+          "key": "salmon",
+          "qty": 1.5
+        },
+        {
+          "key": "couscous",
+          "qty": 2.0
+        },
+        {
+          "key": "peas",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "schnitzel-plate",
+      "name": "Schnitzel plate",
+      "slot": "dinner",
+      "line": "Dinner. 500 kcal, 35 g protein",
+      "picks": [
+        {
+          "key": "schnitzel",
+          "qty": 1.0
+        },
+        {
+          "key": "peas",
+          "qty": 1.0
+        }
+      ]
+    },
+    {
+      "id": "stew-plate",
+      "name": "Stew and toast",
+      "slot": "dinner",
+      "line": "Dinner. 705 kcal, 36 g protein",
+      "picks": [
+        {
+          "key": "stew",
+          "qty": 1.5
+        },
+        {
+          "key": "toast",
+          "qty": 2.0
+        }
+      ]
+    },
+    {
+      "id": "home-stew",
+      "name": "Stew at home",
+      "slot": "dinner",
+      "line": "Dinner. 700 kcal, 40 g protein",
+      "picks": [
+        {
+          "key": "stew",
+          "qty": 2.0
+        }
+      ]
+    },
+    {
+      "id": "usual-night",
+      "name": "Night cocoa",
+      "slot": "night",
+      "line": "Night. 220 kcal, 18 g protein",
+      "picks": [
+        {
+          "key": "cocoa",
+          "qty": 1.0
+        }
+      ]
+    }
+  ],
+  "targets": {
+    "isHome": false,
+    "place": "Away from home",
+    "college": {
+      "kcal": 2000,
+      "least": 1800,
+      "protein": 100,
+      "proteinTop": 120,
+      "fat": 60,
+      "fibre": 25
+    },
+    "home": {
+      "kcal": 2300,
+      "least": 2000,
+      "protein": 90,
+      "fibre": 25
+    },
+    "leastKcal": 1500.0
+  },
+  "note": "Made up numbers for tests.",
+  "found": null
+}

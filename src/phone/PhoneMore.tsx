@@ -31,6 +31,10 @@ export function PhoneMore({ goTo }: { goTo: (id: string) => void }) {
     goTo("missed");
   }
 
+  function goFood() {
+    goTo("food");
+  }
+
   function goInbox() {
     goTo("inbox");
   }
@@ -56,6 +60,7 @@ export function PhoneMore({ goTo }: { goTo: (id: string) => void }) {
   return (
     <>
       <Head title="More" />
+      {view.food && <Row name="Food" detail={view.food.title} onPick={goFood} />}
       <Row name="Inbox" detail={k ? `${k} ${k === 1 ? "find" : "finds"} to look at` : "Nothing new"} onPick={goInbox} />
       <Row name="Missed" detail={missed ? `${missed} still empty` : "Nothing missed"} onPick={goMissed} />
       <Row name="Parked" detail={n ? `${n} ${n === 1 ? "idea" : "ideas"} corked` : "Nothing parked yet"} onPick={goParked} />

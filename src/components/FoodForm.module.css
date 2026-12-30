@@ -1,0 +1,33 @@
+.fields,
+.grams {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 9px;
+}
+
+.grams {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.unit span {
+  display: block;
+  margin: 0 0 6px 16px;
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.unit input {
+  width: 100%;
+}
+
+.group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+
+:global([data-phone]) .grams {
+  grid-template-columns: 1fr 1fr;
+}

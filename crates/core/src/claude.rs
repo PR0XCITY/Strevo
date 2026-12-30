@@ -1,4 +1,5 @@
 use crate::body::{planned_lines, sets_by_exercise, weights_by_day};
+use crate::food::{read_food_file, FOOD_LOG, FOOD_MEALS};
 use crate::inbox::{check_line, IDEA};
 use crate::planner::{due_text, plan_day, DayPlan, Input, Pour};
 use crate::store::{
@@ -10,6 +11,7 @@ use serde::Serialize;
 
 pub const WORKOUT_WEEK: &str = "workout_week";
 pub const MOST_SESSIONS: usize = 7;
+pub const MOST_PROPOSED_MEALS: usize = 7;
 const MOST_NAME: usize = 200;
 const WEEKS_OF_LOGS: i64 = 8;
 const USUAL_DAYS: i64 = 3;
@@ -61,8 +63,10 @@ pub fn read_week(json: &str) -> Result<Vec<WorkoutPlan>> {
 }
 
 pub fn check_proposal(p: &Proposal) -> Result<()> {
-    if p.kind != WORKOUT_WEEK {
-        return Err(refuse("That suggestion is of a kind Strevo does not know."));
+    match p.kind.as_str() {
+        WORKOUT_WEEK => {}
+        FOOD_LOG | FOOD_MEALS => return check_food_proposal(&p.kind, &p.json),
+        _ => return Err(refuse("That suggestion is of a kind Strevo does not know.")),
     }
     let l = read_week(&p.json)?;
     if l.is_empty() || l.len() > MOST_SESSIONS {
@@ -79,6 +83,14 @@ pub fn check_proposal(p: &Proposal) -> Result<()> {
         days.push(r.weekday);
     }
     Ok(())
+}
+
+pub fn check_food_proposal(kind: &str, json: &str) -> Result<()> {
+    let f = read_food_file(json)?;
+    if kind == FOOD_LOG && f.is_one_log() || kind == FOOD_MEALS && f.is_meals(MOST_PROPOSED_MEALS) {
+        return Ok(());
+    }
+    Err(refuse("Give one meal of one day, or 1 to 7 meals to save."))
 }
 
 fn refuse(s: &str) -> Error {
@@ -202,7 +214,7 @@ fn title_case(s: &str) -> String {
 }
 
 pub fn suggestion_view(s: &Store, w: Option<&WorkoutView>) -> Result<Option<SuggestionView>> {
-    let l = s.open_proposals()?;
+    let l = s.week_proposals()?;
     let (Some(p), Some(w)) = (l.first(), w) else {
         return Ok(None);
     };

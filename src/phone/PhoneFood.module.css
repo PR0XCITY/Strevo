@@ -1,0 +1,55 @@
+.row {
+  height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.meal {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.bottle {
+  flex: none;
+  width: 30px;
+  display: grid;
+  place-items: center;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.text b,
+.text span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.text span,
+.energy {
+  color: var(--text-2);
+  font-size: var(--size-detail);
+}
+
+.next b {
+  color: var(--accent);
+}
+
+.plank {
+  margin: 12px 0 22px;
+}
+
+.parts {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}

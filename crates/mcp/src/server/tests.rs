@@ -83,7 +83,7 @@ fn both_ways_of_greeting_work() {
         WRONG_PARAMS
     );
     let l = d.send("tools/list", meta(NEWEST));
-    assert_eq!(l["result"]["tools"].as_array().unwrap().len(), 6);
+    assert_eq!(l["result"]["tools"].as_array().unwrap().len(), 9);
 }
 
 #[test]
@@ -118,6 +118,9 @@ fn there_is_no_way_to_write_directly() {
         "tick_task",
         "set_weights_open",
         "save_weight",
+        "save_food_log",
+        "apply_food",
+        "answer_food",
         "save_set",
         "add_exercise",
         "claim_reward",
@@ -226,6 +229,73 @@ fn get_workouts_has_weight_and_sets() {
     assert_eq!(v["weight"][0]["kg"], 73.6);
     assert!(v["gym"].is_array() && v["exercises"].is_array());
     assert!(!d.call("get_today", json!({})).0.contains("73.6"));
+}
+
+fn food_desk() -> Desk {
+    let d = Desk::new(true);
+    let mut s = d.store();
+    s.set_food(true).unwrap();
+    d
+}
+
+#[test]
+fn food_can_be_read_and_suggested_but_not_logged() {
+    let d = food_desk();
+    let (t, e) = d.call("get_food", json!({}));
+    let v: Value = serde_json::from_str(&t).unwrap();
+    assert!(!e && v["foods"].as_array().unwrap().len() > 20);
+    let a = json!({ "date": today(), "slot": "dinner", "items": [
+        { "food": "rice", "qty": 1.5 }, { "name": "Lemon pie", "unit": "1 slice", "qty": 1, "kcal": 320 }
+    ] });
+    let (t, e) = d.call("propose_food_log", a);
+    assert!(!e, "{t}");
+    let a = json!({ "meals": [{ "name": "Beans and rice", "slot": "dinner", "items": [
+        { "food": "beans", "qty": 1 }, { "food": "rice", "qty": 2 }
+    ] }] });
+    let (t, e) = d.call("propose_meals", a);
+    assert!(!e, "{t}");
+    let s = d.store();
+    assert_eq!(s.food_proposals().unwrap().len(), 2);
+    let p = s.pantry(None).unwrap();
+    assert!(p.logs.is_empty() && p.meals.is_empty());
+    assert!(!d.call("get_today", json!({})).0.contains("pie"));
+}
+
+#[test]
+fn odd_food_is_refused_whole() {
+    let d = food_desk();
+    let before = d.mark();
+    let rice = json!({ "food": "rice", "qty": 1 });
+    for a in [
+        json!({ "date": today().plus(1), "slot": "dinner", "items": [rice] }),
+        json!({ "date": today(), "slot": "tea", "items": [rice] }),
+        json!({ "date": today(), "slot": "dinner", "items": [] }),
+        json!({ "date": today(), "slot": "dinner", "items": [{ "food": "cake", "qty": 1 }] }),
+        json!({ "date": today(), "slot": "dinner", "items": [{ "food": "rice", "qty": -1 }] }),
+        json!({ "date": today(), "slot": "dinner", "items": [rice], "remove": true }),
+        json!({ "date": today(), "slot": "dinner", "items": [rice], "targets": {} }),
+    ] {
+        assert!(d.call("propose_food_log", a.clone()).1, "{a}");
+    }
+    let m = json!({ "name": "A", "slot": "dinner", "items": [rice] });
+    for a in [
+        json!({ "meals": [] }),
+        json!({ "meals": vec![m.clone(); 8] }),
+        json!({ "meals": [{ "name": "A", "slot": "dinner", "items": [rice], "remove": true }] }),
+        json!({ "meals": [m], "foods": [{ "id": "rice", "kcal": 1 }] }),
+    ] {
+        assert!(d.call("propose_meals", a.clone()).1, "{a}");
+    }
+    assert_eq!(d.mark(), before);
+}
+
+#[test]
+fn food_that_is_off_cannot_be_read() {
+    let d = food_desk();
+    d.store().set_food(false).unwrap();
+    for n in ["get_food", "propose_meals", "propose_food_log"] {
+        assert!(d.call(n, json!({})).1, "{n}");
+    }
 }
 
 #[test]

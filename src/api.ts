@@ -318,6 +318,135 @@ export interface AddedItem {
   detail: string;
 }
 
+export type MealSlot = "breakfast" | "lunch" | "snack" | "dinner" | "night";
+
+export interface Pick {
+  key: string;
+  qty: number;
+}
+
+export interface FoodItemView extends Pick {
+  name: string;
+  unit: string;
+  step: number;
+}
+
+export interface SlotView {
+  slot: MealSlot;
+  name: string;
+  detail: string;
+  isFull: boolean;
+  energy: string | null;
+  usual: Pick[] | null;
+  items: FoodItemView[];
+}
+
+export interface MealIdea {
+  id: string;
+  name: string;
+  slot: MealSlot;
+  reason: string;
+  foods: string;
+  numbers: string;
+  picks: Pick[];
+}
+
+export interface SumView {
+  name: string;
+  now: string;
+  of: string;
+  percent: number;
+}
+
+export interface FoodChip {
+  name: string;
+  picks: Pick[];
+}
+
+export interface FoodDraft {
+  id: string | null;
+  name: string;
+  unit: string;
+  step: number;
+  kcal: number;
+  protein: number;
+  fat: number;
+  carb: number;
+  fibre: number;
+  tags: string[];
+}
+
+export interface FoodRow extends FoodDraft {
+  id: string;
+  aka: string[];
+  had: boolean;
+  isEstimate: boolean;
+  line: string;
+}
+
+export interface MealRow {
+  id: string;
+  name: string;
+  slot: MealSlot;
+  line: string;
+  picks: Pick[];
+}
+
+export type FoodPlace = "college" | "home";
+
+export interface FoodTarget {
+  kcal: number;
+  least?: number;
+  protein: number;
+  proteinTop?: number;
+  fat?: number;
+  fibre?: number;
+}
+
+export interface FoodChange {
+  group: string;
+  name: string;
+  kind: "new" | "changed" | "removed";
+  detail: string;
+  parts: { label: string; old: string; new: string }[];
+}
+
+export interface FoodFound {
+  id: string;
+  title: string;
+  changes: FoodChange[];
+  problem: string | null;
+  more: number;
+}
+
+export interface FoodView {
+  isEmpty: boolean;
+  isOpen: boolean;
+  title: string;
+  line: string;
+  slots: SlotView[];
+  next: MealSlot | null;
+  heading: string;
+  ideas: MealIdea[];
+  quiet: string | null;
+  sumsTitle: string;
+  sums: SumView[];
+  floor: string | null;
+  offer: { line: string; idea: MealIdea | null } | null;
+  chips: FoodChip[];
+  foods: FoodRow[];
+  meals: MealRow[];
+  targets: {
+    isHome: boolean;
+    place: string;
+    college: FoodTarget | null;
+    home: FoodTarget | null;
+    leastKcal: number;
+  };
+  note: string;
+  found: FoodFound | null;
+}
+
 export interface View {
   today: string;
   isReady: boolean;
@@ -356,6 +485,7 @@ export interface View {
   gym: GymView;
   setup: SetupView;
   kinds: KindsView | null;
+  food: FoodView | null;
 }
 
 export interface WeekDraft {
@@ -862,6 +992,79 @@ export function askNetwork() {
 
 export function readFrame(width: number, height: number, grey: string) {
   return invoke<string | null>("read_frame", { width, height, grey });
+}
+
+export interface MealVerdict {
+  total: string;
+  hint: string | null;
+}
+
+export function weighMeal(date: string, slot: MealSlot, items: Pick[]) {
+  return invoke<MealVerdict>("weigh_meal", { date, slot, items });
+}
+
+export function saveFoodLog(date: string, slot: MealSlot, items: Pick[]) {
+  return invoke<View>("save_food_log", { date, slot, items });
+}
+
+export function saveMeal(date: string, name: string, slot: MealSlot, items: Pick[]) {
+  return invoke<View>("save_meal", { date, name, slot, items });
+}
+
+export function removeMeal(date: string, id: string) {
+  return invoke<View>("remove_meal", { date, id });
+}
+
+export function saveFood(date: string, draft: FoodDraft) {
+  return invoke<View>("save_food", { date, draft });
+}
+
+export function removeFood(date: string, id: string) {
+  return invoke<View>("remove_food", { date, id });
+}
+
+export function saveTarget(date: string, place: FoodPlace, target: FoodTarget) {
+  return invoke<View>("save_target", { date, place, target });
+}
+
+export function setFood(date: string, on: boolean) {
+  return invoke<View>("set_food", { date, on });
+}
+
+export function setFoodPlace(date: string, home: boolean) {
+  return invoke<View>("set_food_place", { date, home });
+}
+
+export function answerFood(date: string, id: string, accept: boolean) {
+  return invoke<View>("answer_food", { date, id, accept });
+}
+
+export function undoFood(date: string) {
+  return invoke<View>("undo_food", { date });
+}
+
+export function checkFoodText(text: string) {
+  return invoke<{ changes: FoodChange[] }>("check_food_text", { text });
+}
+
+export function pickFoodFile() {
+  return invoke<{ changes: FoodChange[] } | null>("pick_food_file");
+}
+
+export function applyFood(date: string) {
+  return invoke<View>("apply_food", { date });
+}
+
+export function readFoodText(days: number) {
+  return invoke<string>("read_food_text", { days });
+}
+
+export function exportFoodText(days: number) {
+  return invoke<string | null>("export_food_text", { days });
+}
+
+export function readFoodFormat() {
+  return invoke<string>("read_food_format");
 }
 
 export function joinCode(code: string) {

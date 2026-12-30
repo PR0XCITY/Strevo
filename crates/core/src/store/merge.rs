@@ -2,6 +2,7 @@ use super::clock::{is_ahead, parse_stamp, read_meta, see_stamp, write_meta};
 use super::export::{parse_row, STAMPS};
 use super::rows::*;
 use super::{key_filter, read_cells, to_cell, upsert, Cell, Fields, Store};
+use crate::food::{Food, FoodLog, Meal};
 use crate::planner::{Cancel, CustomTask, Log, TaskChange, TaskSkip};
 use crate::{Error, Result};
 use rusqlite::{params, Connection};
@@ -13,7 +14,14 @@ pub type Seen = BTreeMap<String, String>;
 
 const JOINED: &str = "joined";
 const MAX_REPLACED: usize = 32;
-const YIELDING: [&str; 4] = ["profile_doc", "habit_state", "setting", "wish_pick"];
+const YIELDING: [&str; 6] = [
+    "profile_doc",
+    "habit_state",
+    "setting",
+    "wish_pick",
+    "food",
+    "meal",
+];
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -57,6 +65,9 @@ macro_rules! with_table {
             Weight::TABLE => $f::<Weight>($($a),*),
             Exercise::TABLE => $f::<Exercise>($($a),*),
             GymSet::TABLE => $f::<GymSet>($($a),*),
+            Food::TABLE => $f::<Food>($($a),*),
+            Meal::TABLE => $f::<Meal>($($a),*),
+            FoodLog::TABLE => $f::<FoodLog>($($a),*),
             RewardRow::TABLE => $f::<RewardRow>($($a),*),
             Wish::TABLE => $f::<Wish>($($a),*),
             WishPick::TABLE => $f::<WishPick>($($a),*),
@@ -84,7 +95,7 @@ fn damaged() -> Error {
 }
 
 fn is_poured(table: &str) -> bool {
-    table == Log::TABLE || table == WorkoutLog::TABLE
+    table == Log::TABLE || table == WorkoutLog::TABLE || table == FoodLog::TABLE
 }
 
 pub(super) fn replaced_by_next(
@@ -149,7 +160,7 @@ fn poured_value(v: &Version) -> f64 {
     }
     match v.fields.get("value") {
         Some(x) => x.as_f64().unwrap_or(0.0),
-        None => 0.0,
+        None => f64::from(u8::from(v.fields.contains_key("items"))),
     }
 }
 
@@ -389,7 +400,7 @@ impl Store {
         let mut s = self
             .c
             .prepare_cached(
-            "SELECT device, hlc, row_id FROM change WHERE table_name IN ('log', 'weight', 'gym_set')",
+            "SELECT device, hlc, row_id FROM change WHERE table_name IN ('log', 'weight', 'gym_set', 'food_log')",
         )?;
         let mut l = s.query([])?;
         let mut r = BTreeSet::new();

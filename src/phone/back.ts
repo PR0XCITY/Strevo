@@ -28,7 +28,7 @@ export function useBack(tab: string, goTo: (id: string) => void) {
       const { tab: t, goTo: go } = latest.current;
       if (closeTop()) return;
       if (t === "today") void leaveApp();
-      else go(["inbox", "missed", "parked", "semester"].includes(t) ? "more" : "today");
+      else go(["food", "inbox", "missed", "parked", "semester"].includes(t) ? "more" : "today");
     }
     const l = onBackButtonPress(back);
     return function stop() {

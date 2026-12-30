@@ -82,7 +82,7 @@ pub async fn pick_file(a: AppHandle, k: State<'_, Desk>) -> Reply<Option<Preview
 }
 
 #[cfg(desktop)]
-fn open_picked(_a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
+pub fn open_picked(_a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
     let Ok(p) = f.into_path() else {
         return Err(Problem("That file could not be opened.".into()));
     };
@@ -90,14 +90,14 @@ fn open_picked(_a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
 }
 
 #[cfg(mobile)]
-fn open_picked(a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
+pub fn open_picked(a: &AppHandle, k: &Desk, f: FilePath) -> Reply<File> {
     let mut o = OpenOptions::new();
     o.read(true);
     k.check(a.fs().open(f, o).map_err(Into::into))
 }
 
 #[cfg(desktop)]
-fn save_picked(_a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
+pub fn save_picked(_a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
     let Ok(p) = f.into_path() else {
         return Err(Problem("That place cannot be used.".into()));
     };
@@ -109,7 +109,7 @@ fn save_picked(_a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> 
 }
 
 #[cfg(mobile)]
-fn save_picked(a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
+pub fn save_picked(a: &AppHandle, k: &Desk, f: FilePath, t: &str) -> Reply<String> {
     let mut o = OpenOptions::new();
     o.write(true).truncate(true).create(true);
     let mut w = k.check(a.fs().open(f, o).map_err(Into::into))?;
@@ -229,7 +229,7 @@ pub fn import_file(
     k.view(s, date)
 }
 
-fn ask_where(a: &AppHandle, title: &str, name: &str) -> Option<FilePath> {
+pub fn ask_where(a: &AppHandle, title: &str, name: &str) -> Option<FilePath> {
     a.dialog()
         .file()
         .set_title(title)
